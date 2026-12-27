@@ -11,6 +11,7 @@
 
 #include <bb/cascades/ForeignWindowControl>
 
+#include <QCoreApplication>
 #include <QDateTime>
 #include <QMap>
 #include <QMutexLocker>
@@ -845,15 +846,15 @@ void Call::onBroken(const QString &reason)
 static QString endWords(CallLink::Trouble trouble)
 {
     switch (trouble) {
-    case CallLink::None:          return "Call ended";
-    case CallLink::Lost:          return "The connection was lost";
-    case CallLink::Network:       return "No internet connection";
-    case CallLink::NoWay:         return "Could not connect. One of the two networks doesn't let calls through. "
-                                         "It may work on another Wi-Fi or on mobile data.";
-    case CallLink::NotFinished:   return "Could not connect. The other side stopped answering, so try again.";
-    case CallLink::NotUnderstood: return "Could not connect. The other app makes calls that don't work with Pingberry.";
-    case CallLink::NotSecure:     return "The call was stopped, as it could not be made secure.";
-    default:                      return "The call did not work. Try again.";
+    case CallLink::None:          return QCoreApplication::translate("Call", "Call ended");
+    case CallLink::Lost:          return QCoreApplication::translate("Call", "The connection was lost");
+    case CallLink::Network:       return QCoreApplication::translate("Call", "No internet connection");
+    case CallLink::NoWay:         return QCoreApplication::translate("Call", "Could not connect. One of the two networks doesn't let calls through. "
+                                         "It may work on another Wi-Fi or on mobile data.");
+    case CallLink::NotFinished:   return QCoreApplication::translate("Call", "Could not connect. The other side stopped answering, so try again.");
+    case CallLink::NotUnderstood: return QCoreApplication::translate("Call", "Could not connect. The other app makes calls that don't work with Pingberry.");
+    case CallLink::NotSecure:     return QCoreApplication::translate("Call", "The call was stopped, as it could not be made secure.");
+    default:                      return QCoreApplication::translate("Call", "The call did not work. Try again.");
     }
 }
 

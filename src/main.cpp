@@ -1,4 +1,6 @@
 #include <bb/cascades/Application>
+#include <bb/system/LocaleHandler>
+#include <bb/system/LocaleType>
 #include <QLocale>
 #include <QTranslator>
 #include <QTextCodec>
@@ -10,6 +12,7 @@
 #include <QSslConfiguration>
 #include <QSslSocket>
 #include "MatrixClient.hpp"
+#include "Driver.hpp" // empty in builds for the phone
 
 using namespace bb::cascades;
 
@@ -40,7 +43,11 @@ static void setUpCertificateChecking()
 static void setUpTranslation(Application &app, QTranslator &translator)
 {
     const QString dir = QDir::currentPath() + "/app/native/assets/translations";
-    const QString locale = QLocale::system().name();     // e.g. "es_MX"
+    // QLocale::system() is the phone's region, for dates and numbers, which is a setting of its own
+    QString locale = bb::system::LocaleHandler(bb::system::LocaleType::Messages).locale().name(); // e.g. "es_MX"
+#if defined(PINGBERRY_DRIVER) && !defined(__arm__)
+    if (!driverLanguage().isEmpty()) locale = driverLanguage();
+#endif
     const QString language = locale.section('_', 0, 0);  // e.g. "es"
 
     QStringList candidates;

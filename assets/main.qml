@@ -1751,7 +1751,7 @@ TabbedPane {
                 }
 
                 function sizeText(bytes) {
-                    if (bytes <= 0) return "nothing";
+                    if (bytes <= 0) return qsTr("nothing");
                     return bytes < 1048576 ? qsTr("%1 KB").arg(Math.ceil(bytes / 1024)) : qsTr("%1 MB").arg((bytes / 1048576).toFixed(1));
                 }
 
@@ -2262,6 +2262,7 @@ TabbedPane {
                                         }
                                         Label {
                                             text: ListItemData.title
+                                            multiline: true; textStyle.textAlign: TextAlign.Center // longer in some languages
                                             textStyle.fontSize: FontSize.XLarge
                                             textStyle.fontWeight: FontWeight.Bold
                                             textStyle.color: Color.create(welcomeItem.ListItem.view.accent)
@@ -2406,6 +2407,7 @@ TabbedPane {
                                 }
                                 Label {
                                     text: startPage.others ? qsTr("Add an account") : qsTr("Let's get you chatting")
+                                    multiline: true; textStyle.textAlign: TextAlign.Center // longer in some languages
                                     textStyle.fontSize: FontSize.XLarge
                                     textStyle.fontWeight: FontWeight.Bold
                                     textStyle.color: Color.create(rootPane.accent)
@@ -6761,7 +6763,7 @@ TabbedPane {
                     if (!bubble) return;
                     if (editing !== "") endEdit();
                     var quote = matrixApi.quote(roomId, eventId);
-                    replyName = bubble.isOwn ? "yourself" : quote.name;
+                    replyName = bubble.isOwn ? qsTr("yourself") : quote.name;
                     replyText = quote.text;
                     replyThread = bubble.threadRoot;
                     replyingTo = eventId;

@@ -8,7 +8,8 @@
  * What it does:
  *   - Scans assets/*.qml for qsTr("...") and src/*.cpp|hpp for tr("...")
  *     (and QCoreApplication::translate("Context", "...")).
- *   - Contexts: the QML file name (main.qml) or the C++ class name (Call).
+ *   - Contexts: the QML file name without its ending (main), as
+ *     qsTr() in Qt 4.8 looks it up, or the C++ class name (Call).
  *   - Updates translations/MatrixClient.ts (the source catalog) and
  *     translations/MatrixClient_<locale>.ts for each locale in LOCALES.
  *   - New strings are added as unfinished; existing translations are kept;
@@ -209,7 +210,7 @@ function scanQml(file) {
     const disambiguation = parsed.args.length > 1 ? sourceFromArg(parsed.args[1]) : null;
     if (parsed.args.length > 2) console.warn(`WARN qsTr() with 3+ arguments (numerus not supported) in ${file} line ${lineOf(text, m.index)}`);
     messages.push({
-      context: path.basename(file),
+      context: path.basename(file, '.qml'),
       source,
       comment: disambiguation || undefined,
       extracomment: translatorComment(text, m.index, parsed.end) || undefined,

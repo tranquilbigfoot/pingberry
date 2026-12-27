@@ -7550,11 +7550,12 @@ void MatrixApi::recoverySaved()
 
 QString MatrixApi::recoveryFileText()
 {
-    QString text = "Pingberry\r\n\r\nYour address:\r\n" + mUserId +
-        "\r\n\r\nRecovery key. It opens your encrypted messages on a new phone or in another app:\r\n" +
-        mRecoveryKey;
-    return text + "\r\n\r\nKeep this file somewhere other than your phone, and show it to nobody. "
-                  "Whoever has it can read your messages. Pingberry never asks for it in a chat.\r\n";
+    const QString line = "\r\n"; // not inside tr(), as the .ts files would lose the \r
+    return "Pingberry" + line + line + tr("Your address:") + line + mUserId + line + line +
+        tr("Recovery key. It opens your encrypted messages on a new phone or in another app:") + line +
+        mRecoveryKey + line + line +
+        tr("Keep this file somewhere other than your phone, and show it to nobody. "
+           "Whoever has it can read your messages. Pingberry never asks for it in a chat.") + line;
 }
 
 void MatrixApi::failRecovery(const QString &message)

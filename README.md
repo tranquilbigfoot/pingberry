@@ -46,6 +46,7 @@ The people in the pictures are made up.
 - Several accounts, each with its own colors. One is in use, and the others can receive messages too. With two or more, the tab menu has a quick way to switch
 - Notifications while the app is minimised, a tab in the BlackBerry Hub, and a mark on the icon for unread chats
 - Welcome pages before the first login, also in Settings, Help and about
+- In English, German, French, Spanish (Mexico), Portuguese (Brazil) and Vietnamese, following the phone's language
 
 Written in C++ and QML with Cascades and Qt 4.8. Encryption is done by [libolm](https://gitlab.matrix.org/matrix-org/olm).
 
@@ -113,7 +114,7 @@ node tools/make-translations.js     # extract every qsTr()/tr() into translation
 cd translations && make release     # compile the .ts into assets/translations/*.qm (needs QNX_HOST)
 ```
 
-`make release` must run before packaging the bar, because `bar-descriptor.xml` ships `assets/` whole and the `.qm` files live in `assets/translations/` (they are gitignored build output). `make update` in `translations/` runs the same Node script as above. The extraction is done by `tools/make-translations.js`, not by the SDK's `lupdate`: it also reads QML files and attributes C++ strings to the class of the enclosing function. Contexts are the QML file name (`main.qml`) or the C++ class name (`MatrixApi`).
+`make release` must run before packaging the bar, because `bar-descriptor.xml` ships `assets/` whole and the `.qm` files live in `assets/translations/` (they are gitignored build output). `make update` in `translations/` runs the same Node script as above. The extraction is done by `tools/make-translations.js`, not by the SDK's `lupdate`: it also reads QML files and attributes C++ strings to the class of the enclosing function. Contexts are the QML file name without its ending (`main`, as Qt 4.8 looks it up; with `main.qml` nothing is found) or the C++ class name (`MatrixApi`).
 
 The `.ts` files are edited in Qt Linguist or directly as XML. `translations/MatrixClient.ts` is the source catalog; `MatrixClient_<locale>.ts` are the languages (`de`, `fr`, `es_MX`, `pt_BR`, `vi`). The script keeps existing translations, adds new strings as unfinished, and marks disappeared ones as vanished. Placeholders (`%1`, `%2`) and leading spaces in fragments must be preserved in translations. The app's name and description in `bar-descriptor.xml` also carry `xml:lang` variants for the store listing.
 
@@ -130,6 +131,8 @@ bash tools/sim-build.sh                           # builds for the simulator, in
 node tools/sim.js "welcomeSheet.open()"           # runs JavaScript in main.qml
 node tools/sim.js "shot picture.png"               # what the app shows, in the size of the phone
 ```
+
+The app follows the language of the simulator, which can only be changed by hand in its Settings. For trying the others, `node tools/sim.js "language de"` has it start in German from the next time on, and `"language"` ends that.
 
 The demo account is `matrixApi.login('http://192.168.80.1:8009', '@2c4e19f0:pingberry.online', 'demo password')`, and the invite code for signing up is BERRY-DEMO. `/demo/check` checks the keys of a sign-up. The remote control (`src/Driver.hpp`) and the insecure address are only in builds for the simulator. The pictures in `branding/screenshots` were made this way.
 
@@ -164,6 +167,9 @@ The demo account is `matrixApi.login('http://192.168.80.1:8009', '@2c4e19f0:ping
 
 - **The app's ID stays `com.bigfoot.pingberry`.** The phone takes another ID for another app, without the accounts and keys of this one. It was another one up to build 204. The name of the author makes no difference.
 - **QML:** `main.qml` imports `bb.cascades 1.0`. A type or property from a later version stops the whole interface from loading. So does a type that only exists for C++, such as `ContactPicker`, though the headers don't say so. `tools/check-qml.js` compares everything with the descriptions for QML in the SDK (`plugins.qmltypes`).
+- **Translations in QML:** `qsTr()` in Qt 4.8 looks texts up under the file name without `.qml`. Under `main.qml`, nothing is found, and nothing says so: the C++ texts are translated and the pages stay English.
+- **The phone's language** comes from `LocaleHandler` with `LocaleType::Messages`. `QLocale::system()` is the region, a setting of its own that stays the same when the language is changed.
+- **Translated texts must not be compared** with English ones, as in `call->state() == "Missed call"`. Use `Call::tr("Missed call")`, or better a state of its own.
 - **Signatures:** in Qt, `map["key"]` on a `QVariantMap` that isn't const adds the key if it is missing. If the map is checked against a signature afterwards, that fails. Use a const map or `value()`.
 - **libolm:** its internal `crypto.h` names two arguments of the HKDF function in the wrong order. The real order is salt, then info.
 - **Our own devices:** the server can't be trusted to say which ones are verified, as it could send signing keys of its own. `MatrixApi::ownDeviceTrusted()` compares with what was proven on this phone, stored as `trusted:` in `sync_state`. Devices that don't match get no message keys.

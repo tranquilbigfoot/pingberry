@@ -14,6 +14,9 @@
 #include <screen/screen.h>
 #include <bb/cascades/Application>
 #include <bb/cascades/Window>
+#include <bb/system/LocaleHandler>
+#include <bb/system/LocaleType>
+#include <QFile>
 #include <QObject>
 #include <QStringList>
 #include <QTcpServer>
@@ -46,6 +49,14 @@ inline void driverCrash(int number, siginfo_t *info, void *context)
     for (int i = 0; i < 400; i++) driverCrashPlace(stack[i]);
     fflush(stderr);
     raise(number);
+}
+
+// The language of the simulator can only be changed by hand in its Settings. "language de"
+// has the app start in another one from the next time on, "language" ends that again.
+inline QString driverLanguage()
+{
+    QFile file("data/sim-language");
+    return file.open(QIODevice::ReadOnly) ? QString::fromUtf8(file.readAll()) : QString();
 }
 
 class Driver : public QObject
@@ -82,6 +93,15 @@ private slots:
             QString code = QString::fromUtf8(socket->readLine()).trimmed();
             if (code == "shot") {
                 socket->write(picture() + "\n");
+                continue;
+            }
+            if (code.section(' ', 0, 0) == "language") {
+                QFile file("data/sim-language");
+                file.remove();
+                if (code.contains(' ') && file.open(QIODevice::WriteOnly)) file.write(code.section(' ', 1).toUtf8());
+                file.close();
+                socket->write("the phone has " + bb::system::LocaleHandler(bb::system::LocaleType::Messages).locale().name().toUtf8() + ", next start: " +
+                              (driverLanguage().isEmpty() ? QByteArray("the same") : driverLanguage().toUtf8()) + "\n");
                 continue;
             }
             QDeclarativeExpression expression(qmlContext(mRoot), mRoot, code);

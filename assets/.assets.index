@@ -1,5 +1,5 @@
 1
-211
+216
 ca/cacert.pem
 cover.qml
 emoji/emoji.ttf
@@ -211,3 +211,8 @@ MessagePreview.qml
 sounds/connected.wav
 sounds/ring.wav
 sounds/ringback.wav
+translations/MatrixClient_de.qm
+translations/MatrixClient_es_MX.qm
+translations/MatrixClient_fr.qm
+translations/MatrixClient_pt_BR.qm
+translations/MatrixClient_vi.qm

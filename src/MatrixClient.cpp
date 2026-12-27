@@ -191,7 +191,7 @@ void MatrixClient::savePhoto(const QString &path, const QString &name)
     QString base = safeFileName(name);
     if (base.contains('.')) base = base.left(base.lastIndexOf('.'));
     // The name can also be a text that was written with it
-    if (base.isEmpty() || base.size() > 60 || base == "File") base = "Photo";
+    if (base.isEmpty() || base.size() > 60 || base == "File" || base == MatrixApi::tr("File")) base = "Photo";
     QString target = saveCopy(source, "/accounts/1000/shared/photos/Pingberry", base + ending);
     if (target.isEmpty())
         emit fileFailed(tr("The photo could not be saved. Is there enough space on the phone?"));
@@ -302,7 +302,7 @@ QVariantList MatrixClient::licenseText() const
     QVariantList paragraphs;
     QFile file("app/native/assets/licenses/licenses.txt");
     if (!file.open(QIODevice::ReadOnly)) {
-        paragraphs << QString("The licenses could not be read. The app's own is at gnu.org/licenses/gpl-3.0.html");
+        paragraphs << tr("The licenses could not be read. The app's own is at gnu.org/licenses/gpl-3.0.html");
         return paragraphs;
     }
     // The lines are broken for a wide screen, so join them again
@@ -357,7 +357,7 @@ void MatrixClient::onCallChanged()
         Application::instance()->mainWindow()->setScreenIdleMode(call->active() ? ScreenIdleMode::KeepAwake
                                                                                           : ScreenIdleMode::Normal);
         // A missed call stays on the cover until the app is opened (onForeground)
-        if (call->phase() == "ended" && call->state() == "Missed call")
+        if (call->phase() == "ended" && call->state() == Call::tr("Missed call"))
             mMissedFrom = call->name();
         if (call->phase() == "ended" && mOpenAfterCall) {
             mOpenAfterCall = false;

@@ -127,11 +127,11 @@ void PhoneBook::onChosen(int contactId)
     if (userId.isEmpty()) return;
     Contact contact = mService.contactDetails(contactId);
     if (!contact.isValid()) {
-        emit failed("This contact could not be read.");
+        emit failed(tr("This contact could not be read."));
         return;
     }
     if (contact.isReadOnly()) {
-        emit failed("This contact can't be changed.");
+        emit failed(tr("This contact can't be changed."));
         return;
     }
     foreach (const ContactAttribute &attribute, contact.attributes()) {

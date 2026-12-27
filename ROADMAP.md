@@ -45,7 +45,7 @@ Ideas for Pingberry. The order within a part is a suggestion, not a promise. Siz
 ## Look and phone
 
 - **A page with news**, such as new names, pictures and status messages. Medium.
-- **Other languages.** All texts are in English and written into the code. Medium.
+- **Languages:** the translations are drafts and need people who speak them to read them, Vietnamese most of all. Times are always 12-hour with AM and PM, also where 24 hours are usual. Small.
 - **Both date and time in the way the phone is set.** Times are always shown with AM and PM. Small.
 
 ## Project
