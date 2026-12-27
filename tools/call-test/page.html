@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Pingberry call test</title>
+<style>
+body { font: 16px system-ui, sans-serif; max-width: 640px; margin: 2em auto; padding: 0 1em; }
+label { display: block; margin: .6em 0; } input, select { width: 100%; padding: .4em; box-sizing: border-box; }
+button { padding: .5em 1em; } #log { white-space: pre-wrap; background: #eee; color: #222; padding: 1em; min-height: 8em; }
+</style>
+<h1>Pingberry call test</h1>
+<p>Answers calls from the phone, or calls it, and sends the voice back a second later. Nothing is recorded. The
+password goes to your Matrix server only, and the login ends with "Log out" or when this page closes.</p>
+<form id="login">
+  <label>Server <input id="server" value="https://" required></label>
+  <label>User name of the second account <input id="user" autocomplete="off" required></label>
+  <label>Password <input id="password" type="password" autocomplete="off" required></label>
+  <button>Log in and wait for a call</button>
+</form>
+<div id="on" hidden><p><b id="state">Waiting for a call</b></p>
+  <label>Call the phone in this room <select id="room"></select></label>
+  <button id="call">Call</button> <button id="hangup">Hang up</button> <button id="logout">Log out</button></div>
+<audio id="play" autoplay muted></audio>
+<video id="picture" autoplay muted playsinline hidden style="width: 100%; background: #000"></video>
+<div id="log"></div>
+<script>
+const $ = id => document.getElementById(id), query = new URLSearchParams(location.search), local = query.has('local');
+const STUN = query.get('stun') || 'stun:turn.matrix.org:3478';
+const TURN = query.get('turn'); // "turn:host:port?transport=udp", with turnUser and turnPassword
+const TURN_USER = query.get('turnUser') || '';
+const TURN_PASSWORD = query.get('turnPassword') || '';
+const RELAY_ONLY = query.has('relay');
+const say = text => { $('log').textContent += new Date().toLocaleTimeString() + '  ' + text + '\n'; if (local) fetch('/log', { method: 'POST', body: text }); };
+let sound, pc, timer, meter, cameraStop = null;
+
+// How loud the phone is right now, from 0 to 100
+function loudness() {
+    const data = new Float32Array(meter.fftSize);
+    meter.getFloatTimeDomainData(data);
+    return Math.round(100 * Math.max(...data.map(Math.abs)));
+}
+
+// What the browser sends: the voice of the phone, or a tone in the test on one PC
+function voice(remote) {
+    const out = sound.createMediaStreamDestination();
+    $('play').srcObject = remote; // or Chrome doesn't decode it
+    const from = sound.createMediaStreamSource(remote);
+    meter = sound.createAnalyser(); meter.fftSize = 8192;
+    from.connect(meter);
+    if (query.get('local') === 'tone') {
+        const tone = sound.createOscillator(), level = sound.createGain();
+        tone.frequency.value = 440; level.gain.value = 0.3;
+        tone.connect(level).connect(out); tone.start();
+    } else {
+        const delay = sound.createDelay(2); delay.delayTime.value = 1;
+        from.connect(delay).connect(out);
+    }
+    return out.stream;
+}
+
+function newCall() {
+    hangUp();
+    const iceServers = [{ urls: STUN }];
+    if (TURN) iceServers.push({ urls: TURN, username: TURN_USER, credential: TURN_PASSWORD });
+    pc = new RTCPeerConnection({ iceServers, iceTransportPolicy: RELAY_ONLY ? 'relay' : 'all' });
+    const mine = pc;
+    pc.oniceconnectionstatechange = () => say('Way: ' + mine.iceConnectionState);
+    pc.onconnectionstatechange = () => { say('Connection: ' + mine.connectionState); $('state').textContent = mine.connectionState; };
+    return mine;
+}
+
+async function speak() {
+    const way = pc.getTransceivers()[0], stream = voice(new MediaStream([way.receiver.track]));
+    way.direction = 'sendrecv';
+    await way.sender.replaceTrack(stream.getAudioTracks()[0]);
+}
+
+async function answer(offer) {
+    const mine = newCall();
+    await mine.setRemoteDescription({ type: 'offer', sdp: offer });
+    await speak();
+    // The phone calls with video: ours is the same as when the page calls. For the tests on one
+    // PC, "video=none" refuses it, and "video=watch" only takes the picture of the phone.
+    const video = mine.getTransceivers()[1], how = query.get('video');
+    if (video) {
+        video.direction = how === 'none' ? 'inactive' : how === 'watch' ? 'recvonly' : 'sendrecv';
+        if (!how) {
+            const camera = fakeCamera();
+            cameraStop = camera.stop;
+            await video.sender.replaceTrack(camera.stream.getVideoTracks()[0]);
+        }
+        if (how !== 'none') $('picture').srcObject = new MediaStream([video.receiver.track]);
+    }
+    await mine.setLocalDescription(await mine.createAnswer());
+    return ready(mine);
+}
+
+// A synthetic camera: a canvas that changes 15 times a second, so that the browser
+// has real H.264 to send without a webcam or a permission (phase 1b)
+function fakeCamera() {
+    const canvas = document.createElement('canvas');
+    canvas.width = 640; canvas.height = 480;
+    const ctx = canvas.getContext('2d');
+    let n = 0;
+    const draw = () => {
+        ctx.fillStyle = 'hsl(' + (n * 7 % 360) + ' 70% 45%)';
+        ctx.fillRect(0, 0, 640, 480);
+        ctx.fillStyle = '#fff'; ctx.font = 'bold 150px sans-serif';
+        ctx.fillText(String(n), 30, 200);
+        ctx.font = '40px sans-serif';
+        ctx.fillText('Pingberry video test', 30, 300);
+        n++;
+    };
+    draw();
+    const timer = setInterval(draw, 66);
+    return { stream: canvas.captureStream(15), stop: () => clearInterval(timer) };
+}
+
+// Also offers video and data. The phone answers the video as receive-only and
+// refuses the data, as real apps do
+async function offer() {
+    const mine = newCall();
+    mine.addTransceiver('audio');
+    const camera = fakeCamera();
+    cameraStop = camera.stop;
+    const video = mine.addTransceiver('video', { direction: 'sendrecv' });
+    await video.sender.replaceTrack(camera.stream.getVideoTracks()[0]);
+    $('picture').srcObject = new MediaStream([video.receiver.track]);
+    mine.createDataChannel('more');
+    await speak();
+    await mine.setLocalDescription(await mine.createOffer());
+    return ready(mine);
+}
+
+async function ready(mine) {
+    // With all addresses in it, so that none has to follow
+    if (pc.iceGatheringState !== 'complete') await new Promise(done => {
+        mine.onicegatheringstatechange = () => { if (mine.iceGatheringState === 'complete') done(); };
+        setTimeout(done, 3000);
+    });
+    const kinds = (pc.localDescription.sdp.match(/typ \w+/g) || []).join(', ').replace(/typ /g, '');
+    say('Our addresses: ' + (kinds || 'none'));
+    clearInterval(timer);
+    let last = {};
+    timer = setInterval(async () => {
+        const stats = {};
+        (await mine.getStats()).forEach(s => {
+            if (s.type === 'inbound-rtp' && s.kind === 'video') stats.picture = { width: s.frameWidth, height: s.frameHeight, shown: s.framesDecoded || 0,
+                keys: s.keyFramesDecoded || 0, lost: s.packetsLost, rate: s.framesPerSecond || 0, wishes: (s.pliCount || 0) + (s.firCount || 0) };
+            if (s.type === 'inbound-rtp' && s.kind === 'audio') Object.assign(stats, { got: s.packetsReceived, lost: s.packetsLost, jitter: Math.round(s.jitter * 1000) });
+            if (s.type === 'outbound-rtp' && s.kind === 'audio') stats.sent = s.packetsSent;
+            if (s.type === 'transport') Object.assign(stats, { tls: s.tlsVersion, cipher: s.dtlsCipher, srtp: s.srtpCipher });
+            if (s.type === 'candidate-pair' && s.nominated && s.currentRoundTripTime) stats.trip = Math.round(s.currentRoundTripTime * 1000);
+        });
+        if (mine.connectionState !== 'connected') return;
+        say('From the phone ' + stats.got + ' (lost ' + stats.lost + ', uneven by ' + stats.jitter + ' ms, ' +
+            'loudness ' + loudness() + '%), to the phone ' + stats.sent + ', there and back ' + (stats.trip ?? '?') + ' ms, sound ' + sound.state +
+            (last.got ? '' : '\n  ' + stats.cipher + ', ' + stats.srtp));
+        const p = stats.picture;
+        $('picture').hidden = !p?.shown;
+        if (p?.shown) say('Video from the phone: ' + p.width + 'x' + p.height + ', ' + p.shown + ' pictures (' + p.keys + ' whole), ' +
+            p.rate + ' a second, lost ' + p.lost + ', asked ' + p.wishes + ' times for a whole one');
+        last = stats;
+    }, local ? 2000 : 5000);
+    return pc.localDescription.sdp;
+}
+
+function hangUp() { clearInterval(timer); if (cameraStop) { cameraStop(); cameraStop = null; } if (pc) pc.close(); pc = null; }
+
+// --- Matrix
+let base, token, me, stop = false;
+const party = 'page' + Math.random().toString(36).slice(2, 10);
+async function api(method, path, body) {
+    const reply = await fetch(base + '/_matrix/client/v3' + path, { method, body: body && JSON.stringify(body),
+        headers: { ...(token && { Authorization: 'Bearer ' + token }), ...(body && { 'Content-Type': 'application/json' }) } });
+    const answer = await reply.json();
+    if (!reply.ok) throw new Error(answer.error || reply.status);
+    return answer;
+}
+let count = 0, current = '', currentRoom = '';
+const send = (room, type, content) => api('PUT', '/rooms/' + encodeURIComponent(room) + '/send/' + type + '/' + party + (++count), content);
+
+async function sync() {
+    const filter = encodeURIComponent(JSON.stringify({ presence: { types: [] }, account_data: { types: [] }, room: {
+        state: { types: [] }, ephemeral: { types: [] }, account_data: { types: [] }, timeline: { limit: 20, types: ['m.call.invite', 'm.call.answer', 'm.call.reject', 'm.call.hangup'] } } }));
+    let since = (await api('GET', '/sync?timeout=0&set_presence=offline&filter=' + filter)).next_batch;
+    say('Waiting for a call');
+    while (!stop) {
+        let news;
+        try { news = await api('GET', '/sync?timeout=25000&set_presence=offline&filter=' + filter + '&since=' + since); }
+        catch (e) { if (stop) return; say('Matrix: ' + e.message); await new Promise(r => setTimeout(r, 3000)); continue; }
+        since = news.next_batch;
+        for (const [room, data] of Object.entries(news.rooms?.join || {})) for (const e of data.timeline?.events || []) {
+            const c = e.content;
+            if (e.sender === me) continue;
+            if (e.type === 'm.call.answer' && c.call_id === current && pc?.signalingState === 'have-local-offer') {
+                say('The phone answered');
+                pc.setRemoteDescription({ type: 'answer', sdp: c.answer.sdp }).catch(x => say('Its answer was refused: ' + x.message));
+                send(room, 'm.call.select_answer', { call_id: current, party_id: party, version: '1', selected_party_id: c.party_id });
+            }
+            if ((e.type === 'm.call.hangup' || e.type === 'm.call.reject') && c.call_id === current) { say(e.type === 'm.call.reject' ? 'The phone declined' : 'The phone hung up'); hangUp(); $('state').textContent = 'Waiting for a call'; }
+            if (e.type !== 'm.call.invite' || !c.offer?.sdp || (e.unsigned?.age || 0) > 60000) continue;
+            say('A call from ' + e.sender);
+            current = c.call_id; currentRoom = room;
+            try {
+                const sdp = await answer(c.offer.sdp);
+                await send(room, 'm.call.answer', { call_id: current, party_id: party, version: '1', answer: { type: 'answer', sdp } });
+            } catch (x) { say('Could not answer: ' + x.message); }
+        }
+    }
+}
+
+$('login').onsubmit = async event => {
+    event.preventDefault();
+    sound = new AudioContext(); // has to follow a click
+    try {
+        base = $('server').value.trim().replace(/\/+$/, '');
+        try { base = (await (await fetch(base + '/.well-known/matrix/client')).json())['m.homeserver'].base_url.replace(/\/+$/, ''); } catch { /* it is the server itself */ }
+        const login = await api('POST', '/login', { type: 'm.login.password', identifier: { type: 'm.id.user', user: $('user').value.trim() },
+            password: $('password').value, initial_device_display_name: 'Pingberry call test' });
+        $('password').value = '';
+        token = login.access_token; me = login.user_id;
+        $('login').hidden = true; $('on').hidden = false;
+        say('Logged in as ' + me);
+        for (const id of (await api('GET', '/joined_rooms')).joined_rooms || []) {
+            const at = '/rooms/' + encodeURIComponent(id) + '/state/';
+            if (await api('GET', at + 'm.room.encryption/').then(e => !!e.algorithm, () => false)) continue; // it can't do that
+            const name = await api('GET', at + 'm.room.name/').then(n => n.name, () => '');
+            $('room').add(new Option(name || id, id));
+        }
+        sync();
+    } catch (e) { say('Could not log in: ' + e.message); }
+};
+$('call').onclick = async () => {
+    currentRoom = $('room').value; current = 'page' + Math.random().toString(36).slice(2);
+    try {
+        const sdp = await offer();
+        await send(currentRoom, 'm.call.invite', { call_id: current, party_id: party, version: '1', lifetime: 60000, offer: { type: 'offer', sdp } });
+        say('Calling'); $('state').textContent = 'Calling';
+    } catch (e) { say('Could not call: ' + e.message); }
+};
+$('hangup').onclick = () => {
+    if (current && currentRoom) send(currentRoom, 'm.call.hangup', { call_id: current, party_id: party, version: '1', reason: 'user_hangup' });
+    hangUp(); current = ''; $('state').textContent = 'Waiting for a call';
+};
+const logOut = () => { stop = true; if (token) fetch(base + '/_matrix/client/v3/logout', { method: 'POST', keepalive: true, headers: { Authorization: 'Bearer ' + token } }); token = null; };
+$('logout').onclick = () => { hangUp(); logOut(); $('on').hidden = true; say('Logged out'); };
+addEventListener('pagehide', logOut);
+
+// --- The test on one PC, see run.js
+if (local) (async () => {
+    $('login').hidden = true;
+    sound = new AudioContext();
+    if (query.has('calls')) { // the page calls
+        await fetch('/offer', { method: 'POST', body: await offer() });
+        let sdp = '';
+        while (!(sdp = await (await fetch('/answer')).text())) await new Promise(r => setTimeout(r, 50));
+        return pc.setRemoteDescription({ type: 'answer', sdp });
+    }
+    const sdp = await answer(await (await fetch('/offer')).text());
+    await fetch('/answer', { method: 'POST', body: sdp });
+})().catch(e => say('Error: ' + e.message));
+</script>

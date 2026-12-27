@@ -1,0 +1,131 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<!--
+
+   Copyright (c) 2011-2015 BlackBerry Limited.
+
+   Licensed under the Apache License, Version 2.0 (the "License");
+   you may not use this file except in compliance with the License.
+   You may obtain a copy of the License at
+
+   http://www.apache.org/licenses/LICENSE-2.0
+
+   Unless required by applicable law or agreed to in writing, software
+   distributed under the License is distributed on an "AS IS" BASIS,
+   WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+   See the License for the specific language governing permissions and
+   limitations under the License.
+
+-->
+<qnx xmlns="http://www.qnx.com/schemas/application/1.0">
+
+<!-- BlackBerry 10 application descriptor file.
+
+    Specifies parameters for identifying, installing, and launching native applications on BlackBerry 10.
+
+-->
+
+    <!-- A universally unique application identifier. Must be unique across all BlackBerry 10 applications.
+         Using a reverse DNS-style name as the id is recommended. (Eg. com.example.ExampleApplication.) Required. -->
+    <id>com.bigfoot.pingberry</id>
+    <configuration name="Device-Debug">
+       <platformArchitecture>armle-v7</platformArchitecture>
+       <asset path="arm/o.le-v7-g/MatrixClient" entry="true" type="Qnx/Elf">MatrixClient</asset>
+       <asset path="../MatrixClientService/Device-Debug/MatrixClientService" type="Qnx/Elf">MatrixClientService</asset>
+    </configuration>
+    <configuration name="Device-Release">
+       <entryPointType>Qnx/Cascades</entryPointType>
+       <platformArchitecture>armle-v7</platformArchitecture>
+       <asset path="arm/o.le-v7/MatrixClient.so" entry="true" type="Qnx/Elf">MatrixClient.so</asset>
+    </configuration>
+    <configuration name="Device-Profile">
+       <platformArchitecture>armle-v7</platformArchitecture>
+       <asset path="arm-p/o.le-v7-g/MatrixClient" entry="true" type="Qnx/Elf">MatrixClient</asset>
+       <asset path="../MatrixClientService/Device-Profile/MatrixClientService" type="Qnx/Elf">MatrixClientService</asset>
+    </configuration>
+    <configuration name="Simulator-Debug">
+       <platformArchitecture>x86</platformArchitecture>
+       <asset path="x86/o-g/MatrixClient" entry="true" type="Qnx/Elf">MatrixClient</asset>
+       <asset path="../MatrixClientService/Simulator-Debug/MatrixClientService" type="Qnx/Elf">MatrixClientService</asset>
+    </configuration>
+
+    <!-- The name that is displayed in the BlackBerry 10 application installer.
+         May have multiple values for each language. See samples or xsd schema file. Optional. -->
+    <name>Pingberry</name>
+
+    <!-- A string value of the format <0-999>.<0-999>.<0-999> that represents application version which can be used to check for application upgrade.
+         Values can also be 1-part or 2-part. It is not necessary to have a 3-part value.
+         An updated version of application must have a versionNumber value higher than the previous version. Required. -->
+    <versionNumber>1.1.12</versionNumber>
+
+    <!-- Fourth digit segment of the package version. First three segments are taken from the
+         <versionNumber> element.  Must be an integer from 0 to 2^16-1 -->
+    <buildId>217</buildId>
+
+    <!-- A string value (such as "v1", "2.5", or "Alpha 1") that represents the version of the application, as it should be shown to users. Optional. -->
+    <!-- <versionLabel></versionLabel> -->
+
+    <!-- Description, displayed in the BlackBerry 10 application installer.
+         May have multiple values for each language. See samples or xsd schema file. Optional. -->
+    <description>A Matrix client for BlackBerry 10</description>
+
+    <!-- Copyright information. Optional. -->
+    <!-- <copyright></copyright> -->
+
+    <!--  Name of author which is used for signing. Must match the developer name of your development certificate. -->
+    <author>Bigfoot Creations</author>
+
+    <!--  Unique author ID assigned by signing authority. Required if using debug tokens. -->
+    <!-- <authorId>ABC1234YjsnUk235h</authorId> -->
+
+    <initialWindow>
+        <autoOrients>true</autoOrients>
+        <systemChrome>none</systemChrome>
+    </initialWindow>
+
+    <!--  The icon for the application, which should be 114x114. -->
+    <icon>
+        <image>icon.png</image>
+    </icon>
+
+    <asset path="icon.png">icon.png</asset>
+    <asset path="assets">assets</asset>
+    <!-- Icons that the Hub loads itself -->
+    <asset path="hub" public="true">hub</asset>
+
+    <!-- Request permission to execute native code.  Required for native applications. -->
+    <permission system="true">run_native</permission>
+    <permission>record_audio</permission>
+    <permission>use_camera</permission>
+    <permission>access_shared</permission>
+    <permission>access_pimdomain_contacts</permission>
+    <!-- The phone's PIN, which becomes the name of an account on pingberry.online -->
+    <permission>read_device_identifying_information</permission>
+    <!-- Keep receiving messages while minimised, and notify about them -->
+    <permission>run_when_backgrounded</permission>
+    <permission>post_notification</permission>
+    <!-- Our own tab in the Hub -->
+    <permission system="true">_sys_manage_pimdomain_external_accounts</permission>
+    <permission system="true">_sys_access_pim_unified</permission>
+
+    <!-- Opens a room when its notification is tapped -->
+    <!-- A chat in our Hub tab was tapped -->
+    <invoke-target id="com.bigfoot.pingberry.hub">
+        <invoke-target-type>application</invoke-target-type>
+        <filter>
+            <action>bb.action.VIEW</action>
+            <action>bb.action.OPEN</action>
+            <mime-type>application/x-matrixclient-room</mime-type>
+            <property var="uris" value="pim:,file://"/>
+        </filter>
+    </invoke-target>
+
+    <invoke-target id="com.bigfoot.pingberry.open">
+        <invoke-target-type>application</invoke-target-type>
+        <filter>
+            <action>bb.action.OPEN</action>
+            <mime-type>application/x-matrixclient-room</mime-type>
+        </filter>
+    </invoke-target>
+    <env var="LD_LIBRARY_PATH" value="app/native/lib:/usr/lib/qt4/lib"/>
+
+</qnx>

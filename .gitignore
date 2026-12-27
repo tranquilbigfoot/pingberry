@@ -1,0 +1,14 @@
+# Build output (qmake regenerates the makefiles in here)
+/arm/
+/arm-p/
+/x86/
+*.o
+*.bar
+
+# Machine-specific
+/.claude/settings.local.json
+/.settings/
+
+# Never commit signing keys
+*.p12
+*.csk
