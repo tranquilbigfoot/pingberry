@@ -40,7 +40,7 @@ Container {
         verticalAlignment: VerticalAlignment.Center
         multiline: true
         layoutProperties: StackLayoutProperties { spaceQuota: 1 }
-        text: "No new messages"
+        text: qsTr("No new messages")
         textStyle {
             color: Color.White
             fontSize: FontSize.Medium

@@ -86,23 +86,23 @@ TabbedPane {
         var midnight = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
         if (time >= midnight) {
             var m = d.getMinutes();
-            return ((d.getHours() % 12) || 12) + ":" + (m < 10 ? "0" : "") + m + (d.getHours() >= 12 ? " PM" : " AM");
+            return ((d.getHours() % 12) || 12) + ":" + (m < 10 ? "0" : "") + m + (d.getHours() >= 12 ? qsTr(" PM") : qsTr(" AM"));
         }
-        if (time >= midnight - 86400000) return "Yesterday";
-        if (time >= midnight - 6 * 86400000) return ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"][d.getDay()];
-        var text = d.getDate() + " " + ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"][d.getMonth()];
+        if (time >= midnight - 86400000) return qsTr("Yesterday");
+        if (time >= midnight - 6 * 86400000) return [qsTr("Sun"), qsTr("Mon"), qsTr("Tue"), qsTr("Wed"), qsTr("Thu"), qsTr("Fri"), qsTr("Sat")][d.getDay()];
+        var text = d.getDate() + " " + [qsTr("Jan"), qsTr("Feb"), qsTr("Mar"), qsTr("Apr"), qsTr("May"), qsTr("Jun"), qsTr("Jul"), qsTr("Aug"), qsTr("Sep"), qsTr("Oct"), qsTr("Nov"), qsTr("Dec")][d.getMonth()];
         return d.getFullYear() === now.getFullYear() ? text : text + " " + d.getFullYear();
     }
 
     // The second line of a room in the list, e.g. "You: Photo"
     function previewText(room) {
         if (!room.lastTime) return "";
-        var text = room.lastType === "m.image" ? "Photo"
-                 : room.lastType === "m.video" ? "Video"
-                 : room.lastType === "m.file" ? "File: " + room.lastBody.split("\n")[0]
-                 : room.lastType === "m.audio" ? "Voice message"
+        var text = room.lastType === "m.image" ? qsTr("Photo")
+                 : room.lastType === "m.video" ? qsTr("Video")
+                 : room.lastType === "m.file" ? qsTr("File: %1").arg(room.lastBody.split("\n")[0])
+                 : room.lastType === "m.audio" ? qsTr("Voice message")
                  : room.lastBody.replace(/\s+/g, " ").substring(0, 120);
-        if (room.lastSender === matrixApi.userId) return "You: " + text;
+        if (room.lastSender === matrixApi.userId) return qsTr("You: %1").arg(text);
         if (!matrixApi.isGroupChat(room.roomId)) return text;
         return matrixApi.memberName(room.roomId, room.lastSender) + ": " + text;
     }
@@ -132,10 +132,10 @@ TabbedPane {
             if (direct) dms.push(rooms[i]);
             if (inSpace ? inSpace[rooms[i].roomId] === true : !direct) others.push(rooms[i]);
         }
-        showList(dmPane, true, "Direct Messages", matrixApi.usesPins ? "No direct messages yet. Tap New DM and enter a friend's PIN."
-                                                                     : "No direct messages yet. Tap New DM to write to someone.", dms);
-        showList(roomsPane, false, "Rooms", inSpace ? "You are not in any rooms of this space yet"
-                                                    : "No rooms yet. Join one, or make your own in the menu.", others).fillSpaces(spaces);
+        showList(dmPane, true, qsTr("Direct Messages"), matrixApi.usesPins ? qsTr("No direct messages yet. Tap New DM and enter a friend's PIN.")
+                                                                     : qsTr("No direct messages yet. Tap New DM to write to someone."), dms);
+        showList(roomsPane, false, qsTr("Rooms"), inSpace ? qsTr("You are not in any rooms of this space yet")
+                                                    : qsTr("No rooms yet. Join one, or make your own in the menu."), others).fillSpaces(spaces);
         if (firstTime && dms.length === 0 && others.length > 0) rootPane.activeTab = roomsTab;
         showInvites();
         matrixApi.addToLog("Timing: list of " + rooms.length + " rooms in " + (Date.now() - started) + " ms");
@@ -337,7 +337,7 @@ TabbedPane {
         });
         matrixApi.accountSwitching.connect(function(userId) {
             pickDialog.close();
-            switchLabel.text = "Switching to " + userId + "...";
+            switchLabel.text = qsTr("Switching to %1...").arg(userId);
             switchDialog.open();
         });
         matrixApi.accountSwitchDone.connect(function(success) { switchDialog.close(); });
@@ -367,7 +367,7 @@ TabbedPane {
         });
         phoneBook.saved.connect(function(name) {
             personPage.phoneName = phoneBook.nameOf(personPage.userId);
-            sendFailedToast.body = "Saved in the phone's contacts as " + name + ".";
+            sendFailedToast.body = qsTr("Saved in the phone's contacts as %1.").arg(name);
             sendFailedToast.show();
         });
         phoneBook.failed.connect(function(message) {
@@ -484,7 +484,7 @@ TabbedPane {
             if (roomId === searchPage.roomId) searchPage.extended(more, since, problem);
         });
         matrixApi.invited.connect(function(roomId, userId) {
-            sendFailedToast.body = "Invited " + userId + ".";
+            sendFailedToast.body = qsTr("Invited %1.").arg(userId);
             sendFailedToast.show();
             if (roomId === detailsPage.roomId) matrixApi.loadRoomDetails(roomId);
         });
@@ -538,10 +538,7 @@ TabbedPane {
         });
 
         matrixApi.ownDevicesLeftOut.connect(function(names) {
-            leftOutDialog.body = "These devices of your account can't read new messages that you send from this phone, " +
-                "because they are not verified:\n\n" + names +
-                "\n\nIf one is yours, verify it in its own app. If you reset your encryption, verify this phone again in Settings, Security." +
-                "\n\nIf you don't know one, log it out from another app and change your password.";
+            leftOutDialog.body = qsTr("These devices of your account can't read new messages that you send from this phone, because they are not verified:\n\n%1\n\nIf one is yours, verify it in its own app. If you reset your encryption, verify this phone again in Settings, Security.\n\nIf you don't know one, log it out from another app and change your password.").arg(names);
             leftOutDialog.show();
         });
 
@@ -590,9 +587,9 @@ TabbedPane {
             else verifyRow2.add(cell);
         }
         verifyChoice.visible = state === "incoming" || state === "compare";
-        verifyYes.text = state === "compare" ? "They match" : "Accept";
-        verifyNo.text = state === "compare" ? "No match" : "Decline";
-        verifyClose.title = state === "done" || state === "failed" || state === "idle" ? "Close" : "Cancel";
+        verifyYes.text = state === "compare" ? qsTr("They match") : qsTr("Accept");
+        verifyNo.text = state === "compare" ? qsTr("No match") : qsTr("Decline");
+        verifyClose.title = state === "done" || state === "failed" || state === "idle" ? qsTr("Close") : qsTr("Cancel");
         if (state === "incoming") verificationSheet.open();
         else if (state === "idle") verificationSheet.close(); // withdrawn, or answered elsewhere
     }
@@ -814,7 +811,7 @@ TabbedPane {
             } else if (tag === "td" || tag === "th") {
                 if (ends) emit(" ");
             } else if (tag === "span" && !ends && /\sdata-mx-spoiler/i.test(token)) {
-                emit("[spoiler] ");
+                emit(qsTr("[spoiler] "));
             }
         }
         while (open.length > 0) closeLast();
@@ -956,7 +953,7 @@ TabbedPane {
             switchTab = made;
         }
         var others = otherAccounts(accounts);
-        switchTab.description = others.length === 1 ? others[0].userId : "Choose from " + accounts.length;
+        switchTab.description = others.length === 1 ? others[0].userId : qsTr("Choose from %1").arg(accounts.length);
         showSwitchUnread();
     }
 
@@ -1030,7 +1027,7 @@ TabbedPane {
 
     Tab {
         id: dmTab
-        title: "DMs"
+        title: qsTr("DMs")
         imageSource: rootPane.art + "tab_dms.png"
         NavigationPane {
             id: dmPane
@@ -1052,7 +1049,7 @@ TabbedPane {
                     horizontalAlignment: HorizontalAlignment.Fill
                     verticalAlignment: VerticalAlignment.Fill
                     Label {
-                        text: "Loading..."
+                        text: qsTr("Loading...")
                         horizontalAlignment: HorizontalAlignment.Center
                         verticalAlignment: VerticalAlignment.Center
                     }
@@ -1063,7 +1060,7 @@ TabbedPane {
 
     Tab {
         id: roomsTab
-        title: "Rooms"
+        title: qsTr("Rooms")
         imageSource: rootPane.art + "tab_rooms.png"
         NavigationPane {
             id: roomsPane
@@ -1085,7 +1082,7 @@ TabbedPane {
                     horizontalAlignment: HorizontalAlignment.Fill
                     verticalAlignment: VerticalAlignment.Fill
                     Label {
-                        text: "Loading..."
+                        text: qsTr("Loading...")
                         horizontalAlignment: HorizontalAlignment.Center
                         verticalAlignment: VerticalAlignment.Center
                     }
@@ -1098,7 +1095,7 @@ TabbedPane {
     Tab {
         id: contactsTab
         objectName: "contactsTab"
-        title: "Contacts"
+        title: qsTr("Contacts")
         imageSource: rootPane.art + "tab_contacts.png"
         Page {
             id: contactsPage
@@ -1134,7 +1131,7 @@ TabbedPane {
                     nobody = false;
                     contactsModel.append({
                         roomId: "", userId: others[j].userId, name: others[j].name, faceUrl: "",
-                        facePath: others[j].photo, presence: "", status: "No chat yet"
+                        facePath: others[j].photo, presence: "", status: qsTr("No chat yet")
                     });
                 }
                 var roomId = people.length > 0 ? people[0].roomId : "";
@@ -1185,7 +1182,7 @@ TabbedPane {
                 }
             }
 
-            titleBar: TitleBar { title: "Contacts" }
+            titleBar: TitleBar { title: qsTr("Contacts") }
             Container {
                 // Our own status
                 Container {
@@ -1210,7 +1207,7 @@ TabbedPane {
                             bottomMargin: 0
                         }
                         Label {
-                            text: contactsPage.ownStatus !== "" ? contactsPage.ownStatus : "Tap to write a status"
+                            text: contactsPage.ownStatus !== "" ? contactsPage.ownStatus : qsTr("Tap to write a status")
                             textFormat: TextFormat.Plain
                             textStyle.base: rootPane.emojiStyle
                             textStyle.fontSize: FontSize.Small
@@ -1225,7 +1222,7 @@ TabbedPane {
                 Divider { topMargin: 0; bottomMargin: 0 }
                 Label {
                     visible: contactsPage.nobody
-                    text: "People you have direct chats with appear here, and those in the phone's contacts with a Matrix address."
+                    text: qsTr("People you have direct chats with appear here, and those in the phone's contacts with a Matrix address.")
                     multiline: true
                     horizontalAlignment: HorizontalAlignment.Center
                     textStyle.color: Color.create("#888888")
@@ -1257,7 +1254,7 @@ TabbedPane {
                                     ActionSet {
                                         title: ListItemData.name
                                         ActionItem {
-                                            title: "Profile"
+                                            title: qsTr("Profile")
                                             onTriggered: { contactItem.ListItem.view.showProfile(ListItemData); }
                                         }
                                     }
@@ -1336,7 +1333,7 @@ TabbedPane {
     }
 
     Tab {
-        title: "Settings"
+        title: qsTr("Settings")
         imageSource: rootPane.art + "tab_settings.png"
         NavigationPane {
             id: settingsPane
@@ -1348,7 +1345,7 @@ TabbedPane {
 
             Page {
                 titleBar: TitleBar {
-                    title: "Settings"
+                    title: qsTr("Settings")
                 }
                 // A list, as the trackpad only moves between things that it can select
                 Container {
@@ -1359,13 +1356,13 @@ TabbedPane {
                         dataModel: ArrayDataModel { id: settingsModel }
                         onCreationCompleted: {
                             var rows = [
-                                { key: "profile", title: "Your profile", note: "Name and picture" },
-                                { key: "accounts", title: "Accounts", note: "" },
-                                { key: "chats", title: "Chats and privacy", note: "What others see, photos, Enter key, reactions" },
-                                { key: "theme", title: "Chat theme", note: "Message style, colors and background" },
-                                { key: "security", title: "Security", note: "" },
-                                { key: "storage", title: "Storage", note: "Downloaded photos, videos and files" },
-                                { key: "about", title: "Help and about", note: "Hub status and debug log" }
+                                { key: "profile", title: qsTr("Your profile"), note: qsTr("Name and picture") },
+                                { key: "accounts", title: qsTr("Accounts"), note: "" },
+                                { key: "chats", title: qsTr("Chats and privacy"), note: qsTr("What others see, photos, Enter key, reactions") },
+                                { key: "theme", title: qsTr("Chat theme"), note: qsTr("Message style, colors and background") },
+                                { key: "security", title: qsTr("Security"), note: "" },
+                                { key: "storage", title: qsTr("Storage"), note: qsTr("Downloaded photos, videos and files") },
+                                { key: "about", title: qsTr("Help and about"), note: qsTr("Hub status and debug log") }
                             ];
                             for (var i = 0; i < rows.length; i++) settingsModel.append(rows[i]);
                         }
@@ -1443,7 +1440,7 @@ TabbedPane {
                     }
                 }
 
-                titleBar: TitleBar { title: "Accounts" }
+                titleBar: TitleBar { title: qsTr("Accounts") }
                 ScrollView {
                     scrollViewProperties.scrollMode: ScrollMode.Vertical
                     Container {
@@ -1457,7 +1454,7 @@ TabbedPane {
                         }
                         Label {
                             visible: !accountService.allActive
-                            text: "Only the account in use gets new messages and notifications."
+                            text: qsTr("Only the account in use gets new messages and notifications.")
                             multiline: true
                             textStyle.fontSize: FontSize.XSmall
                             textStyle.color: Color.create("#888888")
@@ -1468,7 +1465,7 @@ TabbedPane {
                             layout: StackLayout { orientation: LayoutOrientation.LeftToRight }
                             topMargin: 20; bottomMargin: 20
                             Label {
-                                text: "Receive messages and calls for all accounts. Uses more battery and data."
+                                text: qsTr("Receive messages and calls for all accounts. Uses more battery and data.")
                                 multiline: true
                                 verticalAlignment: VerticalAlignment.Center
                                 layoutProperties: StackLayoutProperties { spaceQuota: 1 }
@@ -1480,14 +1477,14 @@ TabbedPane {
                             }
                         }
                         Button {
-                            text: "Add account"
+                            text: qsTr("Add account")
                             horizontalAlignment: HorizontalAlignment.Fill
                             bottomMargin: 40
                             onClicked: { matrixApi.addAccount(); }
                         }
 
                         Button {
-                            text: "Log out " + matrixApi.userId
+                            text: qsTr("Log out %1").arg(matrixApi.userId)
                             horizontalAlignment: HorizontalAlignment.Fill
                             topMargin: 40
                             onClicked: { logoutDialog.ask(); }
@@ -1499,7 +1496,7 @@ TabbedPane {
         ComponentDefinition {
             id: chatSettingsPageDef
             Page {
-                titleBar: TitleBar { title: "Chats and Privacy" }
+                titleBar: TitleBar { title: qsTr("Chats and Privacy") }
                 ScrollView {
                     scrollViewProperties.scrollMode: ScrollMode.Vertical
                     Container {
@@ -1512,7 +1509,7 @@ TabbedPane {
                             layout: StackLayout { orientation: LayoutOrientation.LeftToRight }
                             bottomMargin: 40
                             Label {
-                                text: "Let others see when I've read their messages"
+                                text: qsTr("Let others see when I've read their messages")
                                 multiline: true
                                 verticalAlignment: VerticalAlignment.Center
                                 layoutProperties: StackLayoutProperties { spaceQuota: 1 }
@@ -1529,7 +1526,7 @@ TabbedPane {
                             layout: StackLayout { orientation: LayoutOrientation.LeftToRight }
                             bottomMargin: 40
                             Label {
-                                text: "Let others see when I'm online"
+                                text: qsTr("Let others see when I'm online")
                                 multiline: true
                                 verticalAlignment: VerticalAlignment.Center
                                 layoutProperties: StackLayoutProperties { spaceQuota: 1 }
@@ -1546,7 +1543,7 @@ TabbedPane {
                             layout: StackLayout { orientation: LayoutOrientation.LeftToRight }
                             bottomMargin: 40
                             Label {
-                                text: "Let others see when I'm typing"
+                                text: qsTr("Let others see when I'm typing")
                                 multiline: true
                                 verticalAlignment: VerticalAlignment.Center
                                 layoutProperties: StackLayoutProperties { spaceQuota: 1 }
@@ -1563,7 +1560,7 @@ TabbedPane {
                             layout: StackLayout { orientation: LayoutOrientation.LeftToRight }
                             bottomMargin: 40
                             Label {
-                                text: "Remove location and camera data from photos before sending"
+                                text: qsTr("Remove location and camera data from photos before sending")
                                 multiline: true
                                 verticalAlignment: VerticalAlignment.Center
                                 layoutProperties: StackLayoutProperties { spaceQuota: 1 }
@@ -1580,7 +1577,7 @@ TabbedPane {
                             layout: StackLayout { orientation: LayoutOrientation.LeftToRight }
                             bottomMargin: 40
                             Label {
-                                text: "Voice and video calls. During a call, the phone or computer of the other person can see your internet address."
+                                text: qsTr("Voice and video calls. During a call, the phone or computer of the other person can see your internet address.")
                                 multiline: true
                                 verticalAlignment: VerticalAlignment.Center
                                 layoutProperties: StackLayoutProperties { spaceQuota: 1 }
@@ -1598,7 +1595,7 @@ TabbedPane {
                             layout: StackLayout { orientation: LayoutOrientation.LeftToRight }
                             bottomMargin: 40
                             Label {
-                                text: "Turn my camera on when I answer a video call"
+                                text: qsTr("Turn my camera on when I answer a video call")
                                 multiline: true
                                 verticalAlignment: VerticalAlignment.Center
                                 layoutProperties: StackLayoutProperties { spaceQuota: 1 }
@@ -1615,7 +1612,7 @@ TabbedPane {
                             layout: StackLayout { orientation: LayoutOrientation.LeftToRight }
                             bottomMargin: 40
                             Label {
-                                text: "Enter key starts a new line instead of sending"
+                                text: qsTr("Enter key starts a new line instead of sending")
                                 multiline: true
                                 verticalAlignment: VerticalAlignment.Center
                                 layoutProperties: StackLayoutProperties { spaceQuota: 1 }
@@ -1632,7 +1629,7 @@ TabbedPane {
                             layout: StackLayout { orientation: LayoutOrientation.LeftToRight }
                             bottomMargin: 40
                             Label {
-                                text: "Show people's display names instead of usernames"
+                                text: qsTr("Show people's display names instead of usernames")
                                 multiline: true
                                 verticalAlignment: VerticalAlignment.Center
                                 layoutProperties: StackLayoutProperties { spaceQuota: 1 }
@@ -1649,7 +1646,7 @@ TabbedPane {
                             layout: StackLayout { orientation: LayoutOrientation.LeftToRight }
                             bottomMargin: 40
                             Label {
-                                text: "In Contacts, show people's usual name and picture instead of the ones for our chat"
+                                text: qsTr("In Contacts, show people's usual name and picture instead of the ones for our chat")
                                 multiline: true
                                 verticalAlignment: VerticalAlignment.Center
                                 layoutProperties: StackLayoutProperties { spaceQuota: 1 }
@@ -1662,12 +1659,12 @@ TabbedPane {
                         }
 
                         Button {
-                            text: "Quick reactions"
+                            text: qsTr("Quick reactions")
                             horizontalAlignment: HorizontalAlignment.Fill
                             onClicked: { quickPage.show(0, false); }
                         }
                         Button {
-                            text: "Blocked people"
+                            text: qsTr("Blocked people")
                             horizontalAlignment: HorizontalAlignment.Fill
                             topMargin: 20
                             onClicked: { blockedPage.show(); }
@@ -1679,7 +1676,7 @@ TabbedPane {
         ComponentDefinition {
             id: securityPageDef
             Page {
-                titleBar: TitleBar { title: "Security" }
+                titleBar: TitleBar { title: qsTr("Security") }
                 ScrollView {
                     scrollViewProperties.scrollMode: ScrollMode.Vertical
                     Container {
@@ -1688,7 +1685,7 @@ TabbedPane {
                         layout: StackLayout {}
 
                         Button {
-                            text: "Restore encrypted messages"
+                            text: qsTr("Restore encrypted messages")
                             horizontalAlignment: HorizontalAlignment.Fill
                             onClicked: { recoverySheet.open(); }
                         }
@@ -1702,14 +1699,14 @@ TabbedPane {
                         }
 
                         Button {
-                            text: "Verify with another device"
+                            text: qsTr("Verify with another device")
                             horizontalAlignment: HorizontalAlignment.Fill
                             bottomMargin: 40
                             onClicked: { rootPane.verifyWithDevice(); }
                         }
 
                         Button {
-                            text: "Verify with recovery key"
+                            text: qsTr("Verify with recovery key")
                             horizontalAlignment: HorizontalAlignment.Fill
                             bottomMargin: 40
                             onClicked: { matrixApi.verifyDevice(); }
@@ -1720,7 +1717,7 @@ TabbedPane {
                             layout: StackLayout { orientation: LayoutOrientation.LeftToRight }
                             bottomMargin: 0
                             Label {
-                                text: "Leave out unverified devices of other people"
+                                text: qsTr("Leave out unverified devices of other people")
                                 multiline: true
                                 verticalAlignment: VerticalAlignment.Center
                                 layoutProperties: StackLayoutProperties { spaceQuota: 1 }
@@ -1732,7 +1729,7 @@ TabbedPane {
                             }
                         }
                         Label {
-                            text: "People who verify their devices can only read your new messages on those they verified. People who never set that up can read them on all of theirs."
+                            text: qsTr("People who verify their devices can only read your new messages on those they verified. People who never set that up can read them on all of theirs.")
                             multiline: true
                             textStyle.fontSize: FontSize.XSmall
                             textStyle.color: Color.create("#888888")
@@ -1755,17 +1752,17 @@ TabbedPane {
 
                 function sizeText(bytes) {
                     if (bytes <= 0) return "nothing";
-                    return bytes < 1048576 ? Math.ceil(bytes / 1024) + " KB" : (bytes / 1048576).toFixed(1) + " MB";
+                    return bytes < 1048576 ? qsTr("%1 KB").arg(Math.ceil(bytes / 1024)) : qsTr("%1 MB").arg((bytes / 1048576).toFixed(1));
                 }
 
                 onCreationCompleted: { measure(); }
                 attachedObjects: [
                     SystemDialog {
                         id: clearOpenedDialog
-                        title: "Delete Copies"
-                        body: "Delete everything in Downloads, Pingberry? Other files on the phone and the photos you saved stay."
-                        confirmButton.label: "Delete"
-                        cancelButton.label: "Cancel"
+                        title: qsTr("Delete Copies")
+                        body: qsTr("Delete everything in Downloads, Pingberry? Other files on the phone and the photos you saved stay.")
+                        confirmButton.label: qsTr("Delete")
+                        cancelButton.label: qsTr("Cancel")
                         onFinished: {
                             if (clearOpenedDialog.result !== SystemUiResult.ConfirmButtonSelection) return;
                             accountService.clearOpened();
@@ -1773,24 +1770,24 @@ TabbedPane {
                         }
                     }
                 ]
-                titleBar: TitleBar { title: "Storage" }
+                titleBar: TitleBar { title: qsTr("Storage") }
                 ScrollView {
                     scrollViewProperties.scrollMode: ScrollMode.Vertical
                     Container {
                         horizontalAlignment: HorizontalAlignment.Fill
                         topPadding: 20; bottomPadding: 20; leftPadding: 20; rightPadding: 20
                         Label {
-                            text: "Downloaded media: " + storagePage.sizeText(storagePage.media)
+                            text: qsTr("Downloaded media: %1").arg(storagePage.sizeText(storagePage.media))
                             textStyle.fontWeight: FontWeight.Bold
                         }
                         Label {
-                            text: "Photos, videos, voice messages and files of this account. They are loaded again when you look at them, as long as the server still has them. What you sent yourself is kept."
+                            text: qsTr("Photos, videos, voice messages and files of this account. They are loaded again when you look at them, as long as the server still has them. What you sent yourself is kept.")
                             multiline: true
                             textStyle.fontSize: FontSize.XSmall
                             textStyle.color: Color.create("#888888")
                         }
                         Button {
-                            text: "Clear downloaded media"
+                            text: qsTr("Clear downloaded media")
                             enabled: storagePage.media > 0
                             horizontalAlignment: HorizontalAlignment.Fill
                             bottomMargin: 50
@@ -1801,18 +1798,18 @@ TabbedPane {
                             }
                         }
                         Label {
-                            text: "Copies of opened files: " + storagePage.sizeText(storagePage.opened)
+                            text: qsTr("Copies of opened files: %1").arg(storagePage.sizeText(storagePage.opened))
                             textStyle.fontWeight: FontWeight.Bold
                             topMargin: 50
                         }
                         Label {
-                            text: "Files and videos that you opened, in Downloads, Pingberry, where other apps can read them. This is for all accounts."
+                            text: qsTr("Files and videos that you opened, in Downloads, Pingberry, where other apps can read them. This is for all accounts.")
                             multiline: true
                             textStyle.fontSize: FontSize.XSmall
                             textStyle.color: Color.create("#888888")
                         }
                         Button {
-                            text: "Delete copies"
+                            text: qsTr("Delete copies")
                             enabled: storagePage.opened > 0
                             horizontalAlignment: HorizontalAlignment.Fill
                             onClicked: { clearOpenedDialog.show(); }
@@ -1824,7 +1821,7 @@ TabbedPane {
         ComponentDefinition {
             id: aboutPageDef
             Page {
-                titleBar: TitleBar { title: "Help and About" }
+                titleBar: TitleBar { title: qsTr("Help and About") }
                 ScrollView {
                     scrollViewProperties.scrollMode: ScrollMode.Vertical
                     Container {
@@ -1833,21 +1830,21 @@ TabbedPane {
                         layout: StackLayout {}
 
                         Button {
-                            text: "Welcome pages"
+                            text: qsTr("Welcome pages")
                             horizontalAlignment: HorizontalAlignment.Fill
                             bottomMargin: 40
                             onClicked: { welcomeSheet.open(); }
                         }
 
                         Button {
-                            text: "Licenses"
+                            text: qsTr("Licenses")
                             horizontalAlignment: HorizontalAlignment.Fill
                             bottomMargin: 40
                             onClicked: { licenseSheet.open(); }
                         }
 
                         Button {
-                            text: "Hub status"
+                            text: qsTr("Hub status")
                             horizontalAlignment: HorizontalAlignment.Fill
                             bottomMargin: 40
                             onClicked: {
@@ -1857,14 +1854,14 @@ TabbedPane {
                         }
 
                         Button {
-                            text: "Debug log"
+                            text: qsTr("Debug log")
                             horizontalAlignment: HorizontalAlignment.Fill
                             bottomMargin: 40
                             onClicked: { debugSheet.open(); }
                         }
 
                         Label {
-                            text: "Pingberry, a Matrix client for BlackBerry 10\nAn independent app, not made by Matrix or BlackBerry.\n\nCopyright (C) 2026 Bigfoot Creations. Free software under the GNU General Public License, version 3. You may pass it on and change it under the same terms. It comes with no warranty. See Licenses.\n\nWith parts made by others: libolm, h264swdec from Android, Opus, Ogg and opusfile, and Mozilla's root certificates.\nEmoji: Noto Color Emoji, by Google, SIL Open Font License 1.1. Twemoji, by Twitter and other contributors, CC BY 4.0 (creativecommons.org/licenses/by/4.0), font adapted for this app"
+                            text: qsTr("Pingberry, a Matrix client for BlackBerry 10\nAn independent app, not made by Matrix or BlackBerry.\n\nCopyright (C) 2026 Bigfoot Creations. Free software under the GNU General Public License, version 3. You may pass it on and change it under the same terms. It comes with no warranty. See Licenses.\n\nWith parts made by others: libolm, h264swdec from Android, Opus, Ogg and opusfile, and Mozilla's root certificates.\nEmoji: Noto Color Emoji, by Google, SIL Open Font License 1.1. Twemoji, by Twitter and other contributors, CC BY 4.0 (creativecommons.org/licenses/by/4.0), font adapted for this app")
                             multiline: true
                             textStyle.fontSize: FontSize.XSmall
                             textStyle.color: Color.create("#888888")
@@ -1898,7 +1895,7 @@ TabbedPane {
             id: switchTabDef
             Tab {
                 objectName: "switchTab"
-                title: "Switch account"
+                title: qsTr("Switch account")
                 imageSource: rootPane.art + "tab_switch.png"
                 Page { Container {} } // only there for a moment
             }
@@ -1918,7 +1915,7 @@ TabbedPane {
                     background: rootPane.dark ? Color.create("#282828") : Color.create("#F7F9FA")
                     topPadding: 24; bottomPadding: 24; leftPadding: 24; rightPadding: 24
                     Label {
-                        text: "Switch account"
+                        text: qsTr("Switch account")
                         textStyle.fontSize: FontSize.Large
                         textStyle.fontWeight: FontWeight.Bold
                     }
@@ -1931,7 +1928,7 @@ TabbedPane {
                         }
                     }
                     Button {
-                        text: "Cancel"
+                        text: qsTr("Cancel")
                         horizontalAlignment: HorizontalAlignment.Fill
                         topMargin: 20
                         onClicked: { pickDialog.close(); }
@@ -1969,8 +1966,8 @@ TabbedPane {
             function timeText(time) {
                 var d = new Date(time);
                 var m = d.getMinutes();
-                var text = ((d.getHours() % 12) || 12) + ":" + (m < 10 ? "0" : "") + m + (d.getHours() >= 12 ? " PM" : " AM");
-                return d.toDateString() === new Date().toDateString() ? text : text + " tomorrow";
+                var text = ((d.getHours() % 12) || 12) + ":" + (m < 10 ? "0" : "") + m + (d.getHours() >= 12 ? qsTr(" PM") : qsTr(" AM"));
+                return d.toDateString() === new Date().toDateString() ? text : qsTr("%1 tomorrow").arg(text);
             }
 
             Container {
@@ -1985,39 +1982,39 @@ TabbedPane {
                     background: rootPane.dark ? Color.create("#282828") : Color.create("#F7F9FA")
                     topPadding: 24; bottomPadding: 24; leftPadding: 24; rightPadding: 24
                     Label {
-                        text: "Mute " + muteDialog.name
+                        text: qsTr("Mute %1").arg(muteDialog.name)
                         textFormat: TextFormat.Plain
                         textStyle.fontWeight: FontWeight.Bold
                     }
                     Label {
-                        text: muteDialog.until > 0 ? "Muted until " + muteDialog.timeText(muteDialog.until) + "." : "Only on this phone. New messages are still counted."
+                        text: muteDialog.until > 0 ? qsTr("Muted until %1.").arg(muteDialog.timeText(muteDialog.until)) : qsTr("Only on this phone. New messages are still counted.")
                         multiline: true
                         textStyle.fontSize: FontSize.XSmall
                         textStyle.color: Color.create("#888888")
                     }
                     Button {
-                        text: "For 1 hour"
+                        text: qsTr("For 1 hour")
                         horizontalAlignment: HorizontalAlignment.Fill
                         onClicked: { muteDialog.mute(Date.now() + 3600000); }
                     }
                     Button {
-                        text: "For 8 hours"
+                        text: qsTr("For 8 hours")
                         horizontalAlignment: HorizontalAlignment.Fill
                         onClicked: { muteDialog.mute(Date.now() + 8 * 3600000); }
                     }
                     Button {
-                        text: "Until 8 in the morning"
+                        text: qsTr("Until 8 in the morning")
                         horizontalAlignment: HorizontalAlignment.Fill
                         onClicked: { muteDialog.mute(muteDialog.morning()); }
                     }
                     Button {
                         visible: muteDialog.until > 0
-                        text: "Unmute"
+                        text: qsTr("Unmute")
                         horizontalAlignment: HorizontalAlignment.Fill
                         onClicked: { muteDialog.mute(0); }
                     }
                     Button {
-                        text: "Cancel"
+                        text: qsTr("Cancel")
                         horizontalAlignment: HorizontalAlignment.Fill
                         topMargin: 20
                         onClicked: { muteDialog.close(); }
@@ -2056,10 +2053,10 @@ TabbedPane {
             id: verificationSheet
             content: Page {
                 titleBar: TitleBar {
-                    title: "Verify Device"
+                    title: qsTr("Verify Device")
                     dismissAction: ActionItem {
                         id: verifyClose
-                        title: "Cancel"
+                        title: qsTr("Cancel")
                         onTriggered: {
                             var done = verification.state === "done";
                             verification.cancel();
@@ -2146,13 +2143,13 @@ TabbedPane {
                 topMargin: 10; bottomMargin: 10
                 Label {
                     visible: accountRow.current
-                    text: accountRow.userId + " (in use)"
+                    text: qsTr("%1 (in use)").arg(accountRow.userId)
                     textFormat: TextFormat.Plain
                     multiline: true
                 }
                 Button {
                     visible: !accountRow.current
-                    text: accountRow.userId + (accountRow.unread > 0 ? "  (" + accountRow.unread + " new)" : "")
+                    text: accountRow.unread > 0 ? qsTr("%1  (%2 new)").arg(accountRow.userId).arg(accountRow.unread) : accountRow.userId
                     horizontalAlignment: HorizontalAlignment.Fill
                     onClicked: { matrixApi.requestAccount(accountRow.number); }
                 }
@@ -2224,18 +2221,18 @@ TabbedPane {
                         ]
                         function fill() {
                             var pages = [
-                                { image: "logo", title: "Welcome to Pingberry",
-                                  text: "Chat, call and share photos over Matrix, on your BlackBerry. Swipe, or tap Next, for a quick look around." },
-                                { image: "welcome-account", title: "Your Matrix account",
-                                  text: "Matrix is an open network with many servers, a bit like email. Use an account that you have, or get a Pingberry PIN: your phone's PIN becomes your address." },
-                                { image: "welcome-lock", title: "Private chats",
-                                  text: "Only the people in an encrypted chat can read it, not the servers. On this phone, messages are stored without encryption, so protect it with a password." },
-                                { image: "welcome-looks", title: "Make it yours",
-                                  text: "Choose cards or bubbles, colors, a background and emoji in Settings, Chat theme. And if someone needs a nudge, send a PING!!!" },
-                                { image: "welcome-video", title: "Voice and video calls",
-                                  text: "Call from a chat with one person. When you answer, your camera is off at first. During a call, the other device can see your internet address." },
-                                { image: "welcome-minimise", title: "Keep it minimised",
-                                  text: "Messages and calls only arrive while Pingberry is open or minimised, so don't close it. These pages are also in Settings, Help and about." }
+                                { image: "logo", title: qsTr("Welcome to Pingberry"),
+                                  text: qsTr("Chat, call and share photos over Matrix, on your BlackBerry. Swipe, or tap Next, for a quick look around.") },
+                                { image: "welcome-account", title: qsTr("Your Matrix account"),
+                                  text: qsTr("Matrix is an open network with many servers, a bit like email. Use an account that you have, or get a Pingberry PIN: your phone's PIN becomes your address.") },
+                                { image: "welcome-lock", title: qsTr("Private chats"),
+                                  text: qsTr("Only the people in an encrypted chat can read it, not the servers. On this phone, messages are stored without encryption, so protect it with a password.") },
+                                { image: "welcome-looks", title: qsTr("Make it yours"),
+                                  text: qsTr("Choose cards or bubbles, colors, a background and emoji in Settings, Chat theme. And if someone needs a nudge, send a PING!!!") },
+                                { image: "welcome-video", title: qsTr("Voice and video calls"),
+                                  text: qsTr("Call from a chat with one person. When you answer, your camera is off at first. During a call, the other device can see your internet address.") },
+                                { image: "welcome-minimise", title: qsTr("Keep it minimised"),
+                                  text: qsTr("Messages and calls only arrive while Pingberry is open or minimised, so don't close it. These pages are also in Settings, Help and about.") }
                             ];
                             for (var i = 0; i < pages.length; i++) welcomeModel.append(pages[i]);
                         }
@@ -2314,7 +2311,7 @@ TabbedPane {
                         layout: StackLayout { orientation: LayoutOrientation.LeftToRight }
                         Button {
                             // Stays in its place on the last page, so that the other doesn't jump
-                            text: welcomePage.current > 0 ? "Back" : "Skip"
+                            text: welcomePage.current > 0 ? qsTr("Back") : qsTr("Skip")
                             layoutProperties: StackLayoutProperties { spaceQuota: 1 }
                             onClicked: {
                                 if (welcomePage.current > 0) welcomePage.show(welcomePage.current - 1, ScrollAnimation.Smooth);
@@ -2323,8 +2320,8 @@ TabbedPane {
                         }
                         Button {
                             id: welcomeNext
-                            text: welcomePage.current < welcomePage.count - 1 ? "Next"
-                                : matrixApi.hasSavedSession ? "Done" : "Get started"
+                            text: welcomePage.current < welcomePage.count - 1 ? qsTr("Next")
+                                : matrixApi.hasSavedSession ? qsTr("Done") : qsTr("Get started")
                             layoutProperties: StackLayoutProperties { spaceQuota: 1 }
                             onClicked: {
                                 if (welcomePage.current < welcomePage.count - 1)
@@ -2347,9 +2344,9 @@ TabbedPane {
             onClosed: { licenseModel.clear(); }
             Page {
                 titleBar: TitleBar {
-                    title: "Licenses"
+                    title: qsTr("Licenses")
                     dismissAction: ActionItem {
-                        title: "Close"
+                        title: qsTr("Close")
                         onTriggered: { licenseSheet.close(); }
                     }
                 }
@@ -2408,7 +2405,7 @@ TabbedPane {
                                     horizontalAlignment: HorizontalAlignment.Center
                                 }
                                 Label {
-                                    text: startPage.others ? "Add an account" : "Let's get you chatting"
+                                    text: startPage.others ? qsTr("Add an account") : qsTr("Let's get you chatting")
                                     textStyle.fontSize: FontSize.XLarge
                                     textStyle.fontWeight: FontWeight.Bold
                                     textStyle.color: Color.create(rootPane.accent)
@@ -2416,26 +2413,26 @@ TabbedPane {
                                     bottomMargin: rootPane.compact ? 20 : 50
                                 }
                                 Button {
-                                    text: "Get a Pingberry PIN"
+                                    text: qsTr("Get a Pingberry PIN")
                                     horizontalAlignment: HorizontalAlignment.Fill
                                     bottomMargin: 0
                                     onClicked: { pinPage.show(); }
                                 }
                                 Label {
-                                    text: "New to Matrix? Your phone's PIN becomes your address."
+                                    text: qsTr("New to Matrix? Your phone's PIN becomes your address.")
                                     multiline: true
                                     textStyle.fontSize: FontSize.Small
                                     textStyle.color: Color.create("#888888")
                                     bottomMargin: 30
                                 }
                                 Button {
-                                    text: "I have a Matrix account"
+                                    text: qsTr("I have a Matrix account")
                                     horizontalAlignment: HorizontalAlignment.Fill
                                     bottomMargin: 0
                                     onClicked: { loginSheet.open(); }
                                 }
                                 Label {
-                                    text: "Log in with your address and password, on any server."
+                                    text: qsTr("Log in with your address and password, on any server.")
                                     multiline: true
                                     textStyle.fontSize: FontSize.Small
                                     textStyle.color: Color.create("#888888")
@@ -2443,7 +2440,7 @@ TabbedPane {
                                 }
                                 Button {
                                     visible: startPage.others
-                                    text: "Cancel"
+                                    text: qsTr("Cancel")
                                     horizontalAlignment: HorizontalAlignment.Fill
                                     onClicked: { matrixApi.cancelAddAccount(); }
                                 }
@@ -2468,9 +2465,9 @@ TabbedPane {
                 }
 
                 titleBar: TitleBar {
-                    title: "Your Pingberry PIN"
+                    title: qsTr("Your Pingberry PIN")
                     dismissAction: ActionItem {
-                        title: "Back"
+                        title: qsTr("Back")
                         onTriggered: { pinSheet.close(); }
                     }
                 }
@@ -2512,8 +2509,8 @@ TabbedPane {
                                 }
                                 Label {
                                     text: pinPage.pin !== ""
-                                        ? "This is the PIN of your phone. Friends on Pingberry only need the PIN to find you, and people on other servers use the whole address.\n\nEveryone you write to can see it. It can't be changed later, and stays yours when you change phones.\n\nYou need an invite code to sign up."
-                                        : "Pingberry can't read your phone's PIN. Allow it in the phone's Settings, under Security and Privacy, Application Permissions, Pingberry. Then come back here."
+                                        ? qsTr("This is the PIN of your phone. Friends on Pingberry only need the PIN to find you, and people on other servers use the whole address.\n\nEveryone you write to can see it. It can't be changed later, and stays yours when you change phones.\n\nYou need an invite code to sign up.")
+                                        : qsTr("Pingberry can't read your phone's PIN. Allow it in the phone's Settings, under Security and Privacy, Application Permissions, Pingberry. Then come back here.")
                                     multiline: true
                                     bottomMargin: 30
                                 }
@@ -2523,26 +2520,26 @@ TabbedPane {
                                 }
                                 Label {
                                     visible: pinPage.pin !== "" && pinPage.signUp !== "" && pinPage.signUp !== "open"
-                                    text: pinPage.signUp === "closed" ? "Pingberry PINs aren't available yet. Until then, you can use an account on another Matrix server."
-                                        : "Could not reach pingberry.online. Check your connection and try again."
+                                    text: pinPage.signUp === "closed" ? qsTr("Pingberry PINs aren't available yet. Until then, you can use an account on another Matrix server.")
+                                        : qsTr("Could not reach pingberry.online. Check your connection and try again.")
                                     multiline: true
                                     textStyle.fontWeight: FontWeight.Bold
                                     bottomMargin: 20
                                 }
                                 Button {
                                     visible: pinPage.pin !== "" && pinPage.signUp === "open"
-                                    text: "Use this PIN"
+                                    text: qsTr("Use this PIN")
                                     horizontalAlignment: HorizontalAlignment.Fill
                                     onClicked: { signUpPage.show(); }
                                 }
                                 Button {
                                     visible: pinPage.pin === "" || pinPage.signUp === "unreachable"
-                                    text: "Try again"
+                                    text: qsTr("Try again")
                                     horizontalAlignment: HorizontalAlignment.Fill
                                     onClicked: { pinPage.show(); }
                                 }
                                 Button {
-                                    text: "I have a Matrix account"
+                                    text: qsTr("I have a Matrix account")
                                     horizontalAlignment: HorizontalAlignment.Fill
                                     onClicked: {
                                         pinSheet.close();
@@ -2577,17 +2574,17 @@ TabbedPane {
 
                 function go() {
                     if (matrixApi.loading) return;
-                    problem = invite.replace(/[\s\-]/g, "") === "" ? "Enter your invite code first."
-                            : first.length < 10 ? "The password needs at least 10 characters."
-                            : first !== second ? "The two passwords are not the same."
-                            : !signUpRules.checked ? "Please accept the rules first." : "";
+                    problem = invite.replace(/[\s\-]/g, "") === "" ? qsTr("Enter your invite code first.")
+                            : first.length < 10 ? qsTr("The password needs at least 10 characters.")
+                            : first !== second ? qsTr("The two passwords are not the same.")
+                            : !signUpRules.checked ? qsTr("Please accept the rules first.") : "";
                     if (problem === "") matrixApi.signUp(pinPage.pin, first, invite);
                 }
 
                 titleBar: TitleBar {
-                    title: "Sign Up"
+                    title: qsTr("Sign Up")
                     dismissAction: ActionItem {
-                        title: "Back"
+                        title: qsTr("Back")
                         enabled: !matrixApi.loading
                         onTriggered: { signUpSheet.close(); }
                     }
@@ -2609,30 +2606,30 @@ TabbedPane {
                                 horizontalAlignment: HorizontalAlignment.Fill
                                 verticalAlignment: VerticalAlignment.Center
                                 topPadding: 30; leftPadding: 40; rightPadding: 40; bottomPadding: 30
-                                Label { text: "Invite code"; textStyle.fontSize: FontSize.Small; bottomMargin: 4 }
+                                Label { text: qsTr("Invite code"); textStyle.fontSize: FontSize.Small; bottomMargin: 4 }
                                 TextField {
                                     id: signUpInvite
-                                    hintText: "From whoever invited you"
+                                    hintText: qsTr("From whoever invited you")
                                     enabled: !matrixApi.loading
                                     onTextChanging: { signUpPage.invite = text; }
                                     onTextChanged: { signUpPage.invite = text; }
                                     input.flags: TextInputFlag.AutoCapitalizationOff | TextInputFlag.AutoCorrectionOff | TextInputFlag.PredictionOff | TextInputFlag.SpellCheckOff | TextInputFlag.AutoPeriodOff | TextInputFlag.WordSubstitutionOff
                                     bottomMargin: 20
                                 }
-                                Label { text: "Password for PIN " + pinPage.pin; textStyle.fontSize: FontSize.Small; bottomMargin: 4 }
+                                Label { text: qsTr("Password for PIN %1").arg(pinPage.pin); textStyle.fontSize: FontSize.Small; bottomMargin: 4 }
                                 TextField {
                                     id: signUpFirst
-                                    hintText: "At least 10 characters"
+                                    hintText: qsTr("At least 10 characters")
                                     inputMode: TextFieldInputMode.Password
                                     enabled: !matrixApi.loading
                                     onTextChanging: { signUpPage.first = text; }
                                     onTextChanged: { signUpPage.first = text; }
                                     bottomMargin: 20
                                 }
-                                Label { text: "The same again"; textStyle.fontSize: FontSize.Small; bottomMargin: 4 }
+                                Label { text: qsTr("The same again"); textStyle.fontSize: FontSize.Small; bottomMargin: 4 }
                                 TextField {
                                     id: signUpSecond
-                                    hintText: "Password"
+                                    hintText: qsTr("Password")
                                     inputMode: TextFieldInputMode.Password
                                     enabled: !matrixApi.loading
                                     onTextChanging: { signUpPage.second = text; }
@@ -2643,7 +2640,7 @@ TabbedPane {
                                     horizontalAlignment: HorizontalAlignment.Fill
                                     layout: StackLayout { orientation: LayoutOrientation.LeftToRight }
                                     Label {
-                                        text: "No spam, no harassment, nothing illegal. Accounts that break these rules are closed. If I forget my password, only whoever runs the server can help. I accept this."
+                                        text: qsTr("No spam, no harassment, nothing illegal. Accounts that break these rules are closed. If I forget my password, only whoever runs the server can help. I accept this.")
                                         multiline: true
                                         textStyle.fontSize: FontSize.Small
                                         verticalAlignment: VerticalAlignment.Center
@@ -2657,14 +2654,14 @@ TabbedPane {
                                 }
                                 Label {
                                     visible: text !== ""
-                                    text: signUpPage.wrong ? "The two passwords are not the same."
+                                    text: signUpPage.wrong ? qsTr("The two passwords are not the same.")
                                         : signUpPage.problem !== "" ? signUpPage.problem : matrixApi.errorMessage
                                     multiline: true
                                     textStyle.color: Color.Red
                                     textStyle.fontSize: FontSize.Small
                                 }
                                 Button {
-                                    text: matrixApi.loading ? "One moment..." : "Get my PIN"
+                                    text: matrixApi.loading ? qsTr("One moment...") : qsTr("Get my PIN")
                                     enabled: !matrixApi.loading
                                     horizontalAlignment: HorizontalAlignment.Fill
                                     topMargin: 20
@@ -2701,7 +2698,7 @@ TabbedPane {
                     matrixApi.createRecovery();
                 }
 
-                titleBar: TitleBar { title: "Your Recovery Key" }
+                titleBar: TitleBar { title: qsTr("Your Recovery Key") }
                 Container {
                     horizontalAlignment: HorizontalAlignment.Fill
                     verticalAlignment: VerticalAlignment.Fill
@@ -2725,10 +2722,10 @@ TabbedPane {
                                     horizontalAlignment: HorizontalAlignment.Center
                                 }
                                 Label {
-                                    text: newKeyPage.state === "making" ? "Your account is ready. Making your keys..."
+                                    text: newKeyPage.state === "making" ? qsTr("Your account is ready. Making your keys...")
                                         : newKeyPage.state === "failed" ? newKeyPage.problem
-                                        : newKeyPage.fileName !== "" ? "Saved in Documents as " + newKeyPage.fileName + ".\n\nCopy it off your phone soon: if you lose the phone, you lose the file with it. Other apps on the phone can read it too."
-                                        : "With this key you can read your encrypted messages on a new phone. Nobody can give you another one, also not Pingberry."
+                                        : newKeyPage.fileName !== "" ? qsTr("Saved in Documents as %1.\n\nCopy it off your phone soon: if you lose the phone, you lose the file with it. Other apps on the phone can read it too.").arg(newKeyPage.fileName)
+                                        : qsTr("With this key you can read your encrypted messages on a new phone. Nobody can give you another one, also not Pingberry.")
                                     multiline: true
                                     textFormat: TextFormat.Plain
                                     bottomMargin: 20
@@ -2752,23 +2749,23 @@ TabbedPane {
                                 }
                                 Button {
                                     visible: newKeyPage.state === "failed"
-                                    text: "Try again"
+                                    text: qsTr("Try again")
                                     horizontalAlignment: HorizontalAlignment.Fill
                                     onClicked: { newKeyPage.make(); }
                                 }
                                 Button {
                                     visible: newKeyPage.state === "ready"
-                                    text: newKeyPage.fileName === "" ? "Save as a file" : "Save again"
+                                    text: newKeyPage.fileName === "" ? qsTr("Save as a file") : qsTr("Save again")
                                     horizontalAlignment: HorizontalAlignment.Fill
                                     onClicked: {
                                         newKeyPage.fileName = accountService.saveRecoveryFile(matrixApi.userId, matrixApi.recoveryFileText());
-                                        newKeyPage.problem = newKeyPage.fileName !== "" ? "" : "The file could not be saved. Is there enough space on the phone?";
+                                        newKeyPage.problem = newKeyPage.fileName !== "" ? "" : qsTr("The file could not be saved. Is there enough space on the phone?");
                                     }
                                 }
                                 Button {
                                     visible: newKeyPage.state === "ready"
                                     enabled: newKeyPage.fileName !== ""
-                                    text: "Continue"
+                                    text: qsTr("Continue")
                                     horizontalAlignment: HorizontalAlignment.Fill
                                     onClicked: {
                                         matrixApi.recoverySaved();
@@ -2785,9 +2782,9 @@ TabbedPane {
             id: loginSheet
             content: Page {
                 titleBar: TitleBar {
-                    title: "Log In"
+                    title: qsTr("Log In")
                     dismissAction: ActionItem {
-                        title: "Back"
+                        title: qsTr("Back")
                         enabled: !matrixApi.loading
                         onTriggered: { loginSheet.close(); }
                     }
@@ -2821,21 +2818,21 @@ TabbedPane {
                                     horizontalAlignment: HorizontalAlignment.Center; bottomMargin: 40
                                 }
                                 
-                                Label { text: "Homeserver"; textStyle.fontSize: FontSize.Small; bottomMargin: 4 }
+                                Label { text: qsTr("Homeserver"); textStyle.fontSize: FontSize.Small; bottomMargin: 4 }
                                 TextField {
                                     id: homeserverField
                                     hintText: "https://matrix.org"; text: "https://matrix.org"
                                     inputMode: TextFieldInputMode.Url; bottomMargin: 20
                                 }
-                                Label { text: "Username"; textStyle.fontSize: FontSize.Small; bottomMargin: 4 }
+                                Label { text: qsTr("Username"); textStyle.fontSize: FontSize.Small; bottomMargin: 4 }
                                 TextField {
                                     id: usernameField
                                     hintText: "@user:matrix.org"; inputMode: TextFieldInputMode.EmailAddress; bottomMargin: 20
                                 }
-                                Label { text: "Password"; textStyle.fontSize: FontSize.Small; bottomMargin: 4 }
+                                Label { text: qsTr("Password"); textStyle.fontSize: FontSize.Small; bottomMargin: 4 }
                                 TextField {
                                     id: passwordField
-                                    hintText: "Password"; inputMode: TextFieldInputMode.Password; bottomMargin: 30
+                                    hintText: qsTr("Password"); inputMode: TextFieldInputMode.Password; bottomMargin: 30
                                 }
                                 
                                 Label {
@@ -2844,7 +2841,7 @@ TabbedPane {
                                 }
                                 
                                 Button {
-                                    text: matrixApi.loading ? "Logging in..." : "Login"
+                                    text: matrixApi.loading ? qsTr("Logging in...") : qsTr("Login")
                                     enabled: !matrixApi.loading; horizontalAlignment: HorizontalAlignment.Fill
                                     onClicked: {
                                         rootPane.isNewLogin = true;
@@ -2863,7 +2860,7 @@ TabbedPane {
                 id: setupPage
                 objectName: "encryptionSetupPage"
                 property variant rooms: []
-                titleBar: TitleBar { title: "Encryption Setup" }
+                titleBar: TitleBar { title: qsTr("Encryption Setup") }
                 Container {
                     horizontalAlignment: HorizontalAlignment.Fill
                     verticalAlignment: VerticalAlignment.Fill
@@ -2873,21 +2870,21 @@ TabbedPane {
                         verticalAlignment: VerticalAlignment.Center
                         topPadding: 40; leftPadding: 30; rightPadding: 30
                         Label {
-                            text: "To read your encrypted messages, set up your encryption keys. You can do this later in Settings, Security."
+                            text: qsTr("To read your encrypted messages, set up your encryption keys. You can do this later in Settings, Security.")
                             multiline: true; bottomMargin: 40
                         }
                         Button {
-                            text: "Compare emoji with another device"
+                            text: qsTr("Compare emoji with another device")
                             horizontalAlignment: HorizontalAlignment.Fill
                             onClicked: { rootPane.verifyWithDevice(); }
                         }
                         Button {
-                            text: "I have a recovery key"
+                            text: qsTr("I have a recovery key")
                             horizontalAlignment: HorizontalAlignment.Fill
                             onClicked: { recoverySheet.open(); }
                         }
                         Button {
-                            text: "I have a key backup file"
+                            text: qsTr("I have a key backup file")
                             horizontalAlignment: HorizontalAlignment.Fill
                             onClicked: {
                                 var backupPage = keyBackupPageDef.createObject();
@@ -2896,7 +2893,7 @@ TabbedPane {
                             }
                         }
                         Button {
-                            text: "Skip for now"
+                            text: qsTr("Skip for now")
                             horizontalAlignment: HorizontalAlignment.Fill
                             topMargin: 20
                             onClicked: {
@@ -2914,15 +2911,15 @@ TabbedPane {
                 objectName: "keyBackupPage"
                 property variant rooms: []
                 property string selectedPath: ""
-                titleBar: TitleBar { title: "Import Key Backup" }
+                titleBar: TitleBar { title: qsTr("Import Key Backup") }
                 Container {
                     topPadding: 40; leftPadding: 30; rightPadding: 30
                     Label {
-                        text: "Select your exported Matrix key backup (.txt) and enter its passphrase."
+                        text: qsTr("Select your exported Matrix key backup (.txt) and enter its passphrase.")
                         multiline: true; bottomMargin: 30
                     }
                     Button {
-                        text: selectedPath === "" ? "Select backup file" : "File: " + selectedPath
+                        text: selectedPath === "" ? qsTr("Select backup file") : qsTr("File: %1").arg(selectedPath)
                         horizontalAlignment: HorizontalAlignment.Fill
                         onClicked: {
                             rootPane.activeFileRequester = backupPage;
@@ -2931,14 +2928,14 @@ TabbedPane {
                     }
                     TextField {
                         id: passphraseField
-                        hintText: "Passphrase for .txt backup"
+                        hintText: qsTr("Passphrase for .txt backup")
                         inputMode: TextFieldInputMode.Password
                         text: matrixApi.backupPassphrase
                         bottomMargin: 20
                         onTextChanged: { matrixApi.backupPassphrase = text }
                     }
                     Button {
-                        text: "Import"
+                        text: qsTr("Import")
                         horizontalAlignment: HorizontalAlignment.Fill
                         enabled: (selectedPath !== "" && !matrixApi.loading)
                         onClicked: {
@@ -2974,13 +2971,13 @@ TabbedPane {
             id: hubStatusSheet
             Page {
                 titleBar: TitleBar {
-                    title: "Hub Status"
+                    title: qsTr("Hub Status")
                     dismissAction: ActionItem {
-                        title: "Close"
+                        title: qsTr("Close")
                         onTriggered: { hubStatusSheet.close(); }
                     }
                     acceptAction: ActionItem {
-                        title: "Refresh"
+                        title: qsTr("Refresh")
                         onTriggered: { hubStatusText.text = accountService.hubStatus(); }
                     }
                 }
@@ -3105,10 +3102,10 @@ TabbedPane {
                                 layoutProperties: StackLayoutProperties { spaceQuota: 1 }
                             }
                             Label {
-                                text: call.held ? "On hold" :
-                                      call.camera === "starting" ? "Starting the camera..." :
-                                      call.camera === "failed" ? "The camera stopped" :
-                                      (call.muted ? "Muted  " : "") + callPage.timeText(call.seconds)
+                                text: call.held ? qsTr("On hold") :
+                                      call.camera === "starting" ? qsTr("Starting the camera...") :
+                                      call.camera === "failed" ? qsTr("The camera stopped") :
+                                      call.muted ? qsTr("Muted  %1").arg(callPage.timeText(call.seconds)) : callPage.timeText(call.seconds)
                                 textFormat: TextFormat.Plain
                                 textStyle.color: Color.White
                                 verticalAlignment: VerticalAlignment.Center
@@ -3116,7 +3113,7 @@ TabbedPane {
                         }
                         Label {
                             visible: call.plain
-                            text: "Not encrypted: the server could listen in"
+                            text: qsTr("Not encrypted: the server could listen in")
                             textStyle.fontSize: FontSize.Small
                             textStyle.color: Color.create("#FFCC4D")
                             topMargin: 0
@@ -3196,7 +3193,7 @@ TabbedPane {
                             leftMargin: 20
                         }
                         Label {
-                            text: call.phase === "talking" ? callPage.timeText(call.seconds) + (call.held ? "  On hold during a phone call" : call.muted ? "  Muted" : "") : (call.phase === "incoming" ? (call.videoOffered ? "Incoming video call" : "Incoming call") + (call.forAccount !== "" ? " to " + call.forAccount : "") : call.state)
+                            text: call.phase === "talking" ? (call.held ? qsTr("%1  On hold during a phone call").arg(callPage.timeText(call.seconds)) : call.muted ? qsTr("%1  Muted").arg(callPage.timeText(call.seconds)) : callPage.timeText(call.seconds)) : (call.phase === "incoming" ? (call.forAccount !== "" ? (call.videoOffered ? qsTr("Incoming video call to %1").arg(call.forAccount) : qsTr("Incoming call to %1").arg(call.forAccount)) : (call.videoOffered ? qsTr("Incoming video call") : qsTr("Incoming call"))) : call.state)
                             textFormat: TextFormat.Plain
                             multiline: true
                             textStyle.color: Color.create("#C8CED6")
@@ -3206,7 +3203,7 @@ TabbedPane {
                         }
                         Label {
                             visible: call.plain && call.active
-                            text: "Not encrypted: the server could listen in"
+                            text: qsTr("Not encrypted: the server could listen in")
                             textStyle.fontSize: FontSize.Small
                             textStyle.color: Color.create("#FFCC4D")
                             horizontalAlignment: HorizontalAlignment.Left
@@ -3215,8 +3212,8 @@ TabbedPane {
                         // So that nobody wonders whether they are seen as soon as they answer
                         Label {
                             visible: (call.phase === "incoming" || call.phase === "outgoing") && call.videoOffered
-                            text: call.phase === "outgoing" ? "Your camera turns on when they answer" :
-                                  call.cameraOnAnswer ? "Your camera turns on when you answer" : "Your camera stays off until you turn it on"
+                            text: call.phase === "outgoing" ? qsTr("Your camera turns on when they answer") :
+                                  call.cameraOnAnswer ? qsTr("Your camera turns on when you answer") : qsTr("Your camera stays off until you turn it on")
                             textStyle.fontSize: FontSize.Small
                             textStyle.color: call.cameraOnAnswer || call.phase === "outgoing" ? Color.create("#FFCC4D") : Color.create("#C8CED6")
                             horizontalAlignment: HorizontalAlignment.Left
@@ -3327,17 +3324,17 @@ TabbedPane {
                             horizontalAlignment: HorizontalAlignment.Fill
                             layout: StackLayout { orientation: LayoutOrientation.LeftToRight }
                             Button {
-                                text: call.muted ? "Unmute" : "Mute"
+                                text: call.muted ? qsTr("Unmute") : qsTr("Mute")
                                 layoutProperties: StackLayoutProperties { spaceQuota: 1 }
                                 onClicked: { call.muted = !call.muted; }
                             }
                             Button {
-                                text: call.loud ? "Earpiece" : "Speaker"
+                                text: call.loud ? qsTr("Earpiece") : qsTr("Speaker")
                                 layoutProperties: StackLayoutProperties { spaceQuota: 1 }
                                 onClicked: { call.loud = !call.loud; }
                             }
                             Button {
-                                text: "Hang up"
+                                text: qsTr("Hang up")
                                 layoutProperties: StackLayoutProperties { spaceQuota: 1 }
                                 onClicked: { call.hangUp(); }
                             }
@@ -3345,7 +3342,7 @@ TabbedPane {
                         // It ended with something to read, and stays for a while
                         Button {
                             visible: call.phase === "ended" && call.state.length > 30
-                            text: "Close"
+                            text: qsTr("Close")
                             horizontalAlignment: HorizontalAlignment.Fill
                             onClicked: { callSheet.close(); }
                         }
@@ -3355,17 +3352,17 @@ TabbedPane {
                             horizontalAlignment: HorizontalAlignment.Fill
                             layout: StackLayout { orientation: LayoutOrientation.TopToBottom }
                             Button {
-                                text: "Leave a voice message"
+                                text: qsTr("Leave a voice message")
                                 horizontalAlignment: HorizontalAlignment.Fill
                                 onClicked: { callPage.startVoiceMessage(); }
                             }
                             Button {
-                                text: "Write a message"
+                                text: qsTr("Write a message")
                                 horizontalAlignment: HorizontalAlignment.Fill
                                 onClicked: { callPage.writeMessage(); }
                             }
                             Button {
-                                text: "Close"
+                                text: qsTr("Close")
                                 horizontalAlignment: HorizontalAlignment.Fill
                                 onClicked: { call.dismiss(); }
                             }
@@ -3376,20 +3373,18 @@ TabbedPane {
                             horizontalAlignment: HorizontalAlignment.Fill
                             layout: StackLayout { orientation: LayoutOrientation.TopToBottom }
                             Label {
-                                text: "Recording  " + Math.floor(voiceRecorder.durationMs / 60000) + ":" +
-                                      (Math.floor(voiceRecorder.durationMs / 1000) % 60 < 10 ? "0" : "") +
-                                      Math.floor(voiceRecorder.durationMs / 1000) % 60
+                                text: qsTr("Recording  %1").arg(Math.floor(voiceRecorder.durationMs / 60000) + ":" + (Math.floor(voiceRecorder.durationMs / 1000) % 60 < 10 ? "0" : "") + Math.floor(voiceRecorder.durationMs / 1000) % 60)
                                 textStyle.color: Color.White
                                 horizontalAlignment: HorizontalAlignment.Center
                                 bottomMargin: 16
                             }
                             Button {
-                                text: "Stop and send"
+                                text: qsTr("Stop and send")
                                 horizontalAlignment: HorizontalAlignment.Fill
                                 onClicked: { callPage.stopVoiceMessage(); }
                             }
                             Button {
-                                text: "Cancel"
+                                text: qsTr("Cancel")
                                 horizontalAlignment: HorizontalAlignment.Fill
                                 onClicked: { callPage.cancelVoiceMessage(); }
                             }
@@ -3433,13 +3428,13 @@ TabbedPane {
             onClosed: { debugText.text = ""; }
             Page {
                 titleBar: TitleBar {
-                    title: "Debug Log"
+                    title: qsTr("Debug Log")
                     dismissAction: ActionItem {
-                        title: "Close"
+                        title: qsTr("Close")
                         onTriggered: debugSheet.close()
                     }
                     acceptAction: ActionItem {
-                        title: "Refresh"
+                        title: qsTr("Refresh")
                         onTriggered: { debugText.text = matrixApi.debugLog; }
                     }
                 }
@@ -3451,7 +3446,7 @@ TabbedPane {
                         layoutProperties: StackLayoutProperties { spaceQuota: 1 }
                     }
                     Button {
-                        text: "Save as a file"
+                        text: qsTr("Save as a file")
                         horizontalAlignment: HorizontalAlignment.Fill
                         onClicked: { accountService.saveLog(); }
                     }
@@ -3461,7 +3456,7 @@ TabbedPane {
         FilePicker {
             id: backgroundPicker
             type: FileType.Picture
-            title: "Choose a Photo"
+            title: qsTr("Choose a Photo")
             onFileSelected: { chatBackground.setPhoto(selectedFiles[0]); }
         },
         ComponentDefinition {
@@ -3525,7 +3520,7 @@ TabbedPane {
                         layout: StackLayout { orientation: LayoutOrientation.LeftToRight }
                         topMargin: 10
                         Button {
-                            text: "Decline"
+                            text: qsTr("Decline")
                             enabled: !inviteRow.answered
                             layoutProperties: StackLayoutProperties { spaceQuota: 1 }
                             onClicked: {
@@ -3534,7 +3529,7 @@ TabbedPane {
                             }
                         }
                         Button {
-                            text: inviteRow.answered ? "Please wait" : "Accept"
+                            text: inviteRow.answered ? qsTr("Please wait") : qsTr("Accept")
                             enabled: !inviteRow.answered
                             layoutProperties: StackLayoutProperties { spaceQuota: 1 }
                             onClicked: {
@@ -3639,9 +3634,9 @@ TabbedPane {
                 }
 
                 titleBar: TitleBar {
-                    title: newChatPage.people ? "New DM" : "Join Room"
+                    title: newChatPage.people ? qsTr("New DM") : qsTr("Join Room")
                     dismissAction: ActionItem {
-                        title: "Cancel"
+                        title: qsTr("Cancel")
                         onTriggered: { newChatSheet.close(); }
                     }
                 }
@@ -3650,10 +3645,10 @@ TabbedPane {
                         topPadding: 40; leftPadding: 30; rightPadding: 30; bottomPadding: 40
                         Label {
                             text: newChatPage.people && matrixApi.usesPins
-                                ? "Enter someone's PIN, like 2BF1C34A, their address if they are on another server, or a name to search for."
+                                ? qsTr("Enter someone's PIN, like 2BF1C34A, their address if they are on another server, or a name to search for.")
                                 : newChatPage.people
-                                ? "Enter someone's address, like @name:example.org, or a name to search for."
-                                : "Enter a room's address, like #room:example.org, paste a matrix.to link, or search for public rooms on your server."
+                                ? qsTr("Enter someone's address, like @name:example.org, or a name to search for.")
+                                : qsTr("Enter a room's address, like #room:example.org, paste a matrix.to link, or search for public rooms on your server.")
                             multiline: true; bottomMargin: 20
                         }
                         TextField {
@@ -3671,7 +3666,7 @@ TabbedPane {
                             bottomMargin: 20
                         }
                         Button {
-                            text: !newChatPage.complete ? "Search" : newChatPage.people ? "Start chat" : "Join room"
+                            text: !newChatPage.complete ? qsTr("Search") : newChatPage.people ? qsTr("Start chat") : qsTr("Join room")
                             enabled: !newChatPage.busy
                             horizontalAlignment: HorizontalAlignment.Fill
                             onClicked: { newChatPage.go(); }
@@ -3722,7 +3717,7 @@ TabbedPane {
                     }
                 }
                 Button {
-                    text: "Remove"
+                    text: qsTr("Remove")
                     preferredWidth: 200
                     verticalAlignment: VerticalAlignment.Center
                     // Hidden now and removed when the page opens again, as taking a control away
@@ -3810,7 +3805,7 @@ TabbedPane {
                     if (busy || looking) return;
                     // Otherwise they would be forgotten without a word
                     if (typedPerson.replace(/\s/g, "") !== "") {
-                        newRoomStatus.text = "Tap Add for the person you typed, or clear the field.";
+                        newRoomStatus.text = qsTr("Tap Add for the person you typed, or clear the field.");
                         return;
                     }
                     busy = true;
@@ -3819,13 +3814,13 @@ TabbedPane {
                 }
 
                 titleBar: TitleBar {
-                    title: "New Room"
+                    title: qsTr("New Room")
                     dismissAction: ActionItem {
-                        title: "Cancel"
+                        title: qsTr("Cancel")
                         onTriggered: { newRoomSheet.close(); }
                     }
                     acceptAction: ActionItem {
-                        title: "Create"
+                        title: qsTr("Create")
                         enabled: !newRoomPage.busy && !newRoomPage.looking && newRoomPage.typedName.replace(/\s/g, "") !== ""
                         onTriggered: { newRoomPage.create(); }
                     }
@@ -3833,17 +3828,17 @@ TabbedPane {
                 ScrollView {
                     Container {
                         topPadding: 30; leftPadding: 30; rightPadding: 30; bottomPadding: 40
-                        Label { text: "Name"; textStyle.fontSize: FontSize.Small; bottomMargin: 4 }
+                        Label { text: qsTr("Name"); textStyle.fontSize: FontSize.Small; bottomMargin: 4 }
                         TextField {
                             id: newRoomName
-                            hintText: "What is it about?"
+                            hintText: qsTr("What is it about?")
                             enabled: !newRoomPage.busy
                             onTextChanging: { newRoomPage.typedName = text; }
                             onTextChanged: { newRoomPage.typedName = text; }
                             bottomMargin: 20
                         }
                         Label {
-                            text: matrixApi.usesPins ? "Invite people by PIN, address or name" : "Invite people by address or name"
+                            text: matrixApi.usesPins ? qsTr("Invite people by PIN, address or name") : qsTr("Invite people by address or name")
                             textStyle.fontSize: FontSize.Small
                             bottomMargin: 4
                         }
@@ -3865,7 +3860,7 @@ TabbedPane {
                                 }
                             }
                             Button {
-                                text: matrixApi.isPersonAddress(newRoomPage.typedPerson) || newRoomPage.typedPerson === "" ? "Add" : "Search"
+                                text: matrixApi.isPersonAddress(newRoomPage.typedPerson) || newRoomPage.typedPerson === "" ? qsTr("Add") : qsTr("Search")
                                 enabled: !newRoomPage.busy && !newRoomPage.looking
                                 preferredWidth: 180
                                 verticalAlignment: VerticalAlignment.Center
@@ -3895,7 +3890,7 @@ TabbedPane {
                             horizontalAlignment: HorizontalAlignment.Fill
                             layout: StackLayout { orientation: LayoutOrientation.LeftToRight }
                             Label {
-                                text: "Encrypted. This can't be turned off later."
+                                text: qsTr("Encrypted. This can't be turned off later.")
                                 multiline: true
                                 verticalAlignment: VerticalAlignment.Center
                                 layoutProperties: StackLayoutProperties { spaceQuota: 1 }
@@ -3908,7 +3903,7 @@ TabbedPane {
                             }
                         }
                         Label {
-                            text: "Only people who are invited can join. With just one other person, it is listed among your DMs."
+                            text: qsTr("Only people who are invited can join. With just one other person, it is listed among your DMs.")
                             multiline: true
                             textStyle.fontSize: FontSize.XSmall
                             textStyle.color: Color.create("#888888")
@@ -3919,10 +3914,10 @@ TabbedPane {
         },
         SystemDialog {
             id: keysDialog
-            title: "Encryption Keys"
-            body: "The encryption keys of this account can't be opened, so it is not receiving messages. Nothing was deleted. Try again, or restart the phone.\n\nIf that doesn't help, log out and log in again. For your old messages you then need your recovery key."
-            confirmButton.label: "Try again"
-            cancelButton.label: "Close"
+            title: qsTr("Encryption Keys")
+            body: qsTr("The encryption keys of this account can't be opened, so it is not receiving messages. Nothing was deleted. Try again, or restart the phone.\n\nIf that doesn't help, log out and log in again. For your old messages you then need your recovery key.")
+            confirmButton.label: qsTr("Try again")
+            cancelButton.label: qsTr("Close")
             onFinished: {
                 if (keysDialog.result === SystemUiResult.ConfirmButtonSelection) matrixApi.retryKeys();
             }
@@ -3932,9 +3927,9 @@ TabbedPane {
             property string address: ""
             property string name: ""
             property bool waiting: false
-            title: "New Room"
-            confirmButton.label: "Join"
-            cancelButton.label: "Cancel"
+            title: qsTr("New Room")
+            confirmButton.label: qsTr("Join")
+            cancelButton.label: qsTr("Cancel")
             onFinished: {
                 if (replacedDialog.result !== SystemUiResult.ConfirmButtonSelection) return;
                 waiting = true;
@@ -3944,8 +3939,8 @@ TabbedPane {
         SystemDialog {
             id: joinDialog
             property variant room: null
-            confirmButton.label: "Join"
-            cancelButton.label: "Cancel"
+            confirmButton.label: qsTr("Join")
+            cancelButton.label: qsTr("Cancel")
             onFinished: {
                 if (joinDialog.result !== SystemUiResult.ConfirmButtonSelection) return;
                 browsePage.joining = true;
@@ -3973,7 +3968,7 @@ TabbedPane {
                 titleBar: TitleBar {
                     id: browseTitle
                     dismissAction: ActionItem {
-                        title: "Close"
+                        title: qsTr("Close")
                         onTriggered: { browseSheet.close(); }
                     }
                 }
@@ -4015,9 +4010,9 @@ TabbedPane {
                                             bottomMargin: 0
                                         }
                                         Label {
-                                            text: (ListItemData.space ? "Space, " : "") +
-                                                  ListItemData.members + (ListItemData.members === 1 ? " member" : " members") +
-                                                  (ListItemData.canJoin ? "" : ", needs an invite")
+                                            text: (ListItemData.space ? qsTr("Space, ") : "") +
+                                                  (ListItemData.members === 1 ? qsTr("%1 member").arg(ListItemData.members) : qsTr("%1 members").arg(ListItemData.members)) +
+                                                  (ListItemData.canJoin ? "" : qsTr(", needs an invite"))
                                             textStyle.fontSize: FontSize.XSmall
                                             textStyle.color: Color.create("#888888")
                                             topMargin: 0; bottomMargin: 0
@@ -4039,12 +4034,12 @@ TabbedPane {
                             var room = browseModel.data(indexPath);
                             if (browsePage.joining) return;
                             if (!room.canJoin) {
-                                browseStatus.text = "Someone has to invite you to " + room.name + " first.";
+                                browseStatus.text = qsTr("Someone has to invite you to %1 first.").arg(room.name);
                                 return;
                             }
                             joinDialog.room = room;
-                            joinDialog.title = room.space ? "Join Space" : "Join Room";
-                            joinDialog.body = "Join " + room.name + "?" + (room.topic !== "" ? "\n\n" + room.topic : "");
+                            joinDialog.title = room.space ? qsTr("Join Space") : qsTr("Join Room");
+                            joinDialog.body = qsTr("Join %1?").arg(room.name) + (room.topic !== "" ? "\n\n" + room.topic : "");
                             joinDialog.show();
                         }
                     }
@@ -4075,9 +4070,9 @@ TabbedPane {
                 }
 
                 titleBar: TitleBar {
-                    title: "Chat Theme"
+                    title: qsTr("Chat Theme")
                     dismissAction: ActionItem {
-                        title: "Done"
+                        title: qsTr("Done")
                         onTriggered: { backgroundSheet.close(); }
                     }
                 }
@@ -4117,8 +4112,8 @@ TabbedPane {
                             verticalAlignment: VerticalAlignment.Center
                             MessagePreview {
                                 name: "Anna"
-                                text: "How does this look? \uD83D\uDE00"
-                                time: "10:24 AM"
+                                text: qsTr("How does this look? \uD83D\uDE00")
+                                time: qsTr("10:24 AM")
                                 nativeStyle: rootPane.nativeStyle
                                 dark: rootPane.dark
                                 compact: rootPane.compact
@@ -4131,8 +4126,8 @@ TabbedPane {
                                 isOwn: true
                                 name: themePage.ownName
                                 facePath: themePage.ownFacePath
-                                text: "Easy to read \uD83D\uDC4D"
-                                time: "10:25 AM"
+                                text: qsTr("Easy to read \uD83D\uDC4D")
+                                time: qsTr("10:25 AM")
                                 nativeStyle: rootPane.nativeStyle
                                 dark: rootPane.dark
                                 compact: rootPane.compact
@@ -4158,7 +4153,7 @@ TabbedPane {
                             horizontalAlignment: HorizontalAlignment.Fill
                             topPadding: 30; bottomPadding: 30; leftPadding: 20; rightPadding: 20
                             Label {
-                                text: "Messages"
+                                text: qsTr("Messages")
                                 textStyle.fontWeight: FontWeight.Bold
                             }
                             SegmentedControl {
@@ -4167,14 +4162,14 @@ TabbedPane {
                                 // It may select something by itself while the page is made
                                 property bool ready: false
                                 horizontalAlignment: HorizontalAlignment.Fill
-                                Option { text: "Native" }
-                                Option { text: "Modern" }
+                                Option { text: qsTr("Native") }
+                                Option { text: qsTr("Modern") }
                                 onSelectedIndexChanged: {
                                     if (ready && selectedIndex >= 0) chatBackground.setModern(selectedIndex === 1);
                                 }
                             }
                             Label {
-                                text: "Emoji"
+                                text: qsTr("Emoji")
                                 textStyle.fontWeight: FontWeight.Bold
                                 topMargin: 30
                             }
@@ -4202,7 +4197,7 @@ TabbedPane {
                                 visible: false
                             }
                             Label {
-                                text: "Titles, messages, buttons and tabs"
+                                text: qsTr("Titles, messages, buttons and tabs")
                                 textStyle.fontWeight: FontWeight.Bold
                                 topMargin: 30
                             }
@@ -4217,7 +4212,7 @@ TabbedPane {
                                 layout: StackLayout { orientation: LayoutOrientation.LeftToRight }
                             }
                             Label {
-                                text: "Background"
+                                text: qsTr("Background")
                                 textStyle.fontWeight: FontWeight.Bold
                                 topMargin: 30
                             }
@@ -4232,14 +4227,14 @@ TabbedPane {
                                 layout: StackLayout { orientation: LayoutOrientation.LeftToRight }
                             }
                             Button {
-                                text: chatBackground.busy ? "Preparing photo..." : "Choose a photo"
+                                text: chatBackground.busy ? qsTr("Preparing photo...") : qsTr("Choose a photo")
                                 enabled: !chatBackground.busy
                                 horizontalAlignment: HorizontalAlignment.Fill
                                 topMargin: 30
                                 onClicked: { backgroundPicker.open(); }
                             }
                             Label {
-                                text: "Photos are dimmed to keep messages readable. The theme is used in all chats of this account, and only you can see it."
+                                text: qsTr("Photos are dimmed to keep messages readable. The theme is used in all chats of this account, and only you can see it.")
                                 multiline: true
                                 textStyle.fontSize: FontSize.XSmall
                                 textStyle.color: Color.create("#888888")
@@ -4298,9 +4293,9 @@ TabbedPane {
                 property string typedKey: ""
 
                 titleBar: TitleBar {
-                    title: "Recovery Key"
+                    title: qsTr("Recovery Key")
                     dismissAction: ActionItem {
-                        title: "Cancel"
+                        title: qsTr("Cancel")
                         enabled: !recoveryPage.busy
                         onTriggered: { recoverySheet.close(); }
                     }
@@ -4309,7 +4304,7 @@ TabbedPane {
                     Container {
                         topPadding: 40; leftPadding: 30; rightPadding: 30; bottomPadding: 40
                         Label {
-                            text: "Enter the recovery key you saved when you set up key backup in Element. Older versions call it a Security Key."
+                            text: qsTr("Enter the recovery key you saved when you set up key backup in Element. Older versions call it a Security Key.")
                             multiline: true; bottomMargin: 30
                         }
                         TextArea {
@@ -4324,7 +4319,7 @@ TabbedPane {
                             bottomMargin: 20
                         }
                         Button {
-                            text: recoveryPage.busy ? "Restoring..." : "Restore"
+                            text: recoveryPage.busy ? qsTr("Restoring...") : qsTr("Restore")
                             enabled: !recoveryPage.busy
                             horizontalAlignment: HorizontalAlignment.Fill
                             onClicked: {
@@ -4364,18 +4359,17 @@ TabbedPane {
         SystemDialog {
             id: logoutDialog
             property string userId: ""
-            title: "Log Out"
-            confirmButton.label: "Log out"
-            cancelButton.label: "Cancel"
+            title: qsTr("Log Out")
+            confirmButton.label: qsTr("Log out")
+            cancelButton.label: qsTr("Cancel")
 
             function ask() {
                 userId = matrixApi.userId;
                 var unsaved = matrixApi.recoveryKey !== "" ? matrixApi.keysNotBackedUp() : 0;
-                body = "Log out " + userId + "? Its messages and encryption keys will be deleted from this phone, and your other devices will no longer list this session." +
-                       (unsaved > 0 ? "\n\n" + unsaved + (unsaved === 1 ? " message key is" : " message keys are") +
-                                      " not in your key backup yet. The messages they are for may stay locked for good. Settings shows when all are backed up."
+                body = qsTr("Log out %1? Its messages and encryption keys will be deleted from this phone, and your other devices will no longer list this session.").arg(userId) +
+                       (unsaved > 0 ? (unsaved === 1 ? qsTr("\n\n%1 message key is not in your key backup yet. The messages they are for may stay locked for good. Settings shows when all are backed up.").arg(unsaved) : qsTr("\n\n%1 message keys are not in your key backup yet. The messages they are for may stay locked for good. Settings shows when all are backed up.").arg(unsaved))
                         : matrixApi.recoveryKey !== "" ? ""
-                        : "\n\nThis phone has no recovery key for this account. Unless you have the key yourself, or another device that is logged in, you will not be able to read your old encrypted messages again.");
+                        : qsTr("\n\nThis phone has no recovery key for this account. Unless you have the key yourself, or another device that is logged in, you will not be able to read your old encrypted messages again."));
                 show();
             }
 
@@ -4389,11 +4383,11 @@ TabbedPane {
         },
         SystemDialog {
             id: saveContactDialog
-            title: "Save Contact"
-            body: "Add their Matrix address to someone who is in the phone's contacts, or make a new contact?"
-            confirmButton.label: "New"
-            customButton.label: "Add to..."
-            cancelButton.label: "Cancel"
+            title: qsTr("Save Contact")
+            body: qsTr("Add their Matrix address to someone who is in the phone's contacts, or make a new contact?")
+            confirmButton.label: qsTr("New")
+            customButton.label: qsTr("Add to...")
+            cancelButton.label: qsTr("Cancel")
             onFinished: {
                 if (saveContactDialog.result === SystemUiResult.ConfirmButtonSelection)
                     phoneBook.add(personPage.userId, personName.text);
@@ -4419,13 +4413,13 @@ TabbedPane {
                 }
 
                 titleBar: TitleBar {
-                    title: "Your Status"
+                    title: qsTr("Your Status")
                     dismissAction: ActionItem {
-                        title: "Cancel"
+                        title: qsTr("Cancel")
                         onTriggered: { statusSheet.close(); }
                     }
                     acceptAction: ActionItem {
-                        title: "Save"
+                        title: qsTr("Save")
                         onTriggered: {
                             matrixApi.setOwnStatus(statusPage.emojiKey, statusPage.typed);
                             statusSheet.close();
@@ -4464,14 +4458,14 @@ TabbedPane {
                         }
                         TextField {
                             id: statusText
-                            hintText: "What are you up to?"
+                            hintText: qsTr("What are you up to?")
                             verticalAlignment: VerticalAlignment.Center
                             layoutProperties: StackLayoutProperties { spaceQuota: 1 }
                             onTextChanging: { statusPage.typed = text; }
                             onTextChanged: { statusPage.typed = text; }
                         }
                         Button {
-                            text: "Clear"
+                            text: qsTr("Clear")
                             enabled: statusPage.emojiKey !== "" || statusPage.typed !== ""
                             preferredWidth: 160
                             verticalAlignment: VerticalAlignment.Center
@@ -4483,7 +4477,7 @@ TabbedPane {
                         }
                     }
                     Label {
-                        text: "Anyone can see it. Tap the emoji to take it away."
+                        text: qsTr("Anyone can see it. Tap the emoji to take it away.")
                         horizontalAlignment: HorizontalAlignment.Center
                         textStyle.fontSize: FontSize.XSmall
                         textStyle.color: Color.create("#888888")
@@ -4500,10 +4494,10 @@ TabbedPane {
         },
         SystemPrompt {
             id: invitePrompt
-            title: "Invite Someone"
-            body: matrixApi.usesPins ? "Enter their PIN, like 2BF1C34A, or their address if they are on another server" : "Enter their address, like @name:example.org"
-            confirmButton.label: "Invite"
-            cancelButton.label: "Cancel"
+            title: qsTr("Invite Someone")
+            body: matrixApi.usesPins ? qsTr("Enter their PIN, like 2BF1C34A, or their address if they are on another server") : qsTr("Enter their address, like @name:example.org")
+            confirmButton.label: qsTr("Invite")
+            cancelButton.label: qsTr("Cancel")
             onFinished: {
                 if (invitePrompt.result === SystemUiResult.ConfirmButtonSelection)
                     matrixApi.inviteToRoom(detailsPage.roomId, invitePrompt.inputFieldTextEntry());
@@ -4513,15 +4507,15 @@ TabbedPane {
             id: blockDialog
             property string userId: ""
             property bool blocked: false    // they are now
-            cancelButton.label: "Cancel"
+            cancelButton.label: qsTr("Cancel")
 
             function ask(id) {
                 userId = id;
                 blocked = matrixApi.isBlocked(id);
-                title = blocked ? "Unblock" : "Block";
-                confirmButton.label = blocked ? "Unblock" : "Block";
-                body = blocked ? "Show messages and invites from " + id + " again?"
-                     : "Block " + id + "? You won't see their messages and invites any more, in any chat. They are not told, and can still read what you write in rooms you share.";
+                title = blocked ? qsTr("Unblock") : qsTr("Block");
+                confirmButton.label = blocked ? qsTr("Unblock") : qsTr("Block");
+                body = blocked ? qsTr("Show messages and invites from %1 again?").arg(id)
+                     : qsTr("Block %1? You won't see their messages and invites any more, in any chat. They are not told, and can still read what you write in rooms you share.").arg(id);
                 show();
             }
 
@@ -4533,15 +4527,15 @@ TabbedPane {
             id: reportPrompt
             property string roomId: ""
             property string eventId: ""     // empty to report the room
-            confirmButton.label: "Report"
-            cancelButton.label: "Cancel"
+            confirmButton.label: qsTr("Report")
+            cancelButton.label: qsTr("Cancel")
 
             function ask(room, event) {
                 roomId = room;
                 eventId = event;
-                title = event !== "" ? "Report Message" : "Report Room";
-                body = "What is wrong with it? This goes to the admins of your server." +
-                       (matrixApi.roomEncryption(room) === "encrypted" ? " They can't read encrypted messages, so say what it is about." : "");
+                title = event !== "" ? qsTr("Report Message") : qsTr("Report Room");
+                body = qsTr("What is wrong with it? This goes to the admins of your server.") +
+                       (matrixApi.roomEncryption(room) === "encrypted" ? qsTr(" They can't read encrypted messages, so say what it is about.") : "");
                 inputField.defaultText = "";
                 show();
             }
@@ -4565,13 +4559,13 @@ TabbedPane {
                     var users = matrixApi.blockedUsers();
                     blockedModel.clear();
                     for (var i = 0; i < users.length; i++) blockedModel.append({ userId: users[i] });
-                    blockedNote.text = users.length === 0 ? "You haven't blocked anyone." : "Tap someone to unblock them.";
+                    blockedNote.text = users.length === 0 ? qsTr("You haven't blocked anyone.") : qsTr("Tap someone to unblock them.");
                 }
 
                 titleBar: TitleBar {
-                    title: "Blocked People"
+                    title: qsTr("Blocked People")
                     dismissAction: ActionItem {
-                        title: "Close"
+                        title: qsTr("Close")
                         onTriggered: { blockedSheet.close(); }
                     }
                 }
@@ -4670,9 +4664,9 @@ TabbedPane {
                 }
 
                 titleBar: TitleBar {
-                    title: "Profile"
+                    title: qsTr("Profile")
                     dismissAction: ActionItem {
-                        title: "Close"
+                        title: qsTr("Close")
                         onTriggered: { personSheet.close(); }
                     }
                 }
@@ -4739,14 +4733,14 @@ TabbedPane {
                         }
                         Label {
                             visible: personPage.blocked
-                            text: "You have blocked them."
+                            text: qsTr("You have blocked them.")
                             textStyle.fontSize: FontSize.Small
                             horizontalAlignment: HorizontalAlignment.Center
                         }
                         Button {
                             visible: !personPage.blocked
                             enabled: !personPage.waiting
-                            text: "Send a message"
+                            text: qsTr("Send a message")
                             horizontalAlignment: HorizontalAlignment.Fill
                             topMargin: 40
                             onClicked: {
@@ -4766,7 +4760,7 @@ TabbedPane {
                         }
                         Label {
                             visible: personPage.phoneName !== ""
-                            text: "In the phone's contacts as " + personPage.phoneName
+                            text: qsTr("In the phone's contacts as %1").arg(personPage.phoneName)
                             multiline: true
                             textFormat: TextFormat.Plain
                             textStyle.fontSize: FontSize.Small
@@ -4776,13 +4770,13 @@ TabbedPane {
                         }
                         Button {
                             visible: personPage.phoneName === "" && !personPage.blocked
-                            text: "Save in the phone's contacts"
+                            text: qsTr("Save in the phone's contacts")
                             horizontalAlignment: HorizontalAlignment.Fill
                             topMargin: 20
                             onClicked: { saveContactDialog.show(); }
                         }
                         Button {
-                            text: personPage.blocked ? "Unblock" : "Block"
+                            text: personPage.blocked ? qsTr("Unblock") : qsTr("Block")
                             horizontalAlignment: HorizontalAlignment.Fill
                             topMargin: 20
                             onClicked: { blockDialog.ask(personPage.userId); }
@@ -4831,8 +4825,8 @@ TabbedPane {
                     detailsTopic.text = "";
                     detailsAddress.text = "";
                     detailsProblem.text = "";
-                    detailsEncryption.text = chat.encryption === "encrypted" ? "Messages here are encrypted."
-                                           : chat.encryption === "plain" ? "Messages here are not encrypted." : "";
+                    detailsEncryption.text = chat.encryption === "encrypted" ? qsTr("Messages here are encrypted.")
+                                           : chat.encryption === "plain" ? qsTr("Messages here are not encrypted.") : "";
                     showMode();
                     detailsTabs.selectedIndex = 0;
                     detailsSheet.open();
@@ -4902,9 +4896,9 @@ TabbedPane {
                 }
 
                 titleBar: TitleBar {
-                    title: detailsPage.direct ? "Chat Details" : "Room Details"
+                    title: detailsPage.direct ? qsTr("Chat Details") : qsTr("Room Details")
                     dismissAction: ActionItem {
-                        title: "Close"
+                        title: qsTr("Close")
                         onTriggered: { detailsSheet.close(); }
                     }
                 }
@@ -4915,8 +4909,8 @@ TabbedPane {
                         SegmentedControl {
                             id: detailsTabs
                             horizontalAlignment: HorizontalAlignment.Fill
-                            Option { text: "Details" }
-                            Option { text: "Your look" }
+                            Option { text: qsTr("Details") }
+                            Option { text: qsTr("Your look") }
                             onSelectedIndexChanged: {
                                 if (selectedIndex === 1 && detailsPage.roomId !== "") roomLook.load(detailsPage.roomId);
                                 else roomLook.stop();
@@ -4926,7 +4920,7 @@ TabbedPane {
                             id: roomLook
                             visible: detailsTabs.selectedIndex === 1
                             topMargin: 20
-                            note: "This is how others see you in this chat. Everywhere else, you keep your usual look."
+                            note: qsTr("This is how others see you in this chat. Everywhere else, you keep your usual look.")
                         }
                         Container {
                             visible: detailsTabs.selectedIndex !== 1
@@ -5009,22 +5003,22 @@ TabbedPane {
                                 topMargin: 20
                             }
                             Label {
-                                text: "Notifications"
+                                text: qsTr("Notifications")
                                 textStyle.fontWeight: FontWeight.Bold
                                 topMargin: 40
                             }
                             RadioGroup {
                                 id: modeGroup
-                                Option { text: "All messages"; value: "all" }
-                                Option { text: "Only mentions and replies to me"; value: "mentions" }
-                                Option { text: "None"; value: "none" }
+                                Option { text: qsTr("All messages"); value: "all" }
+                                Option { text: qsTr("Only mentions and replies to me"); value: "mentions" }
+                                Option { text: qsTr("None"); value: "none" }
                                 onSelectedIndexChanged: {
                                     if (detailsPage.fillingMode || selectedIndex < 0) return;
                                     matrixApi.setNotificationMode(detailsPage.roomId, ["all", "mentions", "none"][selectedIndex]);
                                 }
                             }
                             Button {
-                                text: detailsPage.mutedUntil > 0 ? "Muted until " + muteDialog.timeText(detailsPage.mutedUntil) : "Mute for a while"
+                                text: detailsPage.mutedUntil > 0 ? qsTr("Muted until %1").arg(muteDialog.timeText(detailsPage.mutedUntil)) : qsTr("Mute for a while")
                                 horizontalAlignment: HorizontalAlignment.Fill
                                 topMargin: 20
                                 onClicked: { muteDialog.ask(detailsPage.roomId, detailsName.text); }
@@ -5044,21 +5038,21 @@ TabbedPane {
                                 textStyle.fontSize: FontSize.Small
                             }
                             Button {
-                                text: "Search messages"
+                                text: qsTr("Search messages")
                                 horizontalAlignment: HorizontalAlignment.Fill
                                 topMargin: 40
                                 onClicked: { searchPage.show(detailsPage.roomId); }
                             }
                             Button {
                                 visible: detailsPage.memberCount > 0
-                                text: "Members (" + detailsPage.memberCount + ")"
+                                text: qsTr("Members (%1)").arg(detailsPage.memberCount)
                                 horizontalAlignment: HorizontalAlignment.Fill
                                 topMargin: 20
                                 onClicked: { membersSheet.open(); }
                             }
                             Button {
                                 visible: detailsPage.canInvite
-                                text: "Invite someone"
+                                text: qsTr("Invite someone")
                                 horizontalAlignment: HorizontalAlignment.Fill
                                 topMargin: 20
                                 onClicked: {
@@ -5068,25 +5062,25 @@ TabbedPane {
                             }
                             Button {
                                 visible: detailsPage.partnerId !== ""
-                                text: detailsPage.blocked ? "Unblock" : "Block"
+                                text: detailsPage.blocked ? qsTr("Unblock") : qsTr("Block")
                                 horizontalAlignment: HorizontalAlignment.Fill
                                 topMargin: 20
                                 onClicked: { blockDialog.ask(detailsPage.partnerId); }
                             }
                             Button {
-                                text: detailsPage.direct ? "Report chat" : "Report room"
+                                text: detailsPage.direct ? qsTr("Report chat") : qsTr("Report room")
                                 horizontalAlignment: HorizontalAlignment.Fill
                                 topMargin: 20
                                 onClicked: { reportPrompt.ask(detailsPage.roomId, ""); }
                             }
                             Button {
-                                text: detailsPage.direct ? "Leave chat" : "Leave room"
+                                text: detailsPage.direct ? qsTr("Leave chat") : qsTr("Leave room")
                                 horizontalAlignment: HorizontalAlignment.Fill
                                 topMargin: 20
                                 onClicked: {
                                     leaveDialog.roomId = detailsPage.roomId;
-                                    leaveDialog.title = "Leave Chat";
-                                    leaveDialog.body = "Leave " + detailsName.text + "? Its messages will be removed from this phone, and you may need a new invite to come back.";
+                                    leaveDialog.title = qsTr("Leave Chat");
+                                    leaveDialog.body = qsTr("Leave %1? Its messages will be removed from this phone, and you may need a new invite to come back.").arg(detailsName.text);
                                     leaveDialog.show();
                                 }
                             }
@@ -5137,8 +5131,7 @@ TabbedPane {
                             eventId: found[i].eventId,
                             name: found[i].name,
                             time: rootPane.listTime(found[i].timestamp),
-                            text: (kind === "m.image" ? "Photo: " : kind === "m.file" ? "File: " : kind === "m.video" ? "Video: " : "") +
-                                  excerpt(found[i].body)
+                            text: kind === "m.image" ? qsTr("Photo: %1").arg(excerpt(found[i].body)) : kind === "m.file" ? qsTr("File: %1").arg(excerpt(found[i].body)) : kind === "m.video" ? qsTr("Video: %1").arg(excerpt(found[i].body)) : excerpt(found[i].body)
                         });
                     }
                 }
@@ -5153,7 +5146,7 @@ TabbedPane {
 
                 function foundText() {
                     var count = searchModel.size();
-                    return count === 0 ? "Nothing found on this phone." : count >= 100 ? "The newest 100:" : count === 1 ? "1 message:" : count + " messages:";
+                    return count === 0 ? qsTr("Nothing found on this phone.") : count >= 100 ? qsTr("The newest 100:") : count === 1 ? qsTr("%1 message:").arg(count) : qsTr("%1 messages:").arg(count);
                 }
 
                 function extend() {
@@ -5167,13 +5160,13 @@ TabbedPane {
                     more = canGoOn;
                     showFound();
                     searchNote.text = problem !== "" ? problem
-                                    : foundText() + (canGoOn ? "\nSearched back to " + rootPane.listTime(since) + "." : "");
+                                    : foundText() + (canGoOn ? qsTr("\nSearched back to %1.").arg(rootPane.listTime(since)) : "");
                 }
 
                 titleBar: TitleBar {
-                    title: "Search Messages"
+                    title: qsTr("Search Messages")
                     dismissAction: ActionItem {
-                        title: "Close"
+                        title: qsTr("Close")
                         onTriggered: { searchSheet.close(); }
                     }
                 }
@@ -5183,7 +5176,7 @@ TabbedPane {
                         topPadding: 20; bottomPadding: 10; leftPadding: 20; rightPadding: 20
                         TextField {
                             id: searchBox
-                            hintText: "Text to look for"
+                            hintText: qsTr("Text to look for")
                             onTextChanging: { searchPage.typed = text; }
                             onTextChanged: { searchPage.typed = text; }
                             input {
@@ -5207,7 +5200,7 @@ TabbedPane {
                         }
                         Button {
                             visible: searchPage.more && !searchPage.busy
-                            text: "Search older messages"
+                            text: qsTr("Search older messages")
                             horizontalAlignment: HorizontalAlignment.Fill
                             onClicked: { searchPage.extend(); }
                         }
@@ -5315,19 +5308,19 @@ TabbedPane {
                 }
 
                 titleBar: TitleBar {
-                    title: "Quick Reactions"
+                    title: qsTr("Quick Reactions")
                     dismissAction: ActionItem {
-                        title: "Done"
+                        title: qsTr("Done")
                         onTriggered: { quickSheet.close(); }
                     }
                     acceptAction: ActionItem {
-                        title: "Reset"
+                        title: qsTr("Reset")
                         onTriggered: { matrixApi.resetQuickReactions(); }
                     }
                 }
                 Container {
                     Label {
-                        text: "Tap a place, then the emoji for it."
+                        text: qsTr("Tap a place, then the emoji for it.")
                         horizontalAlignment: HorizontalAlignment.Center
                         textStyle.fontSize: FontSize.Small
                         textStyle.color: Color.create("#888888")
@@ -5360,9 +5353,9 @@ TabbedPane {
             onClosed: { ownLook.stop(); }
             content: Page {
                 titleBar: TitleBar {
-                    title: "Your Profile"
+                    title: qsTr("Your Profile")
                     dismissAction: ActionItem {
-                        title: "Close"
+                        title: qsTr("Close")
                         onTriggered: { profileSheet.close(); }
                     }
                 }
@@ -5373,7 +5366,7 @@ TabbedPane {
                         topPadding: 30; bottomPadding: 40; leftPadding: 30; rightPadding: 30
                         LookEditor {
                             id: ownLook
-                            note: "This is how others see you, and anyone can see it. Changing it can also replace the looks you chose for single rooms. For those, open the details of a chat."
+                            note: qsTr("This is how others see you, and anyone can see it. Changing it can also replace the looks you chose for single rooms. For those, open the details of a chat.")
                         }
                     }
                 }
@@ -5408,9 +5401,9 @@ TabbedPane {
                 }
 
                 titleBar: TitleBar {
-                    title: "Pinned Messages"
+                    title: qsTr("Pinned Messages")
                     dismissAction: ActionItem {
-                        title: "Close"
+                        title: qsTr("Close")
                         onTriggered: { pinsSheet.close(); }
                     }
                 }
@@ -5418,7 +5411,7 @@ TabbedPane {
                     Label {
                         id: pinsNote
                         visible: false
-                        text: "Nothing is pinned here any more."
+                        text: qsTr("Nothing is pinned here any more.")
                         horizontalAlignment: HorizontalAlignment.Center
                         textStyle.color: Color.create("#888888")
                     }
@@ -5441,9 +5434,9 @@ TabbedPane {
                                     background: ListItem.active ? Color.create(pinItem.ListItem.view.pressed) : Color.Transparent
                                     contextActions: [
                                         ActionSet {
-                                            title: "Pinned message"
+                                            title: qsTr("Pinned message")
                                             ActionItem {
-                                                title: "Unpin"
+                                                title: qsTr("Unpin")
                                                 onTriggered: { pinItem.ListItem.view.unpin(ListItemData.eventId); }
                                             }
                                         }
@@ -5494,9 +5487,9 @@ TabbedPane {
             id: membersSheet
             content: Page {
                 titleBar: TitleBar {
-                    title: "Members"
+                    title: qsTr("Members")
                     dismissAction: ActionItem {
-                        title: "Close"
+                        title: qsTr("Close")
                         onTriggered: { membersSheet.close(); }
                     }
                 }
@@ -5519,7 +5512,7 @@ TabbedPane {
                                         Container {
                                             layoutProperties: StackLayoutProperties { spaceQuota: 1 }
                                             Label {
-                                                text: ListItemData.name + (ListItemData.own ? " (you)" : "")
+                                                text: ListItemData.own ? qsTr("%1 (you)").arg(ListItemData.name) : ListItemData.name
                                                 textFormat: TextFormat.Plain
                                                 textStyle.base: memberItem.ListItem.view.emojiBase
                                                 bottomMargin: 0
@@ -5534,7 +5527,7 @@ TabbedPane {
                                             }
                                         }
                                         Label {
-                                            text: ListItemData.invited ? "Invited" : ListItemData.role
+                                            text: ListItemData.invited ? qsTr("Invited") : ListItemData.role
                                             textStyle.fontSize: FontSize.XSmall
                                             textStyle.color: Color.create("#888888")
                                             verticalAlignment: VerticalAlignment.Center
@@ -5608,16 +5601,16 @@ TabbedPane {
                 }
 
                 titleBar: TitleBar {
-                    title: "Seen by " + readersPage.count
+                    title: qsTr("Seen by %1").arg(readersPage.count)
                     dismissAction: ActionItem {
-                        title: "Close"
+                        title: qsTr("Close")
                         onTriggered: { readersSheet.close(); }
                     }
                 }
                 Container {
                     Label {
                         visible: readersPage.count > readersPage.most
-                        text: "The latest " + readersPage.most + ":"
+                        text: qsTr("The latest %1:").arg(readersPage.most)
                         horizontalAlignment: HorizontalAlignment.Center
                         textStyle.fontSize: FontSize.Small
                         textStyle.color: Color.create("#888888")
@@ -5678,9 +5671,9 @@ TabbedPane {
         SystemDialog {
             id: leaveDialog
             property string roomId: ""
-            title: "Leave Chat"
-            confirmButton.label: "Leave"
-            cancelButton.label: "Cancel"
+            title: qsTr("Leave Chat")
+            confirmButton.label: qsTr("Leave")
+            cancelButton.label: qsTr("Cancel")
             onFinished: {
                 if (leaveDialog.result === SystemUiResult.ConfirmButtonSelection) {
                     matrixApi.leaveRoom(leaveDialog.roomId);
@@ -5691,10 +5684,10 @@ TabbedPane {
             id: deleteDialog
             property string roomId: ""
             property string eventId: ""
-            title: "Delete Message"
-            body: "Delete this message for everyone in the chat?"
-            confirmButton.label: "Delete"
-            cancelButton.label: "Cancel"
+            title: qsTr("Delete Message")
+            body: qsTr("Delete this message for everyone in the chat?")
+            confirmButton.label: qsTr("Delete")
+            cancelButton.label: qsTr("Cancel")
             onFinished: {
                 if (deleteDialog.result === SystemUiResult.ConfirmButtonSelection) {
                     matrixApi.deleteMessage(deleteDialog.roomId, deleteDialog.eventId);
@@ -5703,19 +5696,16 @@ TabbedPane {
         },
         SystemDialog {
             id: encryptionDialog
-            title: "Encrypted Chat"
-            body: "Messages in this chat are end-to-end encrypted. Only the devices of the people in it can read them.\n\n" +
-                  "Messages: Megolm (m.megolm.v1.aes-sha2), which uses AES-256 and HMAC-SHA-256, signed with Ed25519.\n\n" +
-                  "Sharing the keys: Olm, a Double Ratchet with Curve25519.\n\n" +
-                  "The server can still see who is in the chat and when messages are sent."
-            confirmButton.label: "OK"
+            title: qsTr("Encrypted Chat")
+            body: qsTr("Messages in this chat are end-to-end encrypted. Only the devices of the people in it can read them.\n\nMessages: Megolm (m.megolm.v1.aes-sha2), which uses AES-256 and HMAC-SHA-256, signed with Ed25519.\n\nSharing the keys: Olm, a Double Ratchet with Curve25519.\n\nThe server can still see who is in the chat and when messages are sent.")
+            confirmButton.label: qsTr("OK")
         },
         SystemDialog {
             id: keyNoteDialog
             property string roomId: ""
             property string kind: ""
-            confirmButton.label: "Got it"
-            cancelButton.label: "Remind me"
+            confirmButton.label: qsTr("Got it")
+            cancelButton.label: qsTr("Remind me")
             onFinished: {
                 if (keyNoteDialog.result === SystemUiResult.ConfirmButtonSelection)
                     matrixApi.dismissKeyNote(keyNoteDialog.roomId, keyNoteDialog.kind);
@@ -5723,28 +5713,28 @@ TabbedPane {
         },
         SystemDialog {
             id: leftOutDialog
-            title: "Unverified Device"
-            confirmButton.label: "OK"
+            title: qsTr("Unverified Device")
+            confirmButton.label: qsTr("OK")
         },
         SystemDialog {
             id: secureConnectionDialog
-            title: "Secure Connection Failed"
-            confirmButton.label: "OK"
+            title: qsTr("Secure Connection Failed")
+            confirmButton.label: qsTr("OK")
         },
         SystemDialog {
             id: verifyResultDialog
-            title: "Device Verification"
-            confirmButton.label: "OK"
+            title: qsTr("Device Verification")
+            confirmButton.label: qsTr("OK")
         },
         SystemDialog {
             id: backupResultDialog
-            title: "Key Backup"
-            confirmButton.label: "OK"
+            title: qsTr("Key Backup")
+            confirmButton.label: qsTr("OK")
         },
         FilePicker {
             id: keyPicker
             type: FileType.Other
-            title: "Select Backup File .txt"
+            title: qsTr("Select Backup File .txt")
             onFileSelected: {
                 if (rootPane.activeFileRequester) {
                     rootPane.activeFileRequester.selectedPath = selectedFiles[0];
@@ -5756,7 +5746,7 @@ TabbedPane {
             type: FileType.Document | FileType.Picture | FileType.Music | FileType.Video | FileType.Other
             defaultType: FileType.Document
             filter: ["*"]
-            title: "Choose a File"
+            title: qsTr("Choose a File")
             onFileSelected: {
                 if (rootPane.openChat) rootPane.openChat.holdFile(selectedFiles[0], "m.file");
             }
@@ -5764,7 +5754,7 @@ TabbedPane {
         FilePicker {
             id: videoPicker
             type: FileType.Video
-            title: "Choose a Video"
+            title: qsTr("Choose a Video")
             onFileSelected: {
                 if (rootPane.openChat) rootPane.openChat.holdFile(selectedFiles[0], "m.video");
             }
@@ -5773,7 +5763,7 @@ TabbedPane {
             id: imagePicker
             type: FileType.Picture
             mode: FilePickerMode.PickerMultiple
-            title: "Select Photos"
+            title: qsTr("Select Photos")
             onFileSelected: {
                 if (rootPane.openChat) rootPane.openChat.holdPhotos(selectedFiles);
             }
@@ -5789,17 +5779,17 @@ TabbedPane {
                     },
                     ActionItem {
                         id: browseSpaceAction
-                        title: "Browse Rooms"
+                        title: qsTr("Browse Rooms")
                         imageSource: rootPane.art + "tab_rooms.png"
                         onTriggered: { browsePage.show(rootPane.spaceId); }
                     },
                     ActionItem {
                         id: leaveSpaceAction
-                        title: "Leave Space"
+                        title: qsTr("Leave Space")
                         onTriggered: {
                             leaveDialog.roomId = rootPane.spaceId;
-                            leaveDialog.title = "Leave Space";
-                            leaveDialog.body = "Leave " + matrixApi.roomInfo(rootPane.spaceId).displayName + "? You stay in its rooms, but may need a new invite to come back to the space.";
+                            leaveDialog.title = qsTr("Leave Space");
+                            leaveDialog.body = qsTr("Leave %1? You stay in its rooms, but may need a new invite to come back to the space.").arg(matrixApi.roomInfo(rootPane.spaceId).displayName);
                             leaveDialog.show();
                         }
                     }
@@ -5810,7 +5800,7 @@ TabbedPane {
                 property bool spaceActions: false
 
                 function unreadText(count) {
-                    return count === 0 ? "" : count === 1 ? "1 unread chat" : count + " unread chats";
+                    return count === 0 ? "" : count === 1 ? qsTr("%1 unread chat").arg(count) : qsTr("%1 unread chats").arg(count);
                 }
 
                 // Only for the Rooms tab
@@ -5823,7 +5813,7 @@ TabbedPane {
                     if (shown !== spacesShown || spacePicker.count() === 0) {
                         spacePicker.removeAll();
                         var all = spaceOptionDef.createObject();
-                        all.text = "All rooms";
+                        all.text = qsTr("All rooms");
                         all.value = "";
                         spacePicker.add(all);
                         for (i = 0; i < spaces.length; i++) {
@@ -5863,13 +5853,13 @@ TabbedPane {
 
                 actions: [
                     ActionItem {
-                        title: roomListPage.people ? "New DM" : "Join Room"
+                        title: roomListPage.people ? qsTr("New DM") : qsTr("Join Room")
                         imageSource: "asset:///images/ic_add.png"
                         ActionBar.placement: ActionBarPlacement.OnBar
                         onTriggered: { newChatPage.show(roomListPage.people); }
                     },
                     ActionItem {
-                        title: "New Room"
+                        title: qsTr("New Room")
                         imageSource: "asset:///images/ic_add.png"
                         ActionBar.placement: ActionBarPlacement.InOverflow
                         onTriggered: { newRoomPage.show(); }
@@ -5893,7 +5883,7 @@ TabbedPane {
                         muted: isMuted(room.roomId),
                         mark: markFor(room),
                         unread: marked ? 1 : unread,
-                        badge: marked ? "\u2022" : unread > 99 ? "99+" : "" + unread
+                        badge: marked ? "\u2022" : unread > 99 ? qsTr("99+") : "" + unread
                     };
                 }
 
@@ -5999,7 +5989,7 @@ TabbedPane {
                     DropDown {
                         id: spacePicker
                         visible: false
-                        title: "Space"
+                        title: qsTr("Space")
                         horizontalAlignment: HorizontalAlignment.Fill
                         onSelectedIndexChanged: {
                             if (roomListPage.fillingSpaces || selectedIndex < 0) return;
@@ -6017,7 +6007,7 @@ TabbedPane {
                     }
                     Label {
                         visible: roomListPage.invites.length > 3
-                        text: "and " + (roomListPage.invites.length - 3) + " more invites"
+                        text: qsTr("and %1 more invites").arg(roomListPage.invites.length - 3)
                         textStyle.fontSize: FontSize.XSmall
                         textStyle.color: Color.create("#888888")
                         horizontalAlignment: HorizontalAlignment.Center
@@ -6061,8 +6051,8 @@ TabbedPane {
 
                         function confirmLeave(roomId, name) {
                             leaveDialog.roomId = roomId;
-                            leaveDialog.title = "Leave Chat";
-                            leaveDialog.body = "Leave " + name + "? Its messages will be removed from this phone, and you may need a new invite to come back.";
+                            leaveDialog.title = qsTr("Leave Chat");
+                            leaveDialog.body = qsTr("Leave %1? Its messages will be removed from this phone, and you may need a new invite to come back.").arg(name);
                             leaveDialog.show();
                         }
                         
@@ -6084,29 +6074,29 @@ TabbedPane {
                                         ActionSet {
                                             title: ListItemData.displayName
                                             ActionItem {
-                                                title: ListItemData.unread > 0 ? "Mark as Read" : "Mark as Unread"
+                                                title: ListItemData.unread > 0 ? qsTr("Mark as Read") : qsTr("Mark as Unread")
                                                 onTriggered: {
                                                     roomItemRoot.ListItem.view.setUnread(ListItemData.roomId, !(ListItemData.unread > 0));
                                                 }
                                             }
                                             ActionItem {
-                                                title: "Mute for a While"
+                                                title: qsTr("Mute for a While")
                                                 onTriggered: { roomItemRoot.ListItem.view.mute(ListItemData.roomId, ListItemData.displayName); }
                                             }
                                             ActionItem {
-                                                title: ListItemData.tag === "favourite" ? "Remove from Favourites" : "Add to Favourites"
+                                                title: ListItemData.tag === "favourite" ? qsTr("Remove from Favourites") : qsTr("Add to Favourites")
                                                 onTriggered: {
                                                     roomItemRoot.ListItem.view.setTag(ListItemData.roomId, ListItemData.tag === "favourite" ? "" : "favourite");
                                                 }
                                             }
                                             ActionItem {
-                                                title: ListItemData.tag === "low" ? "Normal Priority" : "Low Priority"
+                                                title: ListItemData.tag === "low" ? qsTr("Normal Priority") : qsTr("Low Priority")
                                                 onTriggered: {
                                                     roomItemRoot.ListItem.view.setTag(ListItemData.roomId, ListItemData.tag === "low" ? "" : "low");
                                                 }
                                             }
                                             DeleteActionItem {
-                                                title: "Leave"
+                                                title: qsTr("Leave")
                                                 onTriggered: {
                                                     roomItemRoot.ListItem.view.confirmLeave(ListItemData.roomId, ListItemData.displayName);
                                                 }
@@ -6249,7 +6239,7 @@ TabbedPane {
                         row.roomId = invites[i].roomId;
                         row.name = invites[i].name;
                         // Names can be made up, the address can't
-                        row.detail = (invites[i].space ? "Invited to this space by " : "Invited by ") + invites[i].inviter;
+                        row.detail = (invites[i].space ? qsTr("Invited to this space by %1") : qsTr("Invited by %1")).arg(invites[i].inviter);
                         inviteList.add(row);
                     }
                 }
@@ -6560,10 +6550,10 @@ TabbedPane {
                         rootPane.goToRoom(newRoomId);
                         return;
                     }
-                    replacedDialog.title = "New Room";
+                    replacedDialog.title = qsTr("New Room");
                     replacedDialog.address = newRoomAddress;
                     replacedDialog.name = roomName;
-                    replacedDialog.body = "Join the room that replaces " + roomName + "?";
+                    replacedDialog.body = qsTr("Join the room that replaces %1?").arg(roomName);
                     replacedDialog.show();
                 }
 
@@ -6591,10 +6581,10 @@ TabbedPane {
                     } else if (target.known) {
                         rootPane.goToRoom(target.id);
                     } else if (!replacedDialog.waiting) {
-                        replacedDialog.title = "Join Room";
+                        replacedDialog.title = qsTr("Join Room");
                         replacedDialog.address = target.address;
                         replacedDialog.name = target.id;
-                        replacedDialog.body = "Join " + target.id + "?";
+                        replacedDialog.body = qsTr("Join %1?").arg(target.id);
                         replacedDialog.show();
                     }
                 }
@@ -7027,7 +7017,7 @@ TabbedPane {
 
                 function sendPing() {
                     if (Date.now() - lastPing < 5000) {
-                        sendFailedToast.body = "Give them a moment before the next ping.";
+                        sendFailedToast.body = qsTr("Give them a moment before the next ping.");
                         sendFailedToast.show();
                         return;
                     }
@@ -7056,7 +7046,7 @@ TabbedPane {
                     holdFile(some[0], "m.image");
                     if (some.length > 1) heldPhotos = some;
                     if (paths.length > mostPhotos) {
-                        sendFailedToast.body = "Only the first " + mostPhotos + " photos were taken. Send the others after these.";
+                        sendFailedToast.body = qsTr("Only the first %1 photos were taken. Send the others after these.").arg(mostPhotos);
                         sendFailedToast.show();
                     }
                 }
@@ -7168,10 +7158,10 @@ TabbedPane {
                     var d = new Date(time);
                     var now = new Date();
                     var midnight = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
-                    if (time >= midnight) return "Today";
-                    if (time >= midnight - 86400000) return "Yesterday";
-                    var months = ["January", "February", "March", "April", "May", "June", "July",
-                                  "August", "September", "October", "November", "December"];
+                    if (time >= midnight) return qsTr("Today");
+                    if (time >= midnight - 86400000) return qsTr("Yesterday");
+                    var months = [qsTr("January"), qsTr("February"), qsTr("March"), qsTr("April"), qsTr("May"), qsTr("June"), qsTr("July"),
+                                  qsTr("August"), qsTr("September"), qsTr("October"), qsTr("November"), qsTr("December")];
                     var text = d.getDate() + " " + months[d.getMonth()];
                     return d.getFullYear() === now.getFullYear() ? text : text + " " + d.getFullYear();
                 }
@@ -7438,8 +7428,7 @@ TabbedPane {
                                         TapHandler { onTapped: { detailsPage.show(chatPage); } }
                                     ]
                                     Label {
-                                        text: (chatPage.threadId !== "" ? "Thread in " : chatPage.aroundId !== "" ? "Earlier in " : "") +
-                                              (chatPage.roomName !== "" ? chatPage.roomName : chatPage.roomId)
+                                        text: chatPage.threadId !== "" ? qsTr("Thread in %1").arg(chatPage.roomName !== "" ? chatPage.roomName : chatPage.roomId) : chatPage.aroundId !== "" ? qsTr("Earlier in %1").arg(chatPage.roomName !== "" ? chatPage.roomName : chatPage.roomId) : (chatPage.roomName !== "" ? chatPage.roomName : chatPage.roomId)
                                         textStyle.color: Color.White
                                         textStyle.fontSize: FontSize.Large
                                         bottomMargin: 0
@@ -7537,13 +7526,13 @@ TabbedPane {
                             property real spaceWidth: 720
                             property real spaceHeight: 720
                             titleBar: TitleBar {
-                                title: "Photo"
+                                title: qsTr("Photo")
                                 acceptAction: ActionItem {
-                                    title: "Save"
+                                    title: qsTr("Save")
                                     onTriggered: { accountService.savePhoto(fullScreenPage.path, fullScreenPage.name); }
                                 }
                                 dismissAction: ActionItem {
-                                    title: "Close"
+                                    title: qsTr("Close")
                                     onTriggered: fullScreenSheet.close()
                                 }
                             }
@@ -7594,9 +7583,9 @@ TabbedPane {
                         id: emojiSheet
                         Page {
                             titleBar: TitleBar {
-                                title: "React"
+                                title: qsTr("React")
                                 dismissAction: ActionItem {
-                                    title: "Cancel"
+                                    title: qsTr("Cancel")
                                     onTriggered: { emojiSheet.close(); }
                                 }
                             }
@@ -7735,7 +7724,7 @@ TabbedPane {
                                 leftPadding: 12; rightPadding: 12; topPadding: 6; bottomPadding: 6
                                 Label {
                                     // Some apps allow any text, or their own pictures
-                                    text: reactionRoot.key.indexOf("mxc://") === 0 ? "Custom" : reactionRoot.key.substring(0, 20)
+                                    text: reactionRoot.key.indexOf("mxc://") === 0 ? qsTr("Custom") : reactionRoot.key.substring(0, 20)
                                     textFormat: TextFormat.Plain
                                     textStyle.base: rootPane.emojiStyle
                                     textStyle.fontSize: FontSize.Small
@@ -7916,7 +7905,7 @@ TabbedPane {
                                         background: chatPage.pageColor
                                         topMargin: 4
                                         Label {
-                                            text: "Photo"
+                                            text: qsTr("Photo")
                                             visible: !bubbleRoot.hasImage
                                             textStyle.color: chatPage.metaColor
                                             horizontalAlignment: HorizontalAlignment.Center
@@ -7960,7 +7949,7 @@ TabbedPane {
                                                 bottomMargin: 0
                                             }
                                             Label {
-                                                text: bubbleRoot.fileLoading ? "Downloading..."
+                                                text: bubbleRoot.fileLoading ? qsTr("Downloading...")
                                                     : bubbleRoot.sizeText(bubbleRoot.audioDuration)
                                                 textStyle.fontSize: FontSize.XSmall
                                                 textStyle.color: bubbleRoot.smallColor
@@ -8008,8 +7997,8 @@ TabbedPane {
                                             }
                                         }
                                         Label {
-                                            text: bubbleRoot.fileLoading ? "Downloading..."
-                                                : "Video  " + bubbleRoot.sizeText(bubbleRoot.audioDuration)
+                                            text: bubbleRoot.fileLoading ? qsTr("Downloading...")
+                                                : qsTr("Video  %1").arg(bubbleRoot.sizeText(bubbleRoot.audioDuration))
                                             textStyle.fontSize: FontSize.XSmall
                                             textStyle.color: bubbleRoot.smallColor
                                         }
@@ -8068,7 +8057,7 @@ TabbedPane {
                                                 horizontalAlignment: HorizontalAlignment.Fill
                                             }
                                             Label {
-                                                text: bubbleRoot.audioPath === "" ? "Voice message"
+                                                text: bubbleRoot.audioPath === "" ? qsTr("Voice message")
                                                     : bubbleRoot.clock(playButton.isCurrentlyPlaying ? matrixApi.audioPositionMs : bubbleRoot.audioDuration)
                                                 textStyle.fontSize: FontSize.XSmall
                                                 textStyle.color: bubbleRoot.smallColor
@@ -8104,7 +8093,7 @@ TabbedPane {
                                 if (quoteId === "") return;
                                 if (quotePlace.count() === 0) quotePlace.add(quoteDef.createObject());
                                 var quote = matrixApi.quote(chatPage.roomId, quoteId);
-                                quoteName = inThread ? (quote.name !== "" ? "In thread: " + quote.name : "In thread") : quote.name;
+                                quoteName = inThread ? (quote.name !== "" ? qsTr("In thread: %1").arg(quote.name) : qsTr("In thread")) : quote.name;
                                 quoteText = quote.text;
                             }
 
@@ -8198,18 +8187,18 @@ TabbedPane {
                             }
 
                             function timeText(time) {
-                                if (time <= 0) return "Now";
+                                if (time <= 0) return qsTr("Now");
                                 var d = new Date(time);
                                 var h = d.getHours();
                                 var m = d.getMinutes();
-                                return ((h % 12) || 12) + ":" + (m < 10 ? "0" : "") + m + (h >= 12 ? " PM" : " AM");
+                                return ((h % 12) || 12) + ":" + (m < 10 ? "0" : "") + m + (h >= 12 ? qsTr(" PM") : qsTr(" AM"));
                             }
 
                             function sizeText(bytes) {
                                 if (bytes <= 0) return "";
-                                if (bytes < 1024) return bytes + " bytes";
-                                if (bytes < 1048576) return Math.round(bytes / 1024) + " KB";
-                                return (bytes / 1048576).toFixed(1) + " MB";
+                                if (bytes < 1024) return qsTr("%1 bytes").arg(bytes);
+                                if (bytes < 1048576) return qsTr("%1 KB").arg(Math.round(bytes / 1024));
+                                return qsTr("%1 MB").arg((bytes / 1048576).toFixed(1));
                             }
 
                             function showPreview(localPath) {
@@ -8257,7 +8246,7 @@ TabbedPane {
                             function mediaFailed(mxc) {
                                 if (mxc !== mediaUrl || !fileLoading) return;
                                 fileLoading = false;
-                                sendFailedToast.body = "The file could not be downloaded.";
+                                sendFailedToast.body = qsTr("The file could not be downloaded.");
                                 sendFailedToast.show();
                             }
 
@@ -8423,7 +8412,7 @@ TabbedPane {
 
                                         Label {
                                             visible: chatPage.nativeStyle && edited
-                                            text: "Edited"
+                                            text: qsTr("Edited")
                                             textStyle.fontSize: FontSize.XXSmall
                                             textStyle.color: chatPage.metaColor
                                             topMargin: 0
@@ -8447,7 +8436,7 @@ TabbedPane {
                                             layout: StackLayout { orientation: LayoutOrientation.LeftToRight }
                                             topMargin: 2
                                             Label {
-                                                text: (edited ? "Edited  " : "") + bubbleRoot.timeText(timestamp)
+                                                text: edited ? qsTr("Edited  %1").arg(bubbleRoot.timeText(timestamp)) : bubbleRoot.timeText(timestamp)
                                                 textStyle.fontSize: FontSize.XXSmall
                                                 textStyle.color: bubbleRoot.smallColor
                                                 verticalAlignment: VerticalAlignment.Center
@@ -8471,7 +8460,7 @@ TabbedPane {
                                             topMargin: 6
                                             leftPadding: 18; rightPadding: 18; topPadding: 10; bottomPadding: 10
                                             Label {
-                                                text: "Thread: " + bubbleRoot.threadSize + (bubbleRoot.threadSize === 1 ? " reply" : " replies")
+                                                text: bubbleRoot.threadSize === 1 ? qsTr("Thread: %1 reply").arg(bubbleRoot.threadSize) : qsTr("Thread: %1 replies").arg(bubbleRoot.threadSize)
                                                 textStyle.fontSize: FontSize.XSmall
                                                 textStyle.fontWeight: FontWeight.Bold
                                                 textStyle.color: Color.create(rootPane.accent)
@@ -8513,7 +8502,7 @@ TabbedPane {
                                 topMargin: 6
                                 leftPadding: 18; rightPadding: 18; topPadding: 10; bottomPadding: 10
                                 Label {
-                                    text: "Thread: " + bubbleRoot.threadSize + (bubbleRoot.threadSize === 1 ? " reply" : " replies")
+                                    text: bubbleRoot.threadSize === 1 ? qsTr("Thread: %1 reply").arg(bubbleRoot.threadSize) : qsTr("Thread: %1 replies").arg(bubbleRoot.threadSize)
                                     textStyle.fontSize: FontSize.XSmall
                                     textStyle.fontWeight: FontWeight.Bold
                                     textStyle.color: Color.create(rootPane.accent)
@@ -8559,7 +8548,7 @@ TabbedPane {
                         if (inRoomId !== roomId || aroundId !== eventId || !loadingAround) return;
                         loadingAround = false;
                         if (messages.length === 0) {
-                            sendFailedToast.body = "This message is not available.";
+                            sendFailedToast.body = qsTr("This message is not available.");
                             sendFailedToast.show();
                             goBack();
                             return;
@@ -8925,7 +8914,7 @@ TabbedPane {
                                 Button {
                                     visible: chatPage.moreHistory && !chatPage.morePending
                                     enabled: !chatPage.loadingOlder
-                                    text: chatPage.loadingOlder ? "Loading..." : "Load older messages"
+                                    text: chatPage.loadingOlder ? qsTr("Loading...") : qsTr("Load older messages")
                                     horizontalAlignment: HorizontalAlignment.Center
                                     topMargin: 20
                                     onClicked: { chatPage.loadOlder(); }
@@ -8980,7 +8969,7 @@ TabbedPane {
                                 bottomMargin: 0
                             }
                             Label {
-                                text: "Tap to read what this means"
+                                text: qsTr("Tap to read what this means")
                                 textStyle.fontSize: FontSize.XSmall
                                 textStyle.color: chatPage.textColor
                                 topMargin: 0
@@ -9010,14 +8999,14 @@ TabbedPane {
                             background: chatPage.barColor
                             topPadding: 8; bottomPadding: 8; leftPadding: 16; rightPadding: 16
                             Label {
-                                text: "This room was replaced by a newer one"
+                                text: qsTr("This room was replaced by a newer one")
                                 textStyle.fontSize: FontSize.Small
                                 textStyle.fontWeight: FontWeight.Bold
                                 textStyle.color: Color.create(rootPane.accent)
                                 bottomMargin: 0
                             }
                             Label {
-                                text: chatPage.newRoomId !== "" ? "Tap here to go to the new room" : "It doesn't say where the new room is"
+                                text: chatPage.newRoomId !== "" ? qsTr("Tap here to go to the new room") : qsTr("It doesn't say where the new room is")
                                 textStyle.fontSize: FontSize.XSmall
                                 textStyle.color: chatPage.textColor
                                 topMargin: 0
@@ -9039,7 +9028,7 @@ TabbedPane {
                             background: chatPage.barColor
                             topPadding: 8; bottomPadding: 8; leftPadding: 16; rightPadding: 16
                             Label {
-                                text: chatPage.threadNews.length > 1 ? "New in " + chatPage.threadNews.length + " threads" : "New in thread"
+                                text: chatPage.threadNews.length > 1 ? qsTr("New in %1 threads").arg(chatPage.threadNews.length) : qsTr("New in thread")
                                 textStyle.fontSize: FontSize.XSmall
                                 textStyle.fontWeight: FontWeight.Bold
                                 textStyle.color: Color.create(rootPane.accent)
@@ -9080,7 +9069,7 @@ TabbedPane {
                             layout: StackLayout { orientation: LayoutOrientation.LeftToRight }
                             Button {
                                 visible: chatPage.aroundId === ""
-                                text: "Reply"
+                                text: qsTr("Reply")
                                 layoutProperties: StackLayoutProperties { spaceQuota: 1 }
                                 onClicked: {
                                     var eventId = chatPage.reactTo;
@@ -9090,7 +9079,7 @@ TabbedPane {
                             }
                             Button {
                                 visible: chatPage.threadId === ""
-                                text: "Thread"
+                                text: qsTr("Thread")
                                 layoutProperties: StackLayoutProperties { spaceQuota: 1 }
                                 onClicked: {
                                     var bubble = chatPage.findBubble(chatPage.reactTo);
@@ -9105,7 +9094,7 @@ TabbedPane {
                             horizontalAlignment: HorizontalAlignment.Fill
                             layout: StackLayout { orientation: LayoutOrientation.LeftToRight }
                             Button {
-                                text: "Report"
+                                text: qsTr("Report")
                                 layoutProperties: StackLayoutProperties { spaceQuota: 1 }
                                 onClicked: {
                                     var eventId = chatPage.reactTo;
@@ -9114,7 +9103,7 @@ TabbedPane {
                                 }
                             }
                             Button {
-                                text: "Profile"
+                                text: qsTr("Profile")
                                 layoutProperties: StackLayoutProperties { spaceQuota: 1 }
                                 onClicked: {
                                     var bubble = chatPage.findBubble(chatPage.reactTo);
@@ -9129,7 +9118,7 @@ TabbedPane {
                             layout: StackLayout { orientation: LayoutOrientation.LeftToRight }
                             Button {
                                 visible: chatPage.reactText && chatPage.aroundId === ""
-                                text: "Edit"
+                                text: qsTr("Edit")
                                 layoutProperties: StackLayoutProperties { spaceQuota: 1 }
                                 onClicked: {
                                     var eventId = chatPage.reactTo;
@@ -9138,7 +9127,7 @@ TabbedPane {
                                 }
                             }
                             Button {
-                                text: "Delete"
+                                text: qsTr("Delete")
                                 layoutProperties: StackLayoutProperties { spaceQuota: 1 }
                                 onClicked: {
                                     deleteDialog.roomId = chatPage.roomId;
@@ -9152,7 +9141,7 @@ TabbedPane {
                             horizontalAlignment: HorizontalAlignment.Fill
                             layout: StackLayout { orientation: LayoutOrientation.LeftToRight }
                             Button {
-                                text: "More"
+                                text: qsTr("More")
                                 layoutProperties: StackLayoutProperties { spaceQuota: 1 }
                                 onClicked: {
                                     emojiGrid.start();
@@ -9160,7 +9149,7 @@ TabbedPane {
                                 }
                             }
                             Button {
-                                text: chatPage.reactPinned ? "Unpin" : "Pin"
+                                text: chatPage.reactPinned ? qsTr("Unpin") : qsTr("Pin")
                                 layoutProperties: StackLayoutProperties { spaceQuota: 1 }
                                 onClicked: {
                                     matrixApi.setPinned(chatPage.roomId, chatPage.reactTo, !chatPage.reactPinned);
@@ -9168,7 +9157,7 @@ TabbedPane {
                                 }
                             }
                             Button {
-                                text: "Cancel"
+                                text: qsTr("Cancel")
                                 layoutProperties: StackLayoutProperties { spaceQuota: 1 }
                                 onClicked: { chatPage.reactTo = ""; }
                             }
@@ -9188,7 +9177,7 @@ TabbedPane {
                             verticalAlignment: VerticalAlignment.Center
                         }
                         Label {
-                            text: "Preparing video..."
+                            text: qsTr("Preparing video...")
                             textStyle.color: chatPage.metaColor
                             leftMargin: 24
                             verticalAlignment: VerticalAlignment.Center
@@ -9203,7 +9192,7 @@ TabbedPane {
                         topPadding: 8; bottomPadding: 8; leftPadding: 10; rightPadding: 10
                         layout: StackLayout { orientation: LayoutOrientation.LeftToRight }
                         Button {
-                            text: "Photo"
+                            text: qsTr("Photo")
                             layoutProperties: StackLayoutProperties { spaceQuota: 1 }
                             onClicked: {
                                 chatPage.attaching = false;
@@ -9211,7 +9200,7 @@ TabbedPane {
                             }
                         }
                         Button {
-                            text: "Video"
+                            text: qsTr("Video")
                             layoutProperties: StackLayoutProperties { spaceQuota: 1 }
                             onClicked: {
                                 chatPage.attaching = false;
@@ -9219,7 +9208,7 @@ TabbedPane {
                             }
                         }
                         Button {
-                            text: "File"
+                            text: qsTr("File")
                             layoutProperties: StackLayoutProperties { spaceQuota: 1 }
                             onClicked: {
                                 chatPage.attaching = false;
@@ -9247,7 +9236,7 @@ TabbedPane {
                             verticalAlignment: VerticalAlignment.Center
                             layoutProperties: StackLayoutProperties { spaceQuota: 1 }
                             Label {
-                                text: "Replying to " + chatPage.replyName
+                                text: qsTr("Replying to %1").arg(chatPage.replyName)
                                 textFormat: TextFormat.Plain
                                 textStyle.fontSize: FontSize.Small
                                 textStyle.fontWeight: FontWeight.Bold
@@ -9264,7 +9253,7 @@ TabbedPane {
                             }
                         }
                         Button {
-                            text: "Cancel"
+                            text: qsTr("Cancel")
                             preferredWidth: 220
                             verticalAlignment: VerticalAlignment.Center
                             onClicked: { chatPage.replyingTo = ""; }
@@ -9300,7 +9289,7 @@ TabbedPane {
                             verticalAlignment: VerticalAlignment.Center
                             layoutProperties: StackLayoutProperties { spaceQuota: 1 }
                             Label {
-                                text: chatPage.heldPhotos.length > 1 ? chatPage.heldPhotos.length + " photos"
+                                text: chatPage.heldPhotos.length > 1 ? qsTr("%1 photos").arg(chatPage.heldPhotos.length)
                                     : chatPage.heldPath.substring(chatPage.heldPath.lastIndexOf("/") + 1)
                                 textFormat: TextFormat.Plain
                                 textStyle.fontSize: FontSize.Small
@@ -9308,7 +9297,7 @@ TabbedPane {
                                 bottomMargin: 0
                             }
                             Label {
-                                text: chatPage.heldPhotos.length > 1 ? "Not sent yet. A caption goes with the first." : "Not sent yet"
+                                text: chatPage.heldPhotos.length > 1 ? qsTr("Not sent yet. A caption goes with the first.") : qsTr("Not sent yet")
                                 multiline: true
                                 textStyle.fontSize: FontSize.XSmall
                                 textStyle.color: chatPage.metaColor
@@ -9316,7 +9305,7 @@ TabbedPane {
                             }
                         }
                         Button {
-                            text: "Cancel"
+                            text: qsTr("Cancel")
                             preferredWidth: 220
                             verticalAlignment: VerticalAlignment.Center
                             onClicked: { chatPage.heldPath = ""; }
@@ -9331,13 +9320,13 @@ TabbedPane {
                         topPadding: 8; leftPadding: 24; rightPadding: 16
                         layout: StackLayout { orientation: LayoutOrientation.LeftToRight }
                         Label {
-                            text: "Editing message"
+                            text: qsTr("Editing message")
                             textStyle.color: chatPage.metaColor
                             verticalAlignment: VerticalAlignment.Center
                             layoutProperties: StackLayoutProperties { spaceQuota: 1 }
                         }
                         Button {
-                            text: "Cancel"
+                            text: qsTr("Cancel")
                             preferredWidth: 220
                             onClicked: { chatPage.endEdit(); }
                         }
@@ -9353,13 +9342,11 @@ TabbedPane {
                         Label {
                             layoutProperties: StackLayoutProperties { spaceQuota: 1 }
                             verticalAlignment: VerticalAlignment.Center
-                            text: "Recording  " + Math.floor(voiceRecorder.durationMs / 60000) + ":" +
-                                  (Math.floor(voiceRecorder.durationMs / 1000) % 60 < 10 ? "0" : "") +
-                                  Math.floor(voiceRecorder.durationMs / 1000) % 60
+                            text: qsTr("Recording  %1").arg(Math.floor(voiceRecorder.durationMs / 60000) + ":" + (Math.floor(voiceRecorder.durationMs / 1000) % 60 < 10 ? "0" : "") + Math.floor(voiceRecorder.durationMs / 1000) % 60)
                             textStyle.color: Color.create("#FF7A7E")
                         }
                         Button {
-                            text: "Cancel"
+                            text: qsTr("Cancel")
                             preferredWidth: 220
                             onClicked: {
                                 chatPage.recording = false;
@@ -9431,10 +9418,10 @@ TabbedPane {
                                 backgroundVisible: !messageBox.white
                                 textStyle.color: messageBox.white ? Color.create("#17191C") : chatPage.textColor
                                 hintText: chatPage.heldPath !== "" && chatPage.editing === ""
-                                          ? (chatPage.encryption === "plain" ? "Add a caption (unencrypted)" : "Add a caption")
-                                        : chatPage.encryption === "encrypted" ? "Send an encrypted message"
-                                        : chatPage.encryption === "plain" ? "Send an unencrypted message"
-                                        : "Send a message"
+                                          ? (chatPage.encryption === "plain" ? qsTr("Add a caption (unencrypted)") : qsTr("Add a caption"))
+                                        : chatPage.encryption === "encrypted" ? qsTr("Send an encrypted message")
+                                        : chatPage.encryption === "plain" ? qsTr("Send an unencrypted message")
+                                        : qsTr("Send a message")
                                 horizontalAlignment: HorizontalAlignment.Fill
                                 maxHeight: 260
                                 textStyle.base: rootPane.emojiStyle

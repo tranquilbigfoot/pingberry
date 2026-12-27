@@ -29,17 +29,17 @@ Container {
         leftPadding: 20; rightPadding: 20; topPadding: 16; bottomPadding: 16
         DropDown {
             id: gridGroup
-            title: "Group"
+            title: qsTr("Group")
             horizontalAlignment: HorizontalAlignment.Fill
-            Option { text: "Smileys"; value: "Smileys & Emotion" }
-            Option { text: "People"; value: "People & Body" }
-            Option { text: "Animals and nature"; value: "Animals & Nature" }
-            Option { text: "Food and drink"; value: "Food & Drink" }
-            Option { text: "Travel and places"; value: "Travel & Places" }
-            Option { text: "Activities"; value: "Activities" }
-            Option { text: "Objects"; value: "Objects" }
-            Option { text: "Symbols"; value: "Symbols" }
-            Option { text: "Flags"; value: "Flags" }
+            Option { text: qsTr("Smileys"); value: "Smileys & Emotion" }
+            Option { text: qsTr("People"); value: "People & Body" }
+            Option { text: qsTr("Animals and nature"); value: "Animals & Nature" }
+            Option { text: qsTr("Food and drink"); value: "Food & Drink" }
+            Option { text: qsTr("Travel and places"); value: "Travel & Places" }
+            Option { text: qsTr("Activities"); value: "Activities" }
+            Option { text: qsTr("Objects"); value: "Objects" }
+            Option { text: qsTr("Symbols"); value: "Symbols" }
+            Option { text: qsTr("Flags"); value: "Flags" }
             onSelectedValueChanged: { emojiGrid.fill(); }
         }
     }

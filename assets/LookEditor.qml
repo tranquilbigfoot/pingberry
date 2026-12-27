@@ -64,7 +64,7 @@ Container {
         matrixApi.profileSaved.connect(function(room) {
             if (!active || room !== roomId) return;
             load(room); // shows what the server has now
-            lookStatus.text = "Saved.";
+            lookStatus.text = qsTr("Saved.");
         });
         matrixApi.profileFailed.connect(function(room, message) {
             if (!active || room !== roomId) return;
@@ -80,7 +80,7 @@ Container {
         FilePicker {
             id: lookPicker
             type: FileType.Picture
-            title: "Choose a Picture"
+            title: qsTr("Choose a Picture")
             onFileSelected: {
                 var path = selectedFiles[0];
                 look.newPicture = path;
@@ -107,13 +107,13 @@ Container {
         horizontalAlignment: HorizontalAlignment.Fill
         layout: StackLayout { orientation: LayoutOrientation.LeftToRight }
         Button {
-            text: "Choose picture"
+            text: qsTr("Choose picture")
             enabled: look.loaded && !look.busy
             layoutProperties: StackLayoutProperties { spaceQuota: 1 }
             onClicked: { lookPicker.open(); }
         }
         Button {
-            text: "Remove"
+            text: qsTr("Remove")
             enabled: look.loaded && !look.busy && look.picturePath !== ""
             layoutProperties: StackLayoutProperties { spaceQuota: 1 }
             onClicked: {
@@ -124,19 +124,19 @@ Container {
         }
     }
     Label {
-        text: "Name"
+        text: qsTr("Name")
         textStyle.fontWeight: FontWeight.Bold
         topMargin: 30
     }
     TextField {
         id: nameField
-        hintText: "The name that others see"
+        hintText: qsTr("The name that others see")
         enabled: look.loaded && !look.busy
         onTextChanging: { look.typedName = text; }
         onTextChanged: { look.typedName = text; }
     }
     Button {
-        text: look.busy && look.loaded ? "Saving..." : "Save"
+        text: look.busy && look.loaded ? qsTr("Saving...") : qsTr("Save")
         enabled: look.changed && !look.busy
         horizontalAlignment: HorizontalAlignment.Fill
         topMargin: 20
@@ -144,7 +144,7 @@ Container {
     }
     Button {
         visible: look.roomId !== ""
-        text: "Use my usual look"
+        text: qsTr("Use my usual look")
         enabled: look.loaded && !look.busy
         horizontalAlignment: HorizontalAlignment.Fill
         topMargin: 20

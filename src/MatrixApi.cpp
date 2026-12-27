@@ -24,6 +24,7 @@
 #include <QFile>
 #include <QFileInfo>
 #include <QDir>
+#include <QCoreApplication>
 #include <math.h>
 
 // libolm crypto primitives (exported from libolm for unit tests, but usable)
@@ -115,6 +116,7 @@ static bool isFile(const QString &msgType)
 
 // The name of a photo or file, and below it the text that was written with it.
 // If there is only a body, that is the name.
+// Free function, so callers pass noName through QCoreApplication::translate("MatrixApi", ...).
 static QString nameAndCaption(const QVariantMap &content, const QString &noName)
 {
     QString body = content["body"].toString();
@@ -127,7 +129,7 @@ static QString nameAndCaption(const QVariantMap &content, const QString &noName)
 
 static void readFile(const QVariantMap &content, QString &body, QString &mediaUrl, int &size)
 {
-    body = nameAndCaption(content, "File");
+    body = nameAndCaption(content, QCoreApplication::translate("MatrixApi", "File"));
     mediaUrl = content.contains("file") ? content["file"].toMap()["url"].toString()
                                         : content["url"].toString();
     size = (int)qBound((qint64)0, content["info"].toMap()["size"].toLongLong(), (qint64)0x7FFFFFFF);
@@ -137,8 +139,8 @@ static void readFile(const QVariantMap &content, QString &body, QString &mediaUr
 static QString storedBody(const QVariantMap &content)
 {
     QString type = content["msgtype"].toString();
-    if (type == "m.image") return nameAndCaption(content, "Photo");
-    if (isFile(type)) return nameAndCaption(content, "File");
+    if (type == "m.image") return nameAndCaption(content, QCoreApplication::translate("MatrixApi", "Photo"));
+    if (isFile(type)) return nameAndCaption(content, QCoreApplication::translate("MatrixApi", "File"));
     return content["body"].toString();
 }
 
@@ -641,7 +643,7 @@ void MatrixApi::beginLogin(const QString &homeserver, const QString &username, c
     secure = secure || server == Pin::testServer(); // only in the simulator, see Driver.hpp
 #endif
     if (!secure) {
-        setError("This address has no secure connection. Pingberry only logs in to servers with https://.");
+        setError(tr("This address has no secure connection. Pingberry only logs in to servers with https://."));
         return;
     }
     while (server.endsWith("/"))
@@ -770,7 +772,7 @@ void MatrixApi::readRecoveryKeyFromFile(const QString &filePath)
     if (content.length() > 0) {
         log("Imported recovery key from: " + path);
         setRecoveryKey(content);
-        setSuccessMessage("Key imported from " + QFileInfo(path).fileName());
+        setSuccessMessage(tr("Key imported from %1").arg(QFileInfo(path).fileName()));
     }
 }
 
@@ -933,11 +935,11 @@ void MatrixApi::restoreKeyBackup(const QString &recoveryKey)
 
     std::string key;
     if (mAccessToken.isEmpty()) {
-        emit keyRestoreFinished(false, "Please log in first.");
+        emit keyRestoreFinished(false, tr("Please log in first."));
         return;
     }
     if (!BackupCrypto::decodeRecoveryKey(toStdString(recoveryKey), key)) {
-        emit keyRestoreFinished(false, "That is not a valid recovery key. Please check it for typos.");
+        emit keyRestoreFinished(false, tr("That is not a valid recovery key. Please check it for typos."));
         return;
     }
 
@@ -961,8 +963,8 @@ void MatrixApi::finishRestore(bool success, const QString &message)
         if (success) {
             saveSession();
             mPreviousRecoveryKey.clear();
-            emit keyRestoreFinished(true, "Your other device shared the key to your message backup.\n\n" +
-                                          message);
+            emit keyRestoreFinished(true, tr("Your other device shared the key to your message backup.\n\n%1")
+                                          .arg(message));
         } else {
             setRecoveryKey(mPreviousRecoveryKey);
             mPreviousRecoveryKey.clear();
@@ -1002,17 +1004,15 @@ void MatrixApi::verifyDevice()
 
     std::string key;
     if (mAccessToken.isEmpty() || !mOlm.isInitialized()) {
-        finishVerify(false, "Please log in first.");
+        finishVerify(false, tr("Please log in first."));
         return;
     }
     if (!BackupCrypto::decodeRecoveryKey(toStdString(mRecoveryKey), key)) {
-        finishVerify(false, "Enter your recovery key first, under Restore encrypted messages.");
+        finishVerify(false, tr("Enter your recovery key first, under Restore encrypted messages."));
         return;
     }
     if (!mOlm.deviceKeySecure()) {
-        finishVerify(false, "This device was not verified, because its key was made by an older, "
-                            "less secure version of the app. Log out, log in again and enter your "
-                            "recovery key to get a new one.");
+        finishVerify(false, tr("This device was not verified, because its key was made by an older, less secure version of the app. Log out, log in again and enter your recovery key to get a new one."));
         return;
     }
 
@@ -1057,12 +1057,11 @@ void MatrixApi::onSigningSecretReply()
     if (!mVerifyingDevice) return; // logged out meanwhile
 
     if (httpStatus(reply) == 404) {
-        finishVerify(false, "This device was not verified: your account has no saved signing key. "
-                            "Set up recovery in Element first.");
+        finishVerify(false, tr("This device was not verified: your account has no saved signing key. Set up recovery in Element first."));
         return;
     }
     if (reply->error() != QNetworkReply::NoError) {
-        finishVerify(false, "This device was not verified: " + reply->errorString());
+        finishVerify(false, tr("This device was not verified: %1").arg(reply->errorString()));
         return;
     }
 
@@ -1077,8 +1076,7 @@ void MatrixApi::onSigningSecretReply()
     }
     if (!BackupCrypto::decodeBase64(secret, mSelfSigningSeed) ||
         mSelfSigningSeed.size() != BackupCrypto::KEY_LENGTH) {
-        finishVerify(false, "This device was not verified: your recovery key does not unlock "
-                            "your account's signing key.");
+        finishVerify(false, tr("This device was not verified: your recovery key does not unlock your account's signing key."));
         return;
     }
 
@@ -1098,7 +1096,7 @@ void MatrixApi::onOwnKeysReply()
     if (!mVerifyingDevice) return;
 
     if (reply->error() != QNetworkReply::NoError) {
-        finishVerify(false, "This device was not verified: " + reply->errorString());
+        finishVerify(false, tr("This device was not verified: %1").arg(reply->errorString()));
         return;
     }
 
@@ -1107,8 +1105,7 @@ void MatrixApi::onOwnKeysReply()
     std::string pubStd = BackupCrypto::signingPublicKey(mSelfSigningSeed);
     QString pub = QString::fromLatin1(pubStd.data(), pubStd.size());
     if (pub.isEmpty() || selfSigning["keys"].toMap()["ed25519:" + pub].toString() != pub) {
-        finishVerify(false, "This device was not verified: the saved signing key is out of date. "
-                            "Reset recovery in Element, then try again.");
+        finishVerify(false, tr("This device was not verified: the saved signing key is out of date. Reset recovery in Element, then try again."));
         return;
     }
 
@@ -1123,8 +1120,7 @@ void MatrixApi::onOwnKeysReply()
         keys["ed25519:" + deviceId].toString() != mOlm.ed25519Key() ||
         keys["curve25519:" + deviceId].toString() != mOlm.curve25519Key() ||
         !mOlm.verifySignedJson(device, mUserId, deviceId, mOlm.ed25519Key())) {
-        finishVerify(false, "This device was not verified: the server does not have this phone's "
-                            "keys. Please try again in a minute.");
+        finishVerify(false, tr("This device was not verified: the server does not have this phone's keys. Please try again in a minute."));
         return;
     }
 
@@ -1132,7 +1128,7 @@ void MatrixApi::onOwnKeysReply()
     std::string sig = BackupCrypto::sign(mSelfSigningSeed,
                                          std::string(message.constData(), message.size()));
     if (sig.empty()) {
-        finishVerify(false, "This device was not verified: signing failed.");
+        finishVerify(false, tr("This device was not verified: signing failed."));
         return;
     }
 
@@ -1160,10 +1156,10 @@ void MatrixApi::onSignatureUploadReply()
     if (reply->error() != QNetworkReply::NoError ||
         !parseJson(data)["failures"].toMap().isEmpty()) {
         log("Signature upload reply: " + QString::fromUtf8(data.left(500)));
-        finishVerify(false, "This device was not verified: the server rejected the signature.");
+        finishVerify(false, tr("This device was not verified: the server rejected the signature."));
         return;
     }
-    finishVerify(true, "This device is now verified.");
+    finishVerify(true, tr("This device is now verified."));
 }
 
 // ---------------------------------------------------------------------------
@@ -1177,12 +1173,11 @@ void MatrixApi::verifyWithDevice()
 {
     if (mSas->busy()) return;
     if (mAccessToken.isEmpty() || !mOlm.isInitialized()) {
-        mSas->fail("Please log in first.");
+        mSas->fail(tr("Please log in first."));
         return;
     }
     if (!mOlm.deviceKeySecure()) {
-        mSas->fail("This device can't be verified, because its key was made by an older, less secure "
-                   "version of the app. Log out and log in again to get a new one.");
+        mSas->fail(tr("This device can't be verified, because its key was made by an older, less secure version of the app. Log out and log in again to get a new one."));
         return;
     }
     mSas->setIdentity(mUserId, mOlm.deviceId(), mOlm.ed25519Key());
@@ -1234,7 +1229,7 @@ void MatrixApi::onVerificationSent()
         log("Verification: could not send, " + reply->errorString());
         mVerificationQueue.clear();
         if (mSas->busy())
-            mSas->fail("Could not reach your other device: " + reply->errorString());
+            mSas->fail(tr("Could not reach your other device: %1").arg(reply->errorString()));
         return;
     }
     sendNextVerification();
@@ -1257,7 +1252,7 @@ void MatrixApi::onVerificationDevicesReply()
     reply->deleteLater();
     if (reply->error() != QNetworkReply::NoError) {
         if (mSas->busy())
-            mSas->fail("Could not look up your devices: " + reply->errorString());
+            mSas->fail(tr("Could not look up your devices: %1").arg(reply->errorString()));
         return;
     }
     QVariantMap obj     = parseJson(reply->readAll());
@@ -1278,17 +1273,17 @@ void MatrixApi::onVerificationDevicesReply()
         if (d.name.isEmpty()) d.name = id;
         QString problem;
         if (id == mOlm.deviceId())
-            problem = "this phone";
+            problem = tr("this phone");
         // It only collects keys, and nobody can look at it. Not all are marked, but
         // they are named after their key.
         else if (device["dehydrated"].toBool() || id == d.curve25519)
-            problem = "a stand-in made by another app, not a real device";
+            problem = tr("a stand-in made by another app, not a real device");
         else if (d.ed25519.isEmpty() || d.curve25519.isEmpty())
-            problem = "its keys are incomplete";
+            problem = tr("its keys are incomplete");
         else if (device["user_id"].toString() != mUserId || device["device_id"].toString() != id)
-            problem = "its keys name another device";
+            problem = tr("its keys name another device");
         else if (!mOlm.verifySignedJson(device, mUserId, id, d.ed25519))
-            problem = "its keys have no valid signature";
+            problem = tr("its keys have no valid signature");
         else
             others << d;
         problems[id] = problem;
@@ -1324,16 +1319,16 @@ void MatrixApi::onSessionListReply()
         QString id      = session["device_id"].toString();
         QString name    = session["display_name"].toString();
         QString problem = problems.contains(id) ? problems[id].toString()
-                                                : QString("has not set up encryption");
+                                                : tr("has not set up encryption");
         if (id == mOlm.deviceId()) {
             ownKeys = problems.contains(id);
-            problem = ownKeys ? "this phone" : "this phone, but the server does not have its keys";
+            problem = ownKeys ? tr("this phone") : tr("this phone, but the server does not have its keys");
         }
         log("Verification: session " + id + ": " + problem);
-        text += "\n\n" + (name.isEmpty() ? QString("Unnamed device") : name) + " (" + id + "): " + problem;
+        text += tr("\n\n%1 (%2): %3").arg(name.isEmpty() ? tr("Unnamed device") : name).arg(id).arg(problem);
     }
-    mSas->fail("None of your other devices can be used to verify this one. The server lists these "
-               "for " + mUserId + ":" + (text.isEmpty() ? QString("\n\nnone") : text));
+    mSas->fail(tr("None of your other devices can be used to verify this one. The server lists these for %1:%2")
+               .arg(mUserId).arg(text.isEmpty() ? tr("\n\nnone") : text));
 }
 
 void MatrixApi::onDeviceVerified(const QString &deviceId, const QString &ed25519,
@@ -1391,13 +1386,12 @@ void MatrixApi::onCheckVerifiedReply()
     bool last = mVerifyChecks >= 5;
     QString text;
     if (isSigned)
-        text = "This device is now verified.";
+        text = tr("This device is now verified.");
     else if (last)
-        text = "The devices match, but the other one did not sign this phone. Check that it is "
-               "verified itself, and try again.";
+        text = tr("The devices match, but the other one did not sign this phone. Check that it is verified itself, and try again.");
     if (isSigned && !haveBackupKey)
-        text += last ? "\n\nYour other device did not share a backup key, so older messages may stay locked."
-                     : "\n\nWaiting for the key to your older messages...";
+        text += last ? tr("\n\nYour other device did not share a backup key, so older messages may stay locked.")
+                     : tr("\n\nWaiting for the key to your older messages...");
     if (!text.isEmpty()) {
         log("Verification: " + text);
         mSas->setResult(text);
@@ -1489,27 +1483,27 @@ void MatrixApi::onBackupVersionReply()
         log("No room key backup found (or error): " + reply->errorString());
         bool none = httpStatus(reply) == 404;
         mBackupVersion.clear();
-        mBackupProblem = none ? QString("Your account has no key backup") : QString("Waiting for the server");
+        mBackupProblem = none ? tr("Your account has no key backup") : tr("Waiting for the server");
         emit backupStatusChanged();
         if (!none && !mRestoringBackup)
             QTimer::singleShot(300000, this, SLOT(autoRestoreBackup()));
         if (mRestoringBackup)
             finishRestore(false, httpStatus(reply) == 404
-                ? QString("Your account has no key backup. Turn it on in Element first.")
-                : "Could not check for a key backup: " + reply->errorString());
+                ? tr("Your account has no key backup. Turn it on in Element first.")
+                : tr("Could not check for a key backup: %1").arg(reply->errorString()));
         return;
     }
 
     QVariantMap obj = parseJson(reply->readAll());
     QString version = obj["version"].toString();
     if (version.isEmpty()) {
-        finishRestore(false, "The server sent an invalid reply. Please try again.");
+        finishRestore(false, tr("The server sent an invalid reply. Please try again."));
         return;
     }
 
     if (obj["algorithm"].toString() != BACKUP_ALGORITHM) {
         log("Unsupported backup algorithm: " + obj["algorithm"].toString());
-        finishRestore(false, "This key backup uses an unsupported format.");
+        finishRestore(false, tr("This key backup uses an unsupported format."));
         return;
     }
 
@@ -1518,7 +1512,7 @@ void MatrixApi::onBackupVersionReply()
     mBackupState     = etag.isEmpty() ? QString() : version + ":" + etag;
     mBackupCount     = obj["count"].toInt();
     mBackupInStep    = false;
-    mBackupProblem   = "The recovery key does not fit the key backup"; // until it does
+    mBackupProblem   = tr("The recovery key does not fit the key backup"); // until it does
     mBackupPublicKey = obj["auth_data"].toMap()["public_key"].toString();
     while (mBackupPublicKey.endsWith("=")) mBackupPublicKey.chop(1);
     log("Found backup version " + version);
@@ -1526,7 +1520,7 @@ void MatrixApi::onBackupVersionReply()
     std::string key;
     if (!BackupCrypto::decodeRecoveryKey(toStdString(mRecoveryKey), key)) {
         log("Invalid recovery key provided");
-        finishRestore(false, "The recovery key provided is invalid.");
+        finishRestore(false, tr("The recovery key provided is invalid."));
         return;
     }
 
@@ -1553,7 +1547,7 @@ void MatrixApi::onBackupSecretReply()
 
     if (reply->error() != QNetworkReply::NoError && httpStatus(reply) != 404) {
         log("Failed to fetch backup secret: " + reply->errorString());
-        finishRestore(false, "Could not reach secret storage. Please try again.");
+        finishRestore(false, tr("Could not reach secret storage. Please try again."));
         return;
     }
 
@@ -1580,7 +1574,7 @@ void MatrixApi::onBackupSecretReply()
     }
 
     log("Recovery key does not match this account's backup");
-    finishRestore(false, "This recovery key does not match your account's key backup.");
+    finishRestore(false, tr("This recovery key does not match your account's key backup."));
 }
 
 void MatrixApi::downloadBackupKeys()
@@ -1612,7 +1606,7 @@ void MatrixApi::onBackupKeysReply()
 
     if (reply->error() != QNetworkReply::NoError) {
         log("Failed to download backup keys: " + reply->errorString());
-        finishRestore(false, "Could not download the key backup. Please try again.");
+        finishRestore(false, tr("Could not download the key backup. Please try again."));
         return;
     }
 
@@ -1709,14 +1703,14 @@ void MatrixApi::importBackupKeys()
         decryptPendingMessages(sessionId);
 
     if (!imported.isEmpty()) {
-        QString msg = "Imported " + QString::number(imported.size()) + " keys from backup";
+        QString msg = tr("Imported %1 keys from backup").arg(imported.size());
         setSuccessMessage(msg);
-        finishRestore(true, msg + ".");
+        finishRestore(true, tr("Imported %1 keys from backup.").arg(imported.size()));
     } else if (failed > 0) {
-        finishRestore(false, "No keys could be imported from the backup.");
+        finishRestore(false, tr("No keys could be imported from the backup."));
     } else {
-        finishRestore(true, known > 0 ? "All backed up keys are already on this device."
-                                            : "The key backup is empty.");
+        finishRestore(true, known > 0 ? tr("All backed up keys are already on this device.")
+                                      : tr("The key backup is empty."));
     }
 }
 
@@ -1753,13 +1747,13 @@ QString MatrixApi::backupStatus()
 {
     if (mAccessToken.isEmpty()) return QString();
     if (mRecoveryKey.isEmpty())
-        return "New message keys are only on this phone. Enter your recovery key to back them up.";
-    if (!mBackupProblem.isEmpty()) return "Key backup: " + mBackupProblem;
-    if (!canBackUp()) return "Key backup: checking...";
+        return tr("New message keys are only on this phone. Enter your recovery key to back them up.");
+    if (!mBackupProblem.isEmpty()) return tr("Key backup: %1").arg(mBackupProblem);
+    if (!canBackUp()) return tr("Key backup: checking...");
     int left = mDb.countKeysToBackUp(mBackupVersion);
-    if (left == 0) return "All message keys are backed up";
-    return left == 1 ? QString("1 message key is waiting to be backed up")
-                     : QString::number(left) + " message keys are waiting to be backed up";
+    if (left == 0) return tr("All message keys are backed up");
+    return left == 1 ? tr("%1 message key is waiting to be backed up").arg(left)
+                     : tr("%1 message keys are waiting to be backed up").arg(left);
 }
 
 void MatrixApi::uploadNewKeys()
@@ -1788,7 +1782,7 @@ void MatrixApi::uploadNewKeys()
                                               toStdString(enc["ciphertext"]), toStdString(enc["mac"]), plain) ||
             parseJson(QByteArray(plain.data(), plain.size()))["session_key"].toString() != expected) {
             log("Encrypting for the key backup does not work, so nothing was sent");
-            mBackupProblem = "Encrypting the keys failed";
+            mBackupProblem = tr("Encrypting the keys failed");
             mUploadingKeys.clear();
             emit backupStatusChanged();
             return;
@@ -1838,7 +1832,7 @@ void MatrixApi::onNewKeysReply()
         // over and over.
         log("The key backup is not there any more");
         mBackupVersion.clear();
-        mBackupProblem = "The backup was replaced";
+        mBackupProblem = tr("The backup was replaced");
         emit backupStatusChanged();
         QTimer::singleShot(300000, this, SLOT(autoRestoreBackup()));
         return;
@@ -1896,7 +1890,7 @@ void MatrixApi::createKeyBackup()
 {
     if (mCreatingBackup) return;
     if (mAccessToken.isEmpty() || !mOlm.isInitialized()) {
-        setError("Not logged in or encryption not initialized");
+        setError(tr("Not logged in or encryption not initialized"));
         return;
     }
 
@@ -1916,23 +1910,22 @@ void MatrixApi::onBackupCheckReply()
     if (!mCreatingBackup) return;
 
     if (reply->error() == QNetworkReply::NoError) {
-        failKeyBackup("Your account already has a key backup. "
-                      "Restore it with your recovery key instead.");
+        failKeyBackup(tr("Your account already has a key backup. Restore it with your recovery key instead."));
         return;
     }
     if (httpStatus(reply) != 404) {
-        failKeyBackup("Could not check for an existing key backup: " + reply->errorString());
+        failKeyBackup(tr("Could not check for an existing key backup: %1").arg(reply->errorString()));
         return;
     }
 
     std::string key;
     if (!BackupCrypto::secureRandom(BackupCrypto::KEY_LENGTH, key)) {
-        failKeyBackup("No secure random source available, cannot create a backup key.");
+        failKeyBackup(tr("No secure random source available, cannot create a backup key."));
         return;
     }
     std::string pub = BackupCrypto::publicKeyFromPrivate(key);
     if (pub.empty()) {
-        failKeyBackup("Failed to generate backup key");
+        failKeyBackup(tr("Failed to generate backup key"));
         return;
     }
     mBackupPrivateKey = key;
@@ -1964,7 +1957,7 @@ void MatrixApi::onBackupCreateReply()
 
     QString version = parseJson(reply->readAll())["version"].toString();
     if (reply->error() != QNetworkReply::NoError || version.isEmpty()) {
-        failKeyBackup("Failed to create key backup: " + reply->errorString());
+        failKeyBackup(tr("Failed to create key backup: %1").arg(reply->errorString()));
         return;
     }
     log("Created backup version " + version);
@@ -2006,7 +1999,7 @@ void MatrixApi::uploadNextBackupChunk()
         mBackupChunk.clear();
         setLoading(false);
         log("Key backup complete");
-        setSuccessMessage("Key backup created with " + QString::number(mBackupUploaded) + " keys");
+        setSuccessMessage(tr("Key backup created with %1 keys").arg(mBackupUploaded));
         return;
     }
 
@@ -2039,8 +2032,8 @@ void MatrixApi::onBackupUploadReply()
         return;
     }
     if (reply->error() != QNetworkReply::NoError) {
-        failKeyBackup("The key backup was created, but not all keys could be uploaded: " +
-                      reply->errorString());
+        failKeyBackup(tr("The key backup was created, but not all keys could be uploaded: %1")
+                      .arg(reply->errorString()));
         return;
     }
     uploadNextBackupChunk();
@@ -2235,8 +2228,8 @@ void MatrixApi::onServerLogoutReply()
         return;
     }
     log("The server did not end the session: " + reply->errorString());
-    emit actionFailed(reply->property("userId").toString() + " is logged out on this phone, but the "
-                      "server could not be told. Remove this session on another device.");
+    emit actionFailed(tr("%1 is logged out on this phone, but the server could not be told. Remove this session on another device.")
+                      .arg(reply->property("userId").toString()));
 }
 
 void MatrixApi::logout(bool tellServer)
@@ -2303,7 +2296,7 @@ bool MatrixApi::switchAccount(int number)
     if (number == before.number()) return true;
     if (!AccountFiles::numbers().contains(number)) return false;
     if (isSending()) {
-        emit actionFailed("Something is still being sent. Please try again in a moment.");
+        emit actionFailed(tr("Something is still being sent. Please try again in a moment."));
         return false;
     }
     QTime timer;
@@ -2342,7 +2335,7 @@ void MatrixApi::switchToRequested()
 void MatrixApi::addAccount()
 {
     if (isSending()) {
-        emit actionFailed("Something is still being sent. Please try again in a moment.");
+        emit actionFailed(tr("Something is still being sent. Please try again in a moment."));
         return;
     }
     int number = AccountFiles::add();
@@ -2385,8 +2378,8 @@ void MatrixApi::onLoginReply()
         if (obj.contains("error"))
             setError(obj["error"].toString());
         else if (status == 404 || status == 405)
-            setError("There is no Matrix server at " + mHomeserver +
-                     ". Please check the homeserver address.");
+            setError(tr("There is no Matrix server at %1. Please check the homeserver address.")
+                     .arg(mHomeserver));
         else
             setError(reply->errorString());
         return;
@@ -2396,7 +2389,7 @@ void MatrixApi::onLoginReply()
     mUserId = obj["user_id"].toString();
 
     if (mAccessToken.isEmpty()) {
-        setError("No access token in response");
+        setError(tr("No access token in response"));
         return;
     }
 
@@ -2408,7 +2401,7 @@ void MatrixApi::onLoginReply()
         QString userId = mUserId;
         mAccessToken.clear();
         mUserId.clear();
-        setError(userId + " is already logged in on this phone.");
+        setError(tr("%1 is already logged in on this phone.").arg(userId));
         return;
     }
 
@@ -2823,18 +2816,19 @@ QString MatrixApi::presenceText(const QString &roomId)
 QString MatrixApi::lastSeenText(const QString &userId) const
 {
     const Presence presence = mPresence.value(userId);
-    if (presence.state == "online") return "Online";
+    if (presence.state == "online") return tr("Online");
     // Servers that don't pass it on say "offline", but not since when
-    QString away = presence.state == "away" ? "Away" : "";
+    QString away = presence.state == "away" ? tr("Away") : QString();
     if (presence.lastActive <= 0) return away;
     qint64 minutes = qMax((qint64)0, QDateTime::currentMSecsSinceEpoch() - presence.lastActive) / 60000;
     if (minutes >= 60 * 24 * 60) return away; // two months
-    QString ago = minutes < 1 ? QString("just now")
-                : minutes < 60 ? QString::number(minutes) + " min ago"
-                : minutes < 24 * 60 ? QString::number(minutes / 60) + " h ago"
-                : minutes < 48 * 60 ? QString("yesterday")
-                : QString::number(minutes / (24 * 60)) + " days ago";
-    return away.isEmpty() ? "Last seen " + ago : away + ", last seen " + ago;
+    QString ago = minutes < 1 ? tr("just now")
+                : minutes < 60 ? tr("%1 min ago").arg(minutes)
+                : minutes < 24 * 60 ? tr("%1 h ago").arg(minutes / 60)
+                : minutes < 48 * 60 ? tr("yesterday")
+                : tr("%1 days ago").arg(minutes / (24 * 60));
+    return away.isEmpty() ? tr("Last seen %1").arg(ago)
+                          : tr("%1, last seen %2").arg(away).arg(ago);
 }
 
 // The times go on, also if nothing else happens
@@ -3034,8 +3028,8 @@ void MatrixApi::onStatusSent()
     log("Could not set the status: " + reply->errorString());
     if (reply->property("tell").toBool())
         emit actionFailed(httpStatus(reply) == 0
-            ? QString("No connection. Your status is sent the next time the app starts.")
-            : QString("Your server didn't accept the status. Some have this turned off."));
+            ? tr("No connection. Your status is sent the next time the app starts.")
+            : tr("Your server didn't accept the status. Some have this turned off."));
 }
 
 void MatrixApi::fetchOwnStatus(bool starting)
@@ -3495,7 +3489,7 @@ void MatrixApi::onTagReply()
     QString roomId = reply->property("roomId").toString();
     mDb.saveSyncState("tag:" + roomId, reply->property("before").toString());
     emit roomPreviewChanged(roomId);
-    emit actionFailed("Could not move the chat: " + roomError(reply, reply->readAll()));
+    emit actionFailed(tr("Could not move the chat: %1").arg(roomError(reply, reply->readAll())));
 }
 
 // ---------------------------------------------------------------------------
@@ -3577,7 +3571,7 @@ void MatrixApi::onBlockedReply()
     if (httpStatus(reply) == 404) {
         content.clear();
     } else if (reply->error() != QNetworkReply::NoError) {
-        emit actionFailed("Could not load who is blocked: " + serverError(reply, content));
+        emit actionFailed(tr("Could not load who is blocked: %1").arg(serverError(reply, content)));
         return;
     }
     QString userId = reply->property("userId").toString();
@@ -3602,12 +3596,12 @@ void MatrixApi::onBlockedSaved()
     if (mAccessToken.isEmpty()) return;
     bool blocked = reply->property("blocked").toBool();
     if (reply->error() != QNetworkReply::NoError) {
-        emit actionFailed((blocked ? QString("Could not block them: ") : QString("Could not unblock them: ")) +
-                          serverError(reply, parseJson(reply->readAll())));
+        emit actionFailed((blocked ? tr("Could not block them: %1") : tr("Could not unblock them: %1"))
+                          .arg(serverError(reply, parseJson(reply->readAll()))));
         return;
     }
     saveBlocked(reply->property("content").toMap());
-    emit noticed((blocked ? "Blocked " : "Unblocked ") + reply->property("userId").toString() + ".");
+    emit noticed((blocked ? tr("Blocked %1.") : tr("Unblocked %1.")).arg(reply->property("userId").toString()));
 }
 
 void MatrixApi::report(const QString &roomId, const QString &eventId, const QString &reason)
@@ -3630,12 +3624,12 @@ void MatrixApi::onReportReply()
     if (mAccessToken.isEmpty()) return;
     QVariantMap obj = parseJson(reply->readAll());
     if (reply->error() == QNetworkReply::NoError)
-        emit noticed("Sent to the admins of your server.");
+        emit noticed(tr("Sent to the admins of your server."));
     else if (reply->property("room").toBool() &&
              (obj["errcode"].toString() == "M_UNRECOGNIZED" || httpStatus(reply) == 405))
-        emit actionFailed("Your server doesn't take reports about whole rooms. You can report single messages.");
+        emit actionFailed(tr("Your server doesn't take reports about whole rooms. You can report single messages."));
     else
-        emit actionFailed("Could not send the report: " + serverError(reply, obj));
+        emit actionFailed(tr("Could not send the report: %1").arg(serverError(reply, obj)));
 }
 
 void MatrixApi::setShowReadReceipts(bool show)
@@ -3745,7 +3739,7 @@ void MatrixApi::onDeleteReply()
     QByteArray data = reply->readAll();
     if (reply->error() != QNetworkReply::NoError) {
         log("Delete error: " + reply->errorString() + " Body: " + QString::fromUtf8(data.left(300)));
-        emit actionFailed("Could not delete the message: " + roomError(reply, data));
+        emit actionFailed(tr("Could not delete the message: %1").arg(roomError(reply, data)));
         return;
     }
     applyRedaction(roomId, reply->property("eventId").toString());
@@ -3826,9 +3820,9 @@ void MatrixApi::onReactionReply()
     QByteArray data = reply->readAll();
     if (reply->error() != QNetworkReply::NoError) {
         log("Reaction error: " + reply->errorString() + " Body: " + QString::fromUtf8(data.left(300)));
-        emit actionFailed((ownId.isEmpty() ? QString("Could not react: ")
-                                             : QString("Could not take back your reaction: ")) +
-                            roomError(reply, data));
+        emit actionFailed((ownId.isEmpty() ? tr("Could not react: %1")
+                                           : tr("Could not take back your reaction: %1"))
+                          .arg(roomError(reply, data)));
         return;
     }
     if (ownId.isEmpty()) {
@@ -4092,12 +4086,12 @@ QString MatrixApi::previewText(const QVariantMap &room)
 {
     QString type   = room["lastType"].toString();
     QString sender = room["lastSender"].toString();
-    QString text   = type == "m.image" ? QString("Photo")
-                   : type == "m.video" ? QString("Video")
-                   : isFile(type) ? "File: " + room["lastBody"].toString().section('\n', 0, 0)
-                   : type == "m.audio" ? QString("Voice message")
+    QString text   = type == "m.image" ? tr("Photo")
+                   : type == "m.video" ? tr("Video")
+                   : isFile(type) ? tr("File: %1").arg(room["lastBody"].toString().section('\n', 0, 0))
+                   : type == "m.audio" ? tr("Voice message")
                    : room["lastBody"].toString().simplified();
-    if (sender == mUserId) return "You: " + text;
+    if (sender == mUserId) return tr("You: %1").arg(text);
     if (!isGroupChat(room["roomId"].toString())) return text;
     return memberName(room["roomId"].toString(), sender) + ": " + text;
 }
@@ -4184,16 +4178,16 @@ void MatrixApi::notifyAbout(const QString &roomId, const QVariantList &messages)
     if (count == 0) return;
 
     QString type = last["msgType"].toString();
-    QString text = type == "m.image" ? QString("Photo")
-                 : type == "m.video" ? QString("Video")
-                 : isFile(type) ? "File: " + last["body"].toString().section('\n', 0, 0)
-                 : type == "m.audio" ? QString("Voice message")
+    QString text = type == "m.image" ? tr("Photo")
+                 : type == "m.video" ? tr("Video")
+                 : isFile(type) ? tr("File: %1").arg(last["body"].toString().section('\n', 0, 0))
+                 : type == "m.audio" ? tr("Voice message")
                  : last["body"].toString().simplified().left(200);
     if (isGroupChat(roomId))
-        text = memberName(roomId, last["sender"].toString()) +
-               (lastMentions ? " mentioned you: " : ": ") + text;
+        text = lastMentions ? tr("%1 mentioned you: %2").arg(memberName(roomId, last["sender"].toString())).arg(text)
+                            : memberName(roomId, last["sender"].toString()) + ": " + text;
     if (count > 1)
-        text += " (+" + QString::number(count - 1) + " more)";
+        text += tr(" (+%1 more)").arg(count - 1);
     emit messagesArrived(roomId, roomInfo(roomId)["displayName"].toString(), text);
 }
 
@@ -4216,7 +4210,7 @@ void MatrixApi::onSyncReply()
                 return;
             }
             // Token expired - force logout
-            QString message = "The session of " + mUserId + " has expired. Please log in again.";
+            QString message = tr("The session of %1 has expired. Please log in again.").arg(mUserId);
             logout(false);
             setError(message);
             emit actionFailed(message); // another account may be on screen now
@@ -4519,15 +4513,17 @@ QString MatrixApi::memberEventText(const QScriptValue &ev)
     if (name.isEmpty()) name = before["displayname"].toString();
     name = name.simplified().left(60);
     if (name.isEmpty()) name = Pin::shownName(userId);
-    if (userId == mUserId) name = "You";
+    if (userId == mUserId) name = tr("You");
 
     if (membership == "join" && previous != "join")
-        return name + " joined";
+        return tr("%1 joined").arg(name);
     if (membership == "leave" && previous == "join")
-        return sender == userId ? name + " left"
-             : name + (userId == mUserId ? " were removed" : " was removed");
+        return sender == userId ? tr("%1 left").arg(name)
+             : userId == mUserId ? tr("%1 were removed").arg(name)
+                                 : tr("%1 was removed").arg(name);
     if (membership == "ban" && previous != "ban")
-        return name + (userId == mUserId ? " were banned" : " was banned");
+        return userId == mUserId ? tr("%1 were banned").arg(name)
+                                 : tr("%1 was banned").arg(name);
     return QString();
 }
 
@@ -4551,7 +4547,8 @@ static QString editBody(const QVariantMap &content)
     QString type = newContent["msgtype"].toString();
     // The name has to stay in front of a changed caption
     if (type == "m.image" || isFile(type))
-        return nameAndCaption(newContent, type == "m.image" ? "Photo" : "File");
+        return nameAndCaption(newContent, type == "m.image" ? QCoreApplication::translate("MatrixApi", "Photo")
+                                                              : QCoreApplication::translate("MatrixApi", "File"));
     QString body = newContent["body"].toString();
     // The text itself is for apps that don't know edits
     if (body.isEmpty()) body = content["body"].toString();
@@ -4577,7 +4574,7 @@ QVariantMap MatrixApi::parseTimelineEvent(const QScriptValue &ev, const QString 
         if (mDb.messageExists(eventId) || !mDb.loadEditTarget(roomId, eventId).isEmpty())
             applyRedaction(roomId, eventId);
         else
-            mDb.saveMessage(roomId, eventId, sender, "Message deleted", ts, "m.deleted");
+            mDb.saveMessage(roomId, eventId, sender, tr("Message deleted"), ts, "m.deleted");
         return mDb.loadMessage(roomId, eventId);
     }
 
@@ -4616,7 +4613,7 @@ QVariantMap MatrixApi::parseTimelineEvent(const QScriptValue &ev, const QString 
         if (msgType == "m.audio")
             duration = content.property("info").property("duration").toInt32();
         if (msgType == "m.image")
-            body = nameAndCaption(contentMap, "Photo");
+            body = nameAndCaption(contentMap, tr("Photo"));
         if (isFile(msgType))
             readFile(contentMap, body, mediaUrl, duration);
 
@@ -4657,7 +4654,7 @@ QVariantMap MatrixApi::parseTimelineEvent(const QScriptValue &ev, const QString 
             if (!locked) saveFormat(roomId, eventId, inner, true);
             if (locked && !mDb.messageExists(eventId))
                 mDb.saveMessage(roomId, eventId, sender,
-                                QString::fromUtf8("\xF0\x9F\x94\x92") + " Encrypted message (no key yet)",
+                                QString::fromUtf8("\xF0\x9F\x94\x92") + tr(" Encrypted message (no key yet)"),
                                 ts, "m.edit", QString(), 0, algorithm, senderKey, sessionId, ciphertext);
             mDb.hideEdit(eventId, locked);
             refreshEdits(roomId, targetId);
@@ -4673,7 +4670,7 @@ QVariantMap MatrixApi::parseTimelineEvent(const QScriptValue &ev, const QString 
         if (!decrypted.isEmpty()) {
             readDecryptedEvent(decrypted, body, msgType, mediaUrl, duration);
         } else {
-            body = QString::fromUtf8("\xF0\x9F\x94\x92") + " Encrypted message (no key yet)";
+            body = QString::fromUtf8("\xF0\x9F\x94\x92") + tr(" Encrypted message (no key yet)");
         }
 
         if (!mDb.messageExists(eventId))
@@ -4795,7 +4792,7 @@ void MatrixApi::readDecryptedEvent(const QString &decrypted, QString &body, QStr
     if (msgType == "m.audio")
         duration = content["info"].toMap()["duration"].toInt();
     if (msgType == "m.image")
-        body = nameAndCaption(content, "Photo");
+        body = nameAndCaption(content, tr("Photo"));
     if (isFile(msgType))
         readFile(content, body, mediaUrl, duration);
 }
@@ -5473,8 +5470,8 @@ void MatrixApi::applySync(const QScriptValue &val, bool isInitialSync)
             } else {
                 QStringList first3 = names.mid(0, 3);
                 int others = total - first3.size();
-                roomName = first3.join(", ") + " and " + QString::number(others)
-                           + " other" + (others == 1 ? "" : "s");
+                roomName = others == 1 ? tr("%1 and %2 other").arg(first3.join(", ")).arg(others)
+                                       : tr("%1 and %2 others").arg(first3.join(", ")).arg(others);
             }
         }
 
@@ -5685,7 +5682,7 @@ QString MatrixApi::messageWarning(const QString &eventId)
     if (sender.isEmpty() || sender == mUserId || isNote(origin["msgType"].toString()) ||
         !mEncryptedRooms.contains(origin["roomId"].toString())) return QString();
     if (origin["algorithm"].toString().isEmpty())
-        return "Not encrypted";
+        return tr("Not encrypted");
 
     // The key that came with the room key, not the one the message claims
     QString key = origin["sessionKey"].toString();
@@ -5694,8 +5691,8 @@ QString MatrixApi::messageWarning(const QString &eventId)
     wantDevices(sender);
     int verified = mDb.deviceVerified(sender, key);
     if (verified == 1) return QString();
-    if (verified == 0) return "Unverified device";
-    return mDevicesKnown.contains(sender) ? QString("Unknown device") : QString();
+    if (verified == 0) return tr("Unverified device");
+    return mDevicesKnown.contains(sender) ? tr("Unknown device") : QString();
 }
 
 void MatrixApi::queryWantedDevices()
@@ -5747,23 +5744,20 @@ QVariantMap MatrixApi::keyNote(const QString &roomId)
 
     QStringList names;
     foreach (const QString &userId, people.mid(0, 10))
-        names << memberName(roomId, userId) + " (" + userId + ")";
+        names << tr("%1 (%2)").arg(memberName(roomId, userId)).arg(userId);
     if (people.size() > names.size())
-        names << "and " + QString::number(people.size() - names.size()) + " more";
+        names << tr("and %1 more").arg(people.size() - names.size());
     QString who = memberName(roomId, people.first());
     int more = people.size() - 1;
-    if (more > 0) who += more == 1 ? QString(" and 1 other") : " and " + QString::number(more) + " others";
+    if (more > 0) who += more == 1 ? tr(" and %1 other").arg(more)
+                                   : tr(" and %1 others").arg(more);
     note["kind"] = kind;
     if (kind == "changed") {
-        note["title"] = "New signing key: " + who;
-        note["text"]  = "The key that proves who they are has changed. Most often they reset the encryption of "
-                        "their account. It could also be someone pretending to be them, so if it matters, ask "
-                        "them in another way, such as by phone. Your messages are still sent.\n\n" + names.join("\n");
+        note["title"] = tr("New signing key: %1").arg(who);
+        note["text"]  = tr("The key that proves who they are has changed. Most often they reset the encryption of their account. It could also be someone pretending to be them, so if it matters, ask them in another way, such as by phone. Your messages are still sent.\n\n%1").arg(names.join("\n"));
     } else {
-        note["title"] = who + " can't read new messages from you";
-        note["text"]  = "None of their devices are verified, so this phone doesn't give them the keys. They can "
-                        "verify a device in their app. In the settings, under Security, you can choose to send to "
-                        "unverified devices as well.\n\n" + names.join("\n");
+        note["title"] = tr("%1 can't read new messages from you").arg(who);
+        note["text"]  = tr("None of their devices are verified, so this phone doesn't give them the keys. They can verify a device in their app. In the settings, under Security, you can choose to send to unverified devices as well.\n\n%1").arg(names.join("\n"));
     }
     return note;
 }
@@ -5791,11 +5785,13 @@ QString MatrixApi::deviceText(const QString &userId)
     }
     if (verified + others == 0) return QString("");
     if (mDb.loadIdentity(userId).isEmpty())
-        return QString::number(others) + (others == 1 ? " device" : " devices") + ". They haven't set up verification.";
-    QString text = QString::number(verified) + (verified == 1 ? " verified device" : " verified devices");
+        return others == 1 ? tr("%1 device. They haven't set up verification.").arg(others)
+                           : tr("%1 devices. They haven't set up verification.").arg(others);
+    QString text = verified == 1 ? tr("%1 verified device").arg(verified)
+                                 : tr("%1 verified devices").arg(verified);
     if (others > 0)
-        text += ", " + QString::number(others) + " unverified" +
-                (leaveOutUnverified() ? QString(" without the keys to your new messages") : QString());
+        text += (leaveOutUnverified() ? tr(", %1 unverified without the keys to your new messages").arg(others)
+                                      : tr(", %1 unverified").arg(others));
     return text;
 }
 
@@ -5986,7 +5982,7 @@ void MatrixApi::onProfileReply()
     // 404: nothing was ever set
     if (reply->error() != QNetworkReply::NoError && !(roomId.isEmpty() && httpStatus(reply) == 404)) {
         log("Could not load our own profile: " + reply->errorString());
-        emit profileFailed(roomId, "Could not load your profile: " + serverError(reply, obj));
+        emit profileFailed(roomId, tr("Could not load your profile: %1").arg(serverError(reply, obj)));
         return;
     }
     if (httpStatus(reply) == 404) obj.clear();
@@ -6009,7 +6005,7 @@ void MatrixApi::saveProfile(const QString &roomId, const QVariantMap &changes)
 {
     if (mAccessToken.isEmpty()) return;
     if (mLookBusy || mLookWorker.isRunning()) {
-        emit profileFailed(roomId, "Something is still being saved. Please try again in a moment.");
+        emit profileFailed(roomId, tr("Something is still being saved. Please try again in a moment."));
         return;
     }
     mLookBusy = true;
@@ -6051,7 +6047,7 @@ void MatrixApi::onLookPictureReady()
     if (!path.isEmpty() && file.open(QIODevice::ReadOnly)) data = file.readAll();
     file.close();
     if (data.isEmpty()) {
-        failLook("This picture could not be used. Please try another one.");
+        failLook(tr("This picture could not be used. Please try another one."));
         return;
     }
     // Not encrypted: everyone who sees us has to be able to load it
@@ -6076,7 +6072,7 @@ void MatrixApi::onLookUploaded()
     QString url = cleanMediaUrl(obj["content_uri"].toString());
     if (reply->error() != QNetworkReply::NoError || url.isEmpty()) {
         QFile::remove(path);
-        failLook("Could not upload the picture: " + serverError(reply, obj));
+        failLook(tr("Could not upload the picture: %1").arg(serverError(reply, obj)));
         return;
     }
     QFile::copy(path, mediaCachePath(url + SMALL_PICTURE)); // no need to load it again
@@ -6091,7 +6087,7 @@ void MatrixApi::onLookUsualReply()
     if (!reply) return;
     QVariantMap obj = parseJson(reply->readAll());
     if (reply->error() != QNetworkReply::NoError && httpStatus(reply) != 404) {
-        failLook("Could not load your usual look: " + serverError(reply, obj));
+        failLook(tr("Could not load your usual look: %1").arg(serverError(reply, obj)));
         return;
     }
     if (httpStatus(reply) == 404) obj.clear();
@@ -6131,9 +6127,9 @@ void MatrixApi::onLookMemberReply()
     QByteArray data = reply->readAll();
     QVariantMap content = parseJson(data);
     if (reply->error() != QNetworkReply::NoError || content["membership"].toString() != "join") {
-        failLook("Could not change your look here: " +
-                 (reply->error() != QNetworkReply::NoError ? roomError(reply, data)
-                                                           : QString("you are not in this room.")));
+        failLook(tr("Could not change your look here: %1")
+                 .arg(reply->error() != QNetworkReply::NoError ? roomError(reply, data)
+                                                               : tr("you are not in this room.")));
         return;
     }
     if (mLookChanges.contains("name")) content["displayname"] = mLookChanges["name"].toString();
@@ -6153,8 +6149,8 @@ void MatrixApi::onLookSaved()
     if (!reply) return;
     QByteArray data = reply->readAll();
     if (reply->error() != QNetworkReply::NoError) {
-        failLook("Could not save: " + (mLookRoom.isEmpty() ? serverError(reply, parseJson(data))
-                                                           : roomError(reply, data)));
+        failLook(tr("Could not save: %1").arg(mLookRoom.isEmpty() ? serverError(reply, parseJson(data))
+                                                                  : roomError(reply, data)));
         return;
     }
     if (mLookRoom.isEmpty()) {
@@ -6252,7 +6248,7 @@ void MatrixApi::onPinsReply()
     if (reply->error() == QNetworkReply::NoError) {
         content = parseJson(data);
     } else if (httpStatus(reply) != 404) { // 404: nothing was ever pinned
-        emit actionFailed("Could not load the pinned messages: " + roomError(reply, data));
+        emit actionFailed(tr("Could not load the pinned messages: %1").arg(roomError(reply, data)));
         return;
     }
     QVariantList ids = content["pinned"].toList();
@@ -6279,10 +6275,10 @@ void MatrixApi::onPinSaved()
     if (mAccessToken.isEmpty()) return;
     QByteArray data = reply->readAll();
     if (reply->error() != QNetworkReply::NoError) {
-        emit actionFailed((reply->property("pinned").toBool() ? QString("Could not pin the message: ")
-                                                              : QString("Could not unpin the message: ")) +
-                          (httpStatus(reply) == 403 ? QString("you are not allowed to in this room.")
-                                                    : roomError(reply, data)));
+        emit actionFailed((reply->property("pinned").toBool() ? tr("Could not pin the message: %1")
+                                                              : tr("Could not unpin the message: %1"))
+                          .arg(httpStatus(reply) == 403 ? tr("you are not allowed to in this room.")
+                                                        : roomError(reply, data)));
         return;
     }
     savePins(reply->property("roomId").toString(), reply->property("content").toMap());
@@ -6310,7 +6306,7 @@ void MatrixApi::handleTombstone(const QString &roomId, const QString &sender,
     if (tell && !value.isEmpty() && sender != mUserId && !mAllMuted && !mMutedRooms.contains(roomId) &&
         mutedUntil(roomId) == 0)
         emit messagesArrived(roomId, roomInfo(roomId)["displayName"].toString(),
-                             "This room was replaced by a newer one");
+                             tr("This room was replaced by a newer one"));
 }
 
 QVariantMap MatrixApi::roomReplacement(const QString &roomId)
@@ -6500,7 +6496,7 @@ void MatrixApi::onSpaceBrowseReply()
 
     QVariantMap obj = parseJson(reply->readAll());
     if (reply->error() != QNetworkReply::NoError) {
-        finishBrowse("Could not load all rooms: " + serverError(reply, obj));
+        finishBrowse(tr("Could not load all rooms: %1").arg(serverError(reply, obj)));
         return;
     }
     mBrowseRooms += obj["rooms"].toList();
@@ -6509,7 +6505,7 @@ void MatrixApi::onSpaceBrowseReply()
     if (next.isEmpty())
         finishBrowse(QString());
     else if (mBrowsePages >= MAX_BROWSE_PAGES)
-        finishBrowse("This space is very large, so only some of its rooms are shown.");
+        finishBrowse(tr("This space is very large, so only some of its rooms are shown."));
     else
         fetchBrowsePage(next);
 }
@@ -6545,7 +6541,7 @@ void MatrixApi::finishBrowse(const QString &message)
 
         QString name = room["name"].toString();
         if (name.isEmpty()) name = room["canonical_alias"].toString();
-        if (name.isEmpty()) name = "Unnamed room";
+        if (name.isEmpty()) name = tr("Unnamed room");
         // Others are listed because the server lets us in, or because anyone may
         // read them
         QString rule = room["join_rule"].toString();
@@ -6564,7 +6560,7 @@ void MatrixApi::finishBrowse(const QString &message)
     log("Space has " + QString::number(rooms.size()) + " rooms we are not in");
     QString text = message;
     if (rooms.isEmpty() && text.isEmpty())
-        text = "There are no other rooms that you can see in this space.";
+        text = tr("There are no other rooms that you can see in this space.");
     emit spaceBrowsed(rooms, text);
 }
 
@@ -6668,7 +6664,7 @@ void MatrixApi::queueEvent(const OutgoingEvent &ev)
             if (!encrypted.isEmpty() && ev.content.contains("m.relates_to"))
                 encrypted["m.relates_to"] = ev.content["m.relates_to"];
             if (encrypted.isEmpty())
-                failEvent(ev, "The message could not be encrypted, so it was not sent.");
+                failEvent(ev, tr("The message could not be encrypted, so it was not sent."));
             else if (ev.type.isEmpty())
                 putEvent(ev, "m.room.encrypted", encrypted);
             else
@@ -6788,8 +6784,8 @@ void MatrixApi::onRoomEncryptionReply()
             mPlainRooms.insert(roomId);
         emit roomEncryptionChanged(roomId);
     } else if (!mEncryptedRooms.contains(roomId)) {
-        failWaiting(roomId, "Could not check whether this room is encrypted, so nothing was sent: " +
-                            reply->errorString());
+        failWaiting(roomId, tr("Could not check whether this room is encrypted, so nothing was sent: %1")
+                            .arg(reply->errorString()));
         return;
     }
     flushWaiting(roomId);
@@ -6801,7 +6797,7 @@ void MatrixApi::prepareRoomKey(const QString &roomId)
 {
     if (mPreparingRooms.contains(roomId)) return;
     if (!mOlm.isInitialized()) {
-        failWaiting(roomId, "Encryption is not set up on this device, so the message was not sent.");
+        failWaiting(roomId, tr("Encryption is not set up on this device, so the message was not sent."));
         return;
     }
     mPreparingRooms.insert(roomId);
@@ -6888,8 +6884,8 @@ void MatrixApi::onRoomMembersReply()
     QByteArray data = reply->readAll();
     QStringList members = parseRoomMembers(data).keys();
     if (reply->error() != QNetworkReply::NoError || members.isEmpty()) {
-        failWaiting(roomId, "Could not load the room's members, so the message was not sent: " +
-                            roomError(reply, data));
+        failWaiting(roomId, tr("Could not load the room's members, so the message was not sent: %1")
+                            .arg(roomError(reply, data)));
         return;
     }
 
@@ -6918,8 +6914,8 @@ void MatrixApi::onRoomDevicesReply()
     if (!mPreparingRooms.contains(roomId)) return;
 
     if (reply->error() != QNetworkReply::NoError) {
-        failWaiting(roomId, "Could not load encryption keys, so the message was not sent: " +
-                            reply->errorString());
+        failWaiting(roomId, tr("Could not load encryption keys, so the message was not sent: %1")
+                            .arg(reply->errorString()));
         return;
     }
 
@@ -6956,8 +6952,8 @@ void MatrixApi::onRoomKeyClaimReply()
     if (!mPreparingRooms.contains(roomId)) return;
 
     if (reply->error() != QNetworkReply::NoError) {
-        failWaiting(roomId, "Could not set up encryption, so the message was not sent: " +
-                            reply->errorString());
+        failWaiting(roomId, tr("Could not set up encryption, so the message was not sent: %1")
+                            .arg(reply->errorString()));
         return;
     }
     shareRoomKey(roomId, parseJson(reply->readAll())["one_time_keys"].toMap());
@@ -6994,7 +6990,7 @@ void MatrixApi::shareRoomKey(const QString &roomId, const QVariantMap &oneTimeKe
     QString sessionKey = mOlm.createOutboundMegolmSession(roomId);
     QString sessionId  = mOlm.outboundSessionId(roomId);
     if (sessionKey.isEmpty() || sessionId.isEmpty()) {
-        failWaiting(roomId, "Could not create an encryption key, so the message was not sent.");
+        failWaiting(roomId, tr("Could not create an encryption key, so the message was not sent."));
         return;
     }
 
@@ -7111,8 +7107,8 @@ void MatrixApi::onRoomKeySharedReply()
 
     if (reply->error() != QNetworkReply::NoError) {
         mDb.clearOutboundMegolmSession(roomId);
-        failWaiting(roomId, "Could not share the encryption key, so the message was not sent: " +
-                            reply->errorString());
+        failWaiting(roomId, tr("Could not share the encryption key, so the message was not sent: %1")
+                            .arg(reply->errorString()));
         return;
     }
     mDb.markOutboundSessionShared(roomId, reply->property("sessionId").toString());
@@ -7381,8 +7377,6 @@ bool MatrixApi::usesPins() const
     return ownServer() == Pin::server();
 }
 
-static const char *NO_ADDRESS = "That is not a valid address. It should look like @name:example.org";
-
 QString MatrixApi::personAddress(const QString &text) const
 {
     QStringList via;
@@ -7527,19 +7521,19 @@ void MatrixApi::onSignUpReply()
     }
     mSignUpUnclear = mSignUpUnclear || status == 0 || status >= 500;
     if (code == "M_USER_IN_USE")
-        failSignUp("This PIN has an account already. Go back and log in with it. If it isn't yours, ask whoever invited you.");
+        failSignUp(tr("This PIN has an account already. Go back and log in with it. If it isn't yours, ask whoever invited you."));
     else if (step == "m.login.registration_token" && (status == 401 || status == 403))
-        failSignUp("This invite code is not right, or it has been used up. Capitals matter.");
+        failSignUp(tr("This invite code is not right, or it has been used up. Capitals matter."));
     else if (status == 429)
-        failSignUp("Too many tries. Please wait a few minutes.");
+        failSignUp(tr("Too many tries. Please wait a few minutes."));
     else if (status == 403)
-        failSignUp("New accounts are not possible at the moment.");
+        failSignUp(tr("New accounts are not possible at the moment."));
     else if (status == 0)
-        failSignUp("Could not reach pingberry.online. Check your connection and try again.");
+        failSignUp(tr("Could not reach pingberry.online. Check your connection and try again."));
     else if (status == 400 && !obj.value("error").toString().isEmpty())
         failSignUp(obj.value("error").toString()); // about the password, for example
     else
-        failSignUp("Something went wrong at pingberry.online. Please try again later.");
+        failSignUp(tr("Something went wrong at pingberry.online. Please try again later."));
 }
 
 bool MatrixApi::recoveryPending() const
@@ -7577,7 +7571,7 @@ void MatrixApi::createRecovery()
     if (mCreatingRecovery) return;
     // Only for accounts that were just made: for others it would replace what they have
     if (!recoveryPending() || !mOlm.isInitialized()) {
-        emit recoveryFailed("This is only possible for a new account.");
+        emit recoveryFailed(tr("This is only possible for a new account."));
         return;
     }
     mCreatingRecovery = true;
@@ -7626,13 +7620,13 @@ void MatrixApi::onRecoveryCheckReply()
     reply->deleteLater();
     if (!mCreatingRecovery) return; // logged out meanwhile
     if (reply->error() != QNetworkReply::NoError) {
-        failRecovery("Could not reach the server: " + reply->errorString());
+        failRecovery(tr("Could not reach the server: %1").arg(reply->errorString()));
         return;
     }
     const QVariantMap answer = parseJson(reply->readAll());
     if (answer.value("master_keys").toMap().contains(mUserId)) {
         // Everything is there from an earlier try, only this phone may not be signed yet
-        if (mRecoveryKey.isEmpty()) failRecovery("Another app has set up recovery for this account already.");
+        if (mRecoveryKey.isEmpty()) failRecovery(tr("Another app has set up recovery for this account already."));
         else verifyDevice();
         return;
     }
@@ -7643,13 +7637,13 @@ void MatrixApi::onRecoveryCheckReply()
     if (!BackupCrypto::secureRandom(length, storage) || !BackupCrypto::secureRandom(length, backup) ||
         !BackupCrypto::secureRandom(length, master) || !BackupCrypto::secureRandom(length, self) ||
         !BackupCrypto::secureRandom(length, user)) {
-        failRecovery("No secure random source available, so no recovery key can be made.");
+        failRecovery(tr("No secure random source available, so no recovery key can be made."));
         return;
     }
     QString storageId = toBase64Unpadded(randomBytes(24), true).remove('-').remove('_');
     std::string backupPublic = BackupCrypto::publicKeyFromPrivate(backup);
     if (storageId.isEmpty() || backupPublic.empty()) {
-        failRecovery("The recovery key could not be made.");
+        failRecovery(tr("The recovery key could not be made."));
         return;
     }
 
@@ -7668,7 +7662,7 @@ void MatrixApi::onRecoveryCheckReply()
         std::string random, iv, text, mac;
         if (!BackupCrypto::secureRandom(16, random) ||
             !BackupCrypto::encryptSecret(storage, toStdString(secrets[i].first), secrets[i].second, random, iv, text, mac)) {
-            failRecovery("The recovery key could not be made.");
+            failRecovery(tr("The recovery key could not be made."));
             return;
         }
         QVariantMap locked;
@@ -7749,7 +7743,7 @@ void MatrixApi::onRecoveryStepReply()
     if (!mCreatingRecovery || mRecoverySteps.isEmpty()) return;
     const QVariantMap obj = parseJson(reply->readAll());
     if (reply->error() != QNetworkReply::NoError) {
-        failRecovery("The server did not take the keys: " + serverError(reply, obj));
+        failRecovery(tr("The server did not take the keys: %1").arg(serverError(reply, obj)));
         return;
     }
     if (mRecoverySteps.first().toMap().value("path").toString().endsWith("/room_keys/version")) {
@@ -7786,11 +7780,11 @@ void MatrixApi::findPerson(const QString &address)
 {
     QString userId = personAddress(address);
     if (userId.isEmpty()) {
-        emit personNotFound(NO_ADDRESS);
+        emit personNotFound(tr("That is not a valid address. It should look like @name:example.org"));
         return;
     }
     if (userId == mUserId) {
-        emit personNotFound("That is your own address. You are in the room anyway.");
+        emit personNotFound(tr("That is your own address. You are in the room anyway."));
         return;
     }
     QNetworkReply *reply = mNam->get(buildRequest("/_matrix/client/v3/profile/" +
@@ -7807,11 +7801,11 @@ void MatrixApi::onPersonReply()
     if (mAccessToken.isEmpty()) return;
     QString userId = reply->property("userId").toString();
     if (httpStatus(reply) == 404) {
-        emit personNotFound("There is no user " + userId + ".");
+        emit personNotFound(tr("There is no user %1.").arg(userId));
         return;
     }
     if (httpStatus(reply) == 0) {
-        emit personNotFound("Could not reach the server: " + reply->errorString());
+        emit personNotFound(tr("Could not reach the server: %1").arg(reply->errorString()));
         return;
     }
     // Other errors are fine: some servers keep profiles private
@@ -7822,7 +7816,7 @@ void MatrixApi::onPersonReply()
 void MatrixApi::createRoom(const QString &name, const QVariantList &people, bool encrypted)
 {
     if (mNewChatBusy) {
-        emit newChatFailed("Still working on the last one. Please wait a moment.");
+        emit newChatFailed(tr("Still working on the last one. Please wait a moment."));
         return;
     }
     mNewChatBusy = true;
@@ -7852,7 +7846,7 @@ void MatrixApi::onRoomCreated()
     QVariantMap obj = parseJson(reply->readAll());
     QString roomId = obj["room_id"].toString();
     if (reply->error() != QNetworkReply::NoError || roomId.isEmpty()) {
-        failNewChat("Could not create the room: " + serverError(reply, obj));
+        failNewChat(tr("Could not create the room: %1").arg(serverError(reply, obj)));
         return;
     }
     if (reply->property("encrypted").toBool()) markRoomEncrypted(roomId);
@@ -7865,18 +7859,18 @@ void MatrixApi::onRoomCreated()
 void MatrixApi::startDirectChat(const QString &address)
 {
     if (mNewChatBusy) {
-        emit newChatFailed("Still working on the last one. Please wait a moment.");
+        emit newChatFailed(tr("Still working on the last one. Please wait a moment."));
         return;
     }
     mNewChatBusy = true;
 
     QString userId = personAddress(address);
     if (userId.isEmpty()) {
-        failNewChat(NO_ADDRESS);
+        failNewChat(tr("That is not a valid address. It should look like @name:example.org"));
         return;
     }
     if (userId == mUserId) {
-        failNewChat("That is your own address.");
+        failNewChat(tr("That is your own address."));
         return;
     }
 
@@ -7907,11 +7901,11 @@ void MatrixApi::onNewChatProfileReply()
     QString userId = reply->property("userId").toString();
     QVariantMap profile = parseJson(reply->readAll());
     if (httpStatus(reply) == 404) {
-        failNewChat("There is no user " + userId + ".");
+        failNewChat(tr("There is no user %1.").arg(userId));
         return;
     }
     if (httpStatus(reply) == 0) {
-        failNewChat("Could not reach the server: " + reply->errorString());
+        failNewChat(tr("Could not reach the server: %1").arg(reply->errorString()));
         return;
     }
     // Other errors are fine: some servers keep profiles private
@@ -7942,7 +7936,7 @@ void MatrixApi::onDirectChatCreated()
     QVariantMap obj = parseJson(reply->readAll());
     QString roomId = obj["room_id"].toString();
     if (reply->error() != QNetworkReply::NoError || roomId.isEmpty()) {
-        failNewChat("Could not start the chat: " + serverError(reply, obj));
+        failNewChat(tr("Could not start the chat: %1").arg(serverError(reply, obj)));
         return;
     }
 
@@ -7998,7 +7992,7 @@ void MatrixApi::onDirectListReply()
 void MatrixApi::joinRoom(const QString &address, const QString &name, bool space)
 {
     if (mNewChatBusy) {
-        emit newChatFailed("Still working on the last one. Please wait a moment.");
+        emit newChatFailed(tr("Still working on the last one. Please wait a moment."));
         return;
     }
     mNewChatBusy = true;
@@ -8008,7 +8002,7 @@ void MatrixApi::joinRoom(const QString &address, const QString &name, bool space
     if (!room.startsWith("#") && !room.startsWith("!")) room.prepend("#");
     if (room.startsWith("#") && !room.contains(":")) room += ":" + ownServer();
     if (!QRegExp("#[^:\\s]+:[^\\s/]+|![^\\s/]+").exactMatch(room)) {
-        failNewChat("That is not a valid address. It should look like #room:example.org");
+        failNewChat(tr("That is not a valid address. It should look like #room:example.org"));
         return;
     }
 
@@ -8037,7 +8031,7 @@ void MatrixApi::onRoomJoined()
     QVariantMap obj = parseJson(reply->readAll());
     QString roomId = obj["room_id"].toString();
     if (reply->error() != QNetworkReply::NoError || roomId.isEmpty()) {
-        failNewChat("Could not join: " + serverError(reply, obj));
+        failNewChat(tr("Could not join: %1").arg(serverError(reply, obj)));
         return;
     }
     // The next sync brings the real name and members
@@ -8099,12 +8093,12 @@ bool MatrixApi::processInvites(const QScriptValue &invited)
         QString inviterName = memberNames[inviter].toString();
         if (inviterName.isEmpty()) inviterName = inviter;
         if (name.isEmpty()) name = direct ? inviterName : alias;
-        if (name.isEmpty()) name = space ? "Unnamed space" : "Unnamed room";
+        if (name.isEmpty()) name = space ? tr("Unnamed space") : tr("Unnamed room");
 
         log("Invited to " + roomId + " by " + inviter);
         mDb.saveInvite(roomId, name, inviter, direct, space);
         if (!mAllMuted)
-            emit messagesArrived(roomId, name, inviter + " invited you");
+            emit messagesArrived(roomId, name, tr("%1 invited you").arg(inviter));
         any = true;
     }
     return any;
@@ -8180,7 +8174,7 @@ void MatrixApi::onInviteAccepted()
     QVariantMap obj = parseJson(reply->readAll());
     if (reply->error() != QNetworkReply::NoError) {
         emit invitesChanged(); // makes the buttons available again
-        emit inviteFailed("Could not accept the invite: " + serverError(reply, obj));
+        emit inviteFailed(tr("Could not accept the invite: %1").arg(serverError(reply, obj)));
         return;
     }
 
@@ -8225,7 +8219,7 @@ void MatrixApi::onInviteDeclined()
     if (reply->error() == QNetworkReply::NoError || status == 403 || status == 404)
         mDb.removeInvite(roomId);
     else
-        emit inviteFailed("Could not decline the invite: " + serverError(reply, obj));
+        emit inviteFailed(tr("Could not decline the invite: %1").arg(serverError(reply, obj)));
     emit invitesChanged();
 }
 
@@ -8254,7 +8248,7 @@ void MatrixApi::onRoomLeaveReply()
 
     QVariantMap obj = parseJson(reply->readAll());
     if (reply->error() != QNetworkReply::NoError) {
-        emit leaveFailed("Could not leave the chat: " + serverError(reply, obj));
+        emit leaveFailed(tr("Could not leave the chat: %1").arg(serverError(reply, obj)));
         return;
     }
     forgetRooms(QStringList() << roomId);
@@ -8293,7 +8287,7 @@ QString MatrixApi::roomError(QNetworkReply *reply, const QByteArray &data)
     if (httpStatus(reply) == 403 && obj["errcode"].toString() == "M_FORBIDDEN") {
         checkJoinedRooms();
         if (obj["error"].toString().contains("not in room", Qt::CaseInsensitive))
-            return "The server says you are not in this chat.";
+            return tr("The server says you are not in this chat.");
     }
     return serverError(reply, obj);
 }
@@ -8352,7 +8346,7 @@ void MatrixApi::processLeftRooms(const QScriptValue &left)
             QVariantMap ev = v.toMap();
             if (ev["type"].toString() == "m.room.member" &&
                 ev["state_key"].toString() == mUserId && ev["sender"].toString() != mUserId) {
-                emit leaveFailed("You were removed from " + name + ".");
+                emit leaveFailed(tr("You were removed from %1.").arg(name));
                 break;
             }
         }
@@ -8464,7 +8458,7 @@ void MatrixApi::onSearchReply()
 
     QVariantMap obj = parseJson(reply->readAll());
     if (reply->error() != QNetworkReply::NoError) {
-        emit searchFinished(QVariantList(), "Search failed: " + serverError(reply, obj));
+        emit searchFinished(QVariantList(), tr("Search failed: %1").arg(serverError(reply, obj)));
         return;
     }
 
@@ -8490,11 +8484,11 @@ void MatrixApi::onSearchReply()
             QVariantMap r;
             r["address"] = address;
             r["name"]    = name.isEmpty() ? address : name;
-            r["detail"]  = QString::number(room["num_joined_members"].toInt()) + " members, " + address;
+            r["detail"]  = tr("%1 members, %2").arg(room["num_joined_members"].toInt()).arg(address);
             results << r;
         }
     }
-    emit searchFinished(results, results.isEmpty() ? QString("Nothing found on your server.") : QString());
+    emit searchFinished(results, results.isEmpty() ? tr("Nothing found on your server.") : QString());
 }
 
 void MatrixApi::setCurrentRoom(const QString &roomId)
@@ -8590,7 +8584,7 @@ void MatrixApi::onOlderMessagesReply()
     QString roomId = reply->property("roomId").toString();
     if (reply->error() != QNetworkReply::NoError) {
         log("Older messages error: " + reply->errorString());
-        emit olderMessagesFailed(roomId, "Could not load older messages: " + reply->errorString());
+        emit olderMessagesFailed(roomId, tr("Could not load older messages: %1").arg(reply->errorString()));
         return;
     }
     // Ignore it if the history was reset or continued in the meantime
@@ -8599,7 +8593,7 @@ void MatrixApi::onOlderMessagesReply()
         QScriptValue page = json.property("parse").call(json, QScriptValueList()
                                 << QString::fromUtf8(reply->readAll()));
         if (mScript.hasUncaughtException() || !page.property("chunk").isArray()) {
-            emit olderMessagesFailed(roomId, "Could not load older messages.");
+            emit olderMessagesFailed(roomId, tr("Could not load older messages."));
             return;
         }
         mDb.beginTransaction();
@@ -8681,7 +8675,7 @@ void MatrixApi::onMessagesReply()
 
     if (reply->error() != QNetworkReply::NoError) {
         log("Messages error: " + reply->errorString());
-        setError("Failed to fetch messages: " + reply->errorString());
+        setError(tr("Failed to fetch messages: %1").arg(reply->errorString()));
         emit messagesReceived(roomId, mDb.loadMessages(roomId, 50, 0)); // what we have
         return;
     }
@@ -8695,7 +8689,7 @@ void MatrixApi::onMessagesReply()
     if (mScript.hasUncaughtException()) {
         log("JSON error: " + mScript.uncaughtException().toString());
         mScript.clearExceptions();
-        setError("Failed to parse messages response");
+        setError(tr("Failed to parse messages response"));
         return;
     }
 
@@ -8773,8 +8767,8 @@ QVariantMap MatrixApi::quote(const QString &roomId, const QString &eventId)
     QVariantMap m = mDb.loadMessage(roomId, eventId);
     if (m.isEmpty()) {
         result["name"] = QString("");
-        result["text"] = mQuotesMissing.contains(eventId) ? QString("Message not available")
-                                                          : QString("Loading...");
+        result["text"] = mQuotesMissing.contains(eventId) ? tr("Message not available")
+                                                          : tr("Loading...");
         fetchQuotedMessage(roomId, eventId);
         return result;
     }
@@ -8782,14 +8776,14 @@ QVariantMap MatrixApi::quote(const QString &roomId, const QString &eventId)
     QString sender = m["sender"].toString();
     if (mBlocked.contains(sender)) {
         result["name"] = QString("");
-        result["text"] = QString("Message from someone you blocked");
+        result["text"] = tr("Message from someone you blocked");
         return result;
     }
-    result["name"] = sender == mUserId ? QString("You") : memberName(roomId, sender);
-    result["text"] = type == "m.image" ? QString("Photo")
-                   : type == "m.video" ? QString("Video")
-                   : isFile(type) ? "File: " + m["body"].toString().section('\n', 0, 0)
-                   : type == "m.audio" ? QString("Voice message")
+    result["name"] = sender == mUserId ? tr("You") : memberName(roomId, sender);
+    result["text"] = type == "m.image" ? tr("Photo")
+                   : type == "m.video" ? tr("Video")
+                   : isFile(type) ? tr("File: %1").arg(m["body"].toString().section('\n', 0, 0))
+                   : type == "m.audio" ? tr("Voice message")
                    : m["body"].toString().simplified().left(120);
     return result;
 }
@@ -8913,7 +8907,7 @@ QVariantList MatrixApi::searchMessages(const QString &roomId, const QString &tex
     foreach (const QVariant &v, mDb.searchMessages(roomId, text.trimmed(), 100)) {
         QVariantMap m = v.toMap();
         QString sender = m["sender"].toString();
-        m["name"] = sender == mUserId ? QString("You") : memberName(roomId, sender);
+        m["name"] = sender == mUserId ? tr("You") : memberName(roomId, sender);
         results.append(m);
     }
     return results;
@@ -8991,7 +8985,7 @@ void MatrixApi::onSearchHistoryReply()
     QString token  = reply->property("token").toString();
     if (reply->error() != QNetworkReply::NoError) {
         emit searchExtended(roomId, true, mDb.loadSyncState("history_from:" + roomId).toDouble(),
-                            "Could not load older messages: " + reply->errorString());
+                            tr("Could not load older messages: %1").arg(reply->errorString()));
         return;
     }
     // The chat may have loaded the same page meanwhile
@@ -9002,7 +8996,7 @@ void MatrixApi::onSearchHistoryReply()
         if (mScript.hasUncaughtException() || !page.property("chunk").isArray()) {
             mScript.clearExceptions();
             emit searchExtended(roomId, false, mDb.loadSyncState("history_from:" + roomId).toDouble(),
-                                "Could not load older messages.");
+                                tr("Could not load older messages."));
             return;
         }
         mDb.beginTransaction();
@@ -9037,7 +9031,7 @@ void MatrixApi::onRoomDetailsReply()
         mDetails[part] = part == "members" ? parseRoomMembers(reply->readAll())
                                            : parseJson(reply->readAll());
     else if (part == "members")
-        mDetails["problem"] = "Could not load the members: " + reply->errorString();
+        mDetails["problem"] = tr("Could not load the members: %1").arg(reply->errorString());
     if (--mDetailsMissing > 0) return;
 
     const QVariantMap power  = mDetails["m.room.power_levels"].toMap();
@@ -9053,7 +9047,7 @@ void MatrixApi::onRoomDetailsReply()
         member["userId"]  = userId;
         member["name"]    = name.isEmpty() ? userId : name;
         member["power"]   = level;
-        member["role"]    = level >= 100 ? QString("Admin") : level >= 50 ? QString("Moderator") : QString("");
+        member["role"]    = level >= 100 ? tr("Admin") : level >= 50 ? tr("Moderator") : QString();
         member["invited"] = content["membership"].toString() == "invite";
         member["own"]     = userId == mUserId;
         members.append(member);
@@ -9136,8 +9130,8 @@ void MatrixApi::onNotificationModeReply()
     if (reply->error() == QNetworkReply::NoError ||
         (httpStatus(reply) == 404 && reply->operation() == QNetworkAccessManager::DeleteOperation)) return;
     log("Could not change notifications: " + reply->errorString());
-    emit actionFailed("Could not change the notifications of this chat: " +
-                      serverError(reply, parseJson(reply->readAll())));
+    emit actionFailed(tr("Could not change the notifications of this chat: %1")
+                      .arg(serverError(reply, parseJson(reply->readAll()))));
     // Show what it really is
     QNetworkReply *rules = mNam->get(buildRequest("/_matrix/client/v3/pushrules/"));
     connect(rules, SIGNAL(finished()), this, SLOT(onPushRulesReply()));
@@ -9148,7 +9142,7 @@ void MatrixApi::inviteToRoom(const QString &roomId, const QString &address)
     if (address.trimmed().isEmpty()) return;
     QString userId = personAddress(address);
     if (userId.isEmpty()) {
-        emit actionFailed(NO_ADDRESS);
+        emit actionFailed(tr("That is not a valid address. It should look like @name:example.org"));
         return;
     }
     QVariantMap body;
@@ -9169,8 +9163,8 @@ void MatrixApi::onInviteReply()
     if (reply->error() == QNetworkReply::NoError)
         emit invited(reply->property("roomId").toString(), userId);
     else
-        emit actionFailed("Could not invite " + userId + ": " +
-                          serverError(reply, parseJson(reply->readAll())));
+        emit actionFailed(tr("Could not invite %1: %2").arg(userId)
+                          .arg(serverError(reply, parseJson(reply->readAll()))));
 }
 
 static const int THREAD_SIZE = 100;
@@ -9242,10 +9236,11 @@ QString MatrixApi::typingText(const QString &roomId)
 {
     QStringList users = mTyping.value(roomId);
     if (users.isEmpty()) return QString();
-    if (users.size() > 2) return QString::number(users.size()) + " people are typing...";
+    if (users.size() > 2) return tr("%1 people are typing...").arg(users.size());
     if (users.size() == 2)
-        return memberName(roomId, users.at(0)) + " and " + memberName(roomId, users.at(1)) + " are typing...";
-    return memberName(roomId, users.at(0)) + " is typing...";
+        return tr("%1 and %2 are typing...").arg(memberName(roomId, users.at(0)))
+                                            .arg(memberName(roomId, users.at(1)));
+    return tr("%1 is typing...").arg(memberName(roomId, users.at(0)));
 }
 
 void MatrixApi::setShowTyping(bool show)
@@ -9382,9 +9377,9 @@ void MatrixApi::uploadFile(const QString &roomId, const QString &filePath, const
     qint64 fileSize = QFileInfo(localPath).size();
     qint64 limit = mUploadLimit > 0 ? qMin(mUploadLimit, MAX_FILE_SIZE) : MAX_FILE_SIZE;
     if (fileSize > limit) {
-        failUpload(roomId, txnId, "This file is too large. It has " +
-                   QString::number(fileSize / 1048576.0, 'f', 1) + " MB, and up to " +
-                   QString::number(limit / 1048576) + " MB can be sent.");
+        failUpload(roomId, txnId, tr("This file is too large. It has %1 MB, and up to %2 MB can be sent.")
+                   .arg(QString::number(fileSize / 1048576.0, 'f', 1))
+                   .arg(QString::number(limit / 1048576)));
         return;
     }
 
@@ -9426,7 +9421,7 @@ void MatrixApi::uploadFile(const QString &roomId, const QString &filePath, const
     QFile *file = new QFile(path, this);
     if (!file->open(QIODevice::ReadOnly)) {
         log("Could not open file for upload: " + path);
-        failUpload(roomId, txnId, "Could not read the file.");
+        failUpload(roomId, txnId, tr("Could not read the file."));
         delete file;
         return;
     }
@@ -9437,8 +9432,7 @@ void MatrixApi::uploadFile(const QString &roomId, const QString &filePath, const
 
     // Files are sent as they are, also if they are photos
     if (kind.isEmpty() && cleanPhotos() && !cleanPhoto(fileData)) {
-        failUpload(roomId, txnId, "The location and camera data could not be removed from this photo, so it was "
-                                  "not sent. You can turn that off in Settings, Chats and privacy.");
+        failUpload(roomId, txnId, tr("The location and camera data could not be removed from this photo, so it was not sent. You can turn that off in Settings, Chats and privacy."));
         return;
     }
 
@@ -9461,7 +9455,7 @@ void MatrixApi::uploadFile(const QString &roomId, const QString &filePath, const
         QByteArray key = randomBytes(32);
         QByteArray iv  = randomBytes(8);
         if (key.isEmpty() || iv.isEmpty()) {
-            failUpload(roomId, txnId, "Could not encrypt the attachment, so it was not sent.");
+            failUpload(roomId, txnId, tr("Could not encrypt the attachment, so it was not sent."));
             return;
         }
         iv.append(QByteArray(8, 0)); // the counter half starts at zero
@@ -9550,7 +9544,7 @@ void MatrixApi::sendVoiceMessage(const QString &roomId, const QString &filePath,
     QFile *file = new QFile(path, this);
     if (!file->open(QIODevice::ReadOnly)) {
         log("Could not open file for voice upload: " + path);
-        failUpload(roomId, txnId, "Could not read the recording.");
+        failUpload(roomId, txnId, tr("Could not read the recording."));
         delete file;
         return;
     }
@@ -9573,7 +9567,7 @@ void MatrixApi::sendVoiceMessage(const QString &roomId, const QString &filePath,
         QByteArray key = randomBytes(32);
         QByteArray iv  = randomBytes(8);
         if (key.isEmpty() || iv.isEmpty()) {
-            failUpload(roomId, txnId, "Could not encrypt the attachment, so it was not sent.");
+            failUpload(roomId, txnId, tr("Could not encrypt the attachment, so it was not sent."));
             return;
         }
         iv.append(QByteArray(8, 0)); // the counter half starts at zero
@@ -9751,8 +9745,8 @@ void MatrixApi::onUploadReply()
     if (reply->error() != QNetworkReply::NoError) {
         log("Upload failed error: " + reply->errorString());
         failUpload(roomId, txnId, statusCode == 413
-                   ? QString("Your server does not accept files of this size.")
-                   : "Could not upload the file: " + reply->errorString());
+                   ? tr("Your server does not accept files of this size.")
+                   : tr("Could not upload the file: %1").arg(reply->errorString()));
         return;
     }
 
@@ -9761,7 +9755,7 @@ void MatrixApi::onUploadReply()
 
     if (contentUri.isEmpty()) {
         log("Upload succeeded but content_uri is empty");
-        failUpload(roomId, txnId, "Could not upload the file: the server sent an invalid reply.");
+        failUpload(roomId, txnId, tr("Could not upload the file: the server sent an invalid reply."));
         return;
     }
 
@@ -9886,7 +9880,7 @@ void MatrixApi::onSendReply()
         QByteArray errorData = reply->readAll();
         QString errorBody = QString::fromUtf8(errorData);
         log("Send error: " + reply->errorString() + " Body: " + errorBody);
-        QString msg = "Failed to send message: " + roomError(reply, errorData);
+        QString msg = tr("Failed to send message: %1").arg(roomError(reply, errorData));
         setError(msg);
         emit messageFailed(roomId, txnId, msg);
     } else {
@@ -9956,9 +9950,8 @@ void MatrixApi::onSslErrors(QNetworkReply *reply, const QList<QSslError> &errors
     if (mSslErrorShown) return;
     mSslErrorShown = true;
     emit secureConnectionFailed(
-        "The app could not confirm that it is really talking to " + reply->url().host() +
-        ", so it did not connect.\n\nCheck that your phone's date is right, or try another "
-        "network.\n\nReason: " + reasons.join("; "));
+        tr("The app could not confirm that it is really talking to %1, so it did not connect.\n\nCheck that your phone's date is right, or try another network.\n\nReason: %2")
+        .arg(reply->url().host()).arg(reasons.join("; ")));
 }
 
 void MatrixApi::setRecoveryKey(const QString &key)
@@ -9985,7 +9978,7 @@ void MatrixApi::importBackupFile(const QString &filePath, const QString &passphr
 
     QFile file(path);
     if (!file.open(QIODevice::ReadOnly | QIODevice::Text)) {
-        setError("Could not open backup file: " + path);
+        setError(tr("Could not open backup file: %1").arg(path));
         return;
     }
 
@@ -10005,8 +9998,7 @@ void MatrixApi::importBackupFile(const QString &filePath, const QString &passphr
     // For now, inform the user that this format is not yet supported and
     // suggest using the cloud backup restore instead (Settings > Security).
 
-    setError("Manual backup file import is not yet supported. "
-             "Please use the cloud backup restore with your recovery key instead.");
+    setError(tr("Manual backup file import is not yet supported. Please use the cloud backup restore with your recovery key instead."));
 }
 
 void MatrixApi::setError(const QString &msg)

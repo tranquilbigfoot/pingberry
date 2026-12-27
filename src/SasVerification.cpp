@@ -149,9 +149,9 @@ void SasVerification::onTimeout()
         return;
     }
     if (mTransaction.isEmpty())
-        fail("This took too long. Please try again.");
+        fail(tr("This took too long. Please try again."));
     else
-        abort("m.timeout", "Timed out", "This took too long. Please try again.");
+        abort("m.timeout", "Timed out", tr("This took too long. Please try again."));
 }
 
 void SasVerification::cancel()
@@ -171,13 +171,13 @@ void SasVerification::start()
     clear();
     std::string random;
     if (!BackupCrypto::secureRandom(16, random)) {
-        fail("This phone could not create a secure random number.");
+        fail(tr("This phone could not create a secure random number."));
         return;
     }
     mTransaction = QString::fromLatin1(QByteArray(random.data(), random.size()).toHex());
     mStep = LookingUp;
     mTimeout.start(TIME_LIMIT);
-    show("working", "Looking for your other devices...");
+    show("working", tr("Looking for your other devices..."));
     emit lookUpDevices();
 }
 
@@ -193,8 +193,7 @@ void SasVerification::setDevices(const QList<Device> &devices, const QString &ma
             mOther = device;
             mStep  = Incoming;
             mTimeout.start(PROMPT_LIMIT);
-            show("incoming", "Your device \"" + device.name + "\" wants to verify this phone by "
-                             "comparing emoji. Only accept if you just started this yourself.");
+            show("incoming", tr("Your device \"%1\" wants to verify this phone by comparing emoji. Only accept if you just started this yourself.").arg(device.name));
             return;
         }
         reset(); // not a device that we can check
@@ -202,8 +201,7 @@ void SasVerification::setDevices(const QList<Device> &devices, const QString &ma
     }
 
     if (devices.isEmpty()) {
-        fail("Your account has no other device with encryption. Log in to it somewhere else, or "
-             "use your recovery key.");
+        fail(tr("Your account has no other device with encryption. Log in to it somewhere else, or use your recovery key."));
         return;
     }
     QVariantMap content;
@@ -212,8 +210,7 @@ void SasVerification::setDevices(const QList<Device> &devices, const QString &ma
     content["timestamp"]   = QDateTime::currentMSecsSinceEpoch();
     mStep = Requested;
     sendTo("request", content);
-    show("working", "Open Matrix on another device where you are logged in to this account, and "
-                    "accept the verification request there.");
+    show("working", tr("Open Matrix on another device where you are logged in to this account, and accept the verification request there."));
 }
 
 void SasVerification::accept()
@@ -273,17 +270,17 @@ void SasVerification::onCancel(const QVariantMap &content)
     if (mStep == Requested) {
         // One device said no, so the others can stop asking
         sendCancel("m.user", "Declined on another device");
-        fail("The request was declined on your other device.");
+        fail(tr("The request was declined on your other device."));
         return;
     }
     if (code == "m.mismatched_sas")
-        fail("The other device says that the emoji did not match. Nothing was verified.");
+        fail(tr("The other device says that the emoji did not match. Nothing was verified."));
     else if (code == "m.timeout")
-        fail("The other device stopped waiting. Please try again.");
+        fail(tr("The other device stopped waiting. Please try again."));
     else if (code == "m.user")
-        fail("The verification was cancelled on the other device.");
+        fail(tr("The verification was cancelled on the other device."));
     else
-        fail("The other device stopped the verification (" + code.left(60) + ").");
+        fail(tr("The other device stopped the verification (%1).").arg(code.left(60)));
 }
 
 void SasVerification::onReady(const QVariantMap &content)
@@ -306,7 +303,7 @@ void SasVerification::onReady(const QVariantMap &content)
         emit send("cancel", others);
 
     if (!content["methods"].toList().contains(QString(METHOD))) {
-        abort("m.unknown_method", "No common method", "The other device can't compare emoji.");
+        abort("m.unknown_method", "No common method", tr("The other device can't compare emoji."));
         return;
     }
     sendStart();
@@ -350,7 +347,7 @@ void SasVerification::sendStart()
     mWeStarted = true;
     mStep      = Started;
     sendTo("start", mStart);
-    show("working", "Connecting to \"" + mOther.name + "\"...");
+    show("working", tr("Connecting to \"%1\"...").arg(mOther.name));
 }
 
 void SasVerification::onStart(const QVariantMap &content)
@@ -372,13 +369,13 @@ void SasVerification::onStart(const QVariantMap &content)
         !content["key_agreement_protocols"].toList().contains(QString(AGREEMENT)) ||
         !content["hashes"].toList().contains(QString(HASH))) {
         abort("m.unknown_method", "No common method",
-              "The other device uses a kind of verification that this app doesn't know.");
+              tr("The other device uses a kind of verification that this app doesn't know."));
         return;
     }
     mStart     = content;
     mWeStarted = false;
     if (!createKeys()) {
-        abort("m.user", "Internal error", "This phone could not create a key.");
+        abort("m.user", "Internal error", tr("This phone could not create a key."));
         return;
     }
     QVariantMap accept;
@@ -409,7 +406,7 @@ QString SasVerification::commitment(const QString &key) const
 void SasVerification::onAccept(const QVariantMap &content)
 {
     if (mStep != Started) {
-        abort("m.unexpected_message", "Unexpected accept", "The verification went wrong. Please try again.");
+        abort("m.unexpected_message", "Unexpected accept", tr("The verification went wrong. Please try again."));
         return;
     }
     mSasTypes.clear();
@@ -423,11 +420,11 @@ void SasVerification::onAccept(const QVariantMap &content)
         content["hash"].toString() != HASH || mCommitment.isEmpty() || mSasTypes.isEmpty() ||
         (mMacMethod != MAC_METHOD && mMacMethod != OLD_MAC)) {
         abort("m.unknown_method", "No common method",
-              "The other device uses a kind of verification that this app doesn't know.");
+              tr("The other device uses a kind of verification that this app doesn't know."));
         return;
     }
     if (!createKeys()) {
-        abort("m.user", "Internal error", "This phone could not create a key.");
+        abort("m.user", "Internal error", tr("This phone could not create a key."));
         return;
     }
     QVariantMap key;
@@ -439,7 +436,7 @@ void SasVerification::onAccept(const QVariantMap &content)
 void SasVerification::onKey(const QVariantMap &content)
 {
     if (mStep != KeySent && mStep != Accepted) {
-        abort("m.unexpected_message", "Unexpected key", "The verification went wrong. Please try again.");
+        abort("m.unexpected_message", "Unexpected key", tr("The verification went wrong. Please try again."));
         return;
     }
     mTheirKey = content["key"].toString();
@@ -448,13 +445,13 @@ void SasVerification::onKey(const QVariantMap &content)
         QString expected = commitment(mTheirKey);
         if (expected.isEmpty() || expected != mCommitment) {
             abort("m.mismatched_commitment", "The key does not match its hash",
-                  "The other device's key did not match. Nothing was verified.");
+                  tr("The other device's key did not match. Nothing was verified."));
             return;
         }
     }
     QByteArray key = mTheirKey.toLatin1(); // libolm overwrites it
     if (key.isEmpty() || olm_sas_set_their_key(mSas, key.data(), key.size()) == olm_error()) {
-        abort("m.invalid_message", "Invalid key", "The other device sent an invalid key.");
+        abort("m.invalid_message", "Invalid key", tr("The other device sent an invalid key."));
         return;
     }
     if (mStep == Accepted) {
@@ -463,7 +460,7 @@ void SasVerification::onKey(const QVariantMap &content)
         sendTo("key", ours);
     }
     if (!showComparison())
-        abort("m.user", "Internal error", "This phone could not calculate the emoji.");
+        abort("m.user", "Internal error", tr("This phone could not calculate the emoji."));
 }
 
 bool SasVerification::showComparison()
@@ -487,7 +484,7 @@ bool SasVerification::showComparison()
             const SasEmoji &e = SAS_EMOJI[(bits >> (42 - 6 * i)) & 0x3F];
             QVariantMap item;
             item["emoji"] = QString::fromUtf8(e.emoji);
-            item["name"]  = QString::fromLatin1(e.name);
+            item["name"]  = tr(e.name); // the table marks the names with QT_TRANSLATE_NOOP
             mEmoji.append(item);
         }
     } else {
@@ -498,7 +495,7 @@ bool SasVerification::showComparison()
                    QString::number(third);
     }
     mStep = Compare;
-    show("compare", "Does \"" + mOther.name + "\" show the same, in the same order?");
+    show("compare", tr("Does \"%1\" show the same, in the same order?").arg(mOther.name));
     return true;
 }
 
@@ -533,7 +530,7 @@ void SasVerification::confirm()
     content["mac"]  = macs;
     content["keys"] = mac(keyId, true, "KEY_IDS");
     if (macs[keyId].toString().isEmpty() || content["keys"].toString().isEmpty()) {
-        abort("m.user", "Internal error", "This phone could not confirm its key.");
+        abort("m.user", "Internal error", tr("This phone could not confirm its key."));
         return;
     }
     mStep = Confirmed;
@@ -541,21 +538,20 @@ void SasVerification::confirm()
     if (mTheirMacOk)
         finish();
     else
-        show("working", "Now confirm on \"" + mOther.name + "\" too.");
+        show("working", tr("Now confirm on \"%1\" too.").arg(mOther.name));
 }
 
 void SasVerification::mismatch()
 {
     if (mStep != Compare) return;
     abort("m.mismatched_sas", "The emoji did not match",
-          "Nothing was verified. If this happens again, someone may be interfering with your "
-          "connection: try another network.");
+          tr("Nothing was verified. If this happens again, someone may be interfering with your connection: try another network."));
 }
 
 void SasVerification::onMac(const QVariantMap &content)
 {
     if (mStep != Compare && mStep != Confirmed) {
-        abort("m.unexpected_message", "Unexpected mac", "The verification went wrong. Please try again.");
+        abort("m.unexpected_message", "Unexpected mac", tr("The verification went wrong. Please try again."));
         return;
     }
     QVariantMap macs = content["mac"].toMap();
@@ -578,7 +574,7 @@ void SasVerification::onMac(const QVariantMap &content)
     }
     if (!ok) {
         abort("m.key_mismatch", "The keys do not match",
-              "The other device's keys did not match. Nothing was verified.");
+              tr("The other device's keys did not match. Nothing was verified."));
         return;
     }
     mTheirMacOk = true;
@@ -594,6 +590,6 @@ void SasVerification::finish()
     QString masterKey = mMasterConfirmed ? mMasterKey : QString();
     clear();
     mStep = Finished;
-    show("done", "The devices match. Finishing...");
+    show("done", tr("The devices match. Finishing..."));
     emit verified(other.id, other.ed25519, other.curve25519, masterKey);
 }

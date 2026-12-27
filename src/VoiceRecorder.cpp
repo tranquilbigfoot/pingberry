@@ -69,7 +69,7 @@ void VoiceRecorder::start()
 {
     if (mRecording) return;
     if (mConverter.isRunning()) {
-        emit recordingFailed("Still preparing the last recording. Try again in a moment.");
+        emit recordingFailed(tr("Still preparing the last recording. Try again in a moment."));
         return;
     }
     mDurationMs = 0;
@@ -97,8 +97,8 @@ void VoiceRecorder::start()
     if (error != MediaError::None) {
         qWarning() << "VoiceRecorder: record() failed, error" << (int)error;
         mRecorder->reset();
-        emit recordingFailed("Could not start recording. Check that this app is allowed to "
-                             "use the microphone in the phone's settings.");
+        emit recordingFailed(tr("Could not start recording. Check that this app is allowed to "
+                             "use the microphone in the phone's settings."));
         return;
     }
     mRecording = true;
@@ -147,8 +147,8 @@ void VoiceRecorder::onFileReady()
         QFile::remove(mPath);
         if (mDurationMs >= 500)
             mUseWav = false; // use the other format next time
-        emit recordingFailed(mDurationMs < 500 ? "That recording was too short."
-                                               : "Nothing was recorded. Please try again.");
+        emit recordingFailed(mDurationMs < 500 ? tr("That recording was too short.")
+                                               : tr("Nothing was recorded. Please try again."));
         return;
     }
     if (mPath.endsWith(".wav"))
@@ -164,7 +164,7 @@ void VoiceRecorder::onConverted()
     QString converted = result["path"].toString();
     if (converted.isEmpty()) {
         mUseWav = false;
-        emit recordingFailed("The recording could not be prepared. Please try again.");
+        emit recordingFailed(tr("The recording could not be prepared. Please try again."));
         return;
     }
     mWaveform = result["waveform"].toList();

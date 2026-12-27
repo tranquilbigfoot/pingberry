@@ -196,7 +196,7 @@ void VoicePlayer::fail(const QString &reason)
 {
     qWarning() << "VoicePlayer:" << reason;
     stop();
-    emit playbackFailed("This audio could not be played.");
+    emit playbackFailed(tr("This audio could not be played."));
 }
 
 void VoicePlayer::onPositionChanged(unsigned int position)

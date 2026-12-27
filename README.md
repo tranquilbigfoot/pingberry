@@ -102,6 +102,23 @@ If the compiler stops with `mingw32_gt_pch_use_address`, the precompiled header 
 
 After changing the colors in `branding/make-themes.js`, run it with Node.js 22.2 or later: `node branding/make-themes.js`.
 
+## Translations
+
+The app follows the phone's language (Settings → Language and input); there is no in-app choice. Shipped languages: German, French, Spanish (Mexico), Portuguese (Brazil) and Vietnamese, next to the English source text. The loader in `src/main.cpp` tries the exact locale (`es_MX`), then the language alone (`de`), then the regional file shipped for that language (`es` → `es_MX`, `pt` → `pt_BR`); without a match the app stays in English.
+
+User-facing strings are wrapped in `qsTr()` in QML and `tr()` in C++. New strings must be wrapped the same way; debug logs, protocol keys and text that is sent to other devices stay unwrapped on purpose.
+
+```bash
+node tools/make-translations.js     # extract every qsTr()/tr() into translations/*.ts
+cd translations && make release     # compile the .ts into assets/translations/*.qm (needs QNX_HOST)
+```
+
+`make release` must run before packaging the bar, because `bar-descriptor.xml` ships `assets/` whole and the `.qm` files live in `assets/translations/` (they are gitignored build output). `make update` in `translations/` runs the same Node script as above. The extraction is done by `tools/make-translations.js`, not by the SDK's `lupdate`: it also reads QML files and attributes C++ strings to the class of the enclosing function. Contexts are the QML file name (`main.qml`) or the C++ class name (`MatrixApi`).
+
+The `.ts` files are edited in Qt Linguist or directly as XML. `translations/MatrixClient.ts` is the source catalog; `MatrixClient_<locale>.ts` are the languages (`de`, `fr`, `es_MX`, `pt_BR`, `vi`). The script keeps existing translations, adds new strings as unfinished, and marks disappeared ones as vanished. Placeholders (`%1`, `%2`) and leading spaces in fragments must be preserved in translations. The app's name and description in `bar-descriptor.xml` also carry `xml:lang` variants for the store listing.
+
+Two things are deliberately not translated: text that goes over the wire to other devices (verification reasons, `PING!!!`), and text stored in the database (room names, member-event notes) — already-stored text keeps the language it was written in until it is regenerated.
+
 ## Trying it in the simulator
 
 The BlackBerry 10.3.1 simulator runs in VMware Player, also as a Classic with 720 x 720 or a full touch phone. With the environment from above:
@@ -138,7 +155,8 @@ The demo account is `matrixApi.login('http://192.168.80.1:8009', '@2c4e19f0:ping
 | `src/HubTab`, `src/Notifier` | The Hub and notifications |
 | `src/OtherAccounts` | Receiving for the accounts that are not in use |
 | `branding/make-welcome.js` | The pictures of the welcome pages |
-| `tools/` | Scripts for the emoji font, for checking the QML and for the simulator |
+| `tools/` | Scripts for the emoji font, for checking the QML, for the simulator and for extracting translations |
+| `translations/` | The `.ts` files per language and the Makefile that compiles them into `assets/translations/` |
 | `branding/` | Icon drawings and the scripts for the chat themes, message cards, small icons and the sound of a call |
 | `libs/`, `include/` | libolm, Opus and Ogg, compiled for the phone |
 

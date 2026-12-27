@@ -5,6 +5,9 @@
 *.o
 *.bar
 
+# Compiled translations, made by "make release" in translations/
+/assets/translations/*.qm
+
 # Machine-specific
 /.claude/settings.local.json
 /.settings/

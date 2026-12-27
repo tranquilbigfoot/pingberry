@@ -632,7 +632,7 @@ void Call::begin(const QString &roomId, bool video)
     mCalled = false;
     mVideoOffered = mCameraWished = video;
     if (video) setLoud(true); // see accept()
-    setPhase("outgoing", "Preparing...");
+    setPhase("outgoing", tr("Preparing..."));
     onRoomEncryption(roomId); // asks the server if it isn't known
     mApi->fetchTurnServer(); // the answer comes to onTurnServer(), run() waits briefly for it
     QThread::start();
@@ -649,7 +649,7 @@ void Call::accept()
         setLoud(true);
         mCameraWished = cameraOnAnswer();
     }
-    setPhase("connecting", "Connecting...");
+    setPhase("connecting", tr("Connecting..."));
     mApi->fetchTurnServer();
     QThread::start();
 }
@@ -658,14 +658,14 @@ void Call::decline()
 {
     if (mPhase != "incoming") return;
     mApi->sendCallEvent(mRoom, "m.call.reject", event());
-    end("Declined", false);
+    end(tr("Declined"), false);
 }
 
 void Call::hangUp()
 {
     if (mPhase == "incoming") decline();
     else if (mPhase == "unanswered") dismiss();
-    else if (active()) end("Call ended", true);
+    else if (active()) end(tr("Call ended"), true);
 }
 
 void Call::end(const QString &state, bool tell, const QString &reason)
@@ -702,7 +702,7 @@ void Call::onDescribed(const QString &sdp)
     mTold = true;
     mApi->sendCallEvent(mRoom, "m.call.invite", content);
     mRingTimer.start(RING_MS);
-    setPhase("outgoing", "Calling...");
+    setPhase("outgoing", tr("Calling..."));
     emit ringback(true, mLoud); // a soft tone while the other side rings
 }
 
@@ -748,10 +748,10 @@ void Call::onCallEvent(const QString &roomId, const QString &sender, const QStri
         mTheirs     = offer.value("sdp").toString();
         mVideoOffered = CallLink::offersVideo(mTheirs.toUtf8().constData());
         noteTheirCamera(content);
-        setPhase("incoming", "is calling");
+        setPhase("incoming", tr("is calling"));
         mRingTimer.start(qMin(left, 120000.0));
         if (!CallKeys::phoneInUse()) emit ringing(true); // nobody wants that in their ear
-        emit noticed(mApi->accountNumber(), mRoom, name(), mVideoOffered ? "Calling you with video" : "Calling you");
+        emit noticed(mApi->accountNumber(), mRoom, name(), mVideoOffered ? tr("Calling you with video") : tr("Calling you"));
         return;
     }
     // The other side can be one of our accounts too, and then the call is seen from both
@@ -761,7 +761,7 @@ void Call::onCallEvent(const QString &roomId, const QString &sender, const QStri
     if (own) {
         // Taken or declined on another of our devices
         if (mPhase == "incoming" && (type == "m.call.answer" || type == "m.call.reject"))
-            end(type == "m.call.answer" ? "Answered on another device" : "Declined on another device", false);
+            end(type == "m.call.answer" ? tr("Answered on another device") : tr("Declined on another device"), false);
     } else if (type == "m.call.answer") {
         if (mCalled || mPhase != "outgoing") return;
         mRingTimer.stop();
@@ -771,7 +771,7 @@ void Call::onCallEvent(const QString &roomId, const QString &sender, const QStri
         chosen["selected_party_id"] = party;
         mApi->sendCallEvent(mRoom, "m.call.select_answer", chosen);
         noteTheirCamera(content);
-        setPhase("connecting", "Connecting...");
+        setPhase("connecting", tr("Connecting..."));
         QMutexLocker lock(&mMutex);
         mTheirs = content.value("answer").toMap().value("sdp").toString();
     } else if (type == "m.call.candidates") {
@@ -780,13 +780,13 @@ void Call::onCallEvent(const QString &roomId, const QString &sender, const QStri
         if (party == mTheirParty) noteTheirCamera(content);
     } else if (type == "m.call.select_answer") {
         if (mCalled && mPhase != "incoming" && content.value("selected_party_id").toString() != mPartyId)
-            end("Answered on another device", false);
+            end(tr("Answered on another device"), false);
     } else if (type == "m.call.reject") {
-        if (mPhase == "outgoing") end("Declined", false);
+        if (mPhase == "outgoing") end(tr("Declined"), false);
     } else if (type == "m.call.hangup") {
         bool missed = mPhase == "incoming";
-        end(missed ? "Missed call" : "Call ended", false);
-        if (missed) emit noticed(mApi->accountNumber(), mRoom, name(), "Missed call");
+        end(missed ? tr("Missed call") : tr("Call ended"), false);
+        if (missed) emit noticed(mApi->accountNumber(), mRoom, name(), tr("Missed call"));
     }
 }
 
@@ -794,14 +794,14 @@ void Call::onEventFailed(const QString &type)
 {
     if (sender() != mApi || !active() || (type != "m.call.invite" && type != "m.call.answer")) return;
     mTold = false;
-    end("The call could not be sent", false);
+    end(tr("The call could not be sent"), false);
 }
 
 void Call::onRingTimeout()
 {
     if (mPhase == "incoming") {
-        end("Missed call", false);
-        emit noticed(mApi->accountNumber(), mRoom, name(), "Missed call");
+        end(tr("Missed call"), false);
+        emit noticed(mApi->accountNumber(), mRoom, name(), tr("Missed call"));
     } else if (mPhase == "outgoing") {
         // Nobody picked up. Tell the other side that the call is over, but keep
         // the page open: the caller can leave a voice message or write one.
@@ -813,13 +813,13 @@ void Call::onRingTimeout()
         mTold = false;
         mStop = true; // the connection thread stops; the page stays
         emit ringback(false, mLoud);
-        setPhase("unanswered", "No answer");
+        setPhase("unanswered", tr("No answer"));
     }
 }
 
 void Call::dismiss()
 {
-    if (mPhase == "unanswered") end("Call ended", false);
+    if (mPhase == "unanswered") end(tr("Call ended"), false);
 }
 
 void Call::onConnected()

@@ -102,7 +102,7 @@ void PhoneBook::add(const QString &userId, const QString &name)
     builder.addAttribute(given).addAttribute(attributeFor(userId));
     Contact made = mService.createContact(builder, false);
     if (!made.isValid() || made.id() <= 0) {
-        emit failed("The contact could not be saved. The phone may not allow this app to use its contacts.");
+        emit failed(tr("The contact could not be saved. The phone may not allow this app to use its contacts."));
         return;
     }
     refresh();
@@ -115,7 +115,7 @@ void PhoneBook::chooseFor(const QString &userId)
     if (!mPicker) {
         mPicker = new ContactPicker(this);
         mPicker->setMode(ContactSelectionMode::Single);
-        mPicker->setTitle("Add to");
+        mPicker->setTitle(tr("Add to"));
         connect(mPicker, SIGNAL(contactSelected(int)), this, SLOT(onChosen(int)));
     }
     mPicker->open();
@@ -141,7 +141,7 @@ void PhoneBook::onChosen(int contactId)
     }
     Contact updated = mService.updateContact(contact.edit().addAttribute(attributeFor(userId)));
     if (!updated.isValid()) {
-        emit failed("The contact could not be changed.");
+        emit failed(tr("The contact could not be changed."));
         return;
     }
     refresh();

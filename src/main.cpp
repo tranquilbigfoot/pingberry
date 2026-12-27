@@ -1,6 +1,8 @@
 #include <bb/cascades/Application>
 #include <QLocale>
 #include <QTranslator>
+#include <QTextCodec>
+#include <QStringList>
 #include <QDebug>
 #include <QDir>
 #include <QFile>
@@ -30,11 +32,41 @@ static void setUpCertificateChecking()
     QSslConfiguration::setDefaultConfiguration(sslConfig);
 }
 
+// Load the translation for the phone's language, if the app has one. Tries the
+// exact locale (es_MX), then the language alone (de), then the regional file
+// shipped for that language (es -> es_MX, pt -> pt_BR). Without a match the
+// app stays in its source language, English. The phone's language is changed
+// in its Settings; the app picks up the new language when it next starts.
+static void setUpTranslation(Application &app, QTranslator &translator)
+{
+    const QString dir = QDir::currentPath() + "/app/native/assets/translations";
+    const QString locale = QLocale::system().name();     // e.g. "es_MX"
+    const QString language = locale.section('_', 0, 0);  // e.g. "es"
+
+    QStringList candidates;
+    candidates << locale << language;
+    if (language == "es") candidates << "es_MX";
+    if (language == "pt") candidates << "pt_BR";
+
+    for (int i = 0; i < candidates.size(); i++) {
+        if (translator.load("MatrixClient_" + candidates.at(i), dir)) {
+            app.installTranslator(&translator);
+            return;
+        }
+    }
+}
+
 Q_DECL_EXPORT int main(int argc, char **argv)
 {
     Application app(argc, argv);
 
     setUpCertificateChecking();
+
+    // Source strings in C++ tr() calls are UTF-8
+    QTextCodec::setCodecForTr(QTextCodec::codecForName("UTF-8"));
+
+    QTranslator translator;
+    setUpTranslation(app, translator);
 
     MatrixClient client;
     return Application::exec();

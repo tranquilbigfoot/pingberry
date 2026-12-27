@@ -179,7 +179,7 @@ void MatrixClient::savePhoto(const QString &path, const QString &name)
 {
     QString source = path.startsWith("file://") ? path.mid(7) : path;
     if (source.startsWith("/accounts/1000/shared/")) {
-        emit fileSaved("This photo is on your phone already.");
+        emit fileSaved(tr("This photo is on your phone already."));
         return;
     }
     // The gallery goes by the ending, so it has to be right, whatever the name says
@@ -194,9 +194,9 @@ void MatrixClient::savePhoto(const QString &path, const QString &name)
     if (base.isEmpty() || base.size() > 60 || base == "File") base = "Photo";
     QString target = saveCopy(source, "/accounts/1000/shared/photos/Pingberry", base + ending);
     if (target.isEmpty())
-        emit fileFailed("The photo could not be saved. Is there enough space on the phone?");
+        emit fileFailed(tr("The photo could not be saved. Is there enough space on the phone?"));
     else
-        emit fileSaved("Saved in Photos, Pingberry.");
+        emit fileSaved(tr("Saved in Photos, Pingberry."));
 }
 
 void MatrixClient::saveLog()
@@ -208,9 +208,9 @@ void MatrixClient::saveLog()
     QDir().mkpath(folder);
     QFile file(folder + "/pingberry-log.txt");
     if (file.open(QIODevice::WriteOnly | QIODevice::Truncate) && file.write(text) == text.size() && file.flush())
-        emit fileSaved("Saved in Downloads, Pingberry, as pingberry-log.txt.");
+        emit fileSaved(tr("Saved in Downloads, Pingberry, as pingberry-log.txt."));
     else
-        emit fileFailed("The log could not be saved: " + file.errorString());
+        emit fileFailed(tr("The log could not be saved: %1").arg(file.errorString()));
 }
 
 static const char *OPENED_FILES = "/accounts/1000/shared/downloads/Pingberry";
@@ -234,7 +234,7 @@ void MatrixClient::openFile(const QString &path, const QString &name)
     QString source = path.startsWith("file://") ? path.mid(7) : path;
     QString target = saveCopy(source, "/accounts/1000/shared/downloads/Pingberry", safeFileName(name));
     if (target.isEmpty()) {
-        emit fileFailed("The file could not be saved. Is there enough space on the phone?");
+        emit fileFailed(tr("The file could not be saved. Is there enough space on the phone?"));
         return;
     }
 
@@ -244,7 +244,7 @@ void MatrixClient::openFile(const QString &path, const QString &name)
     request.setUri(QUrl::fromLocalFile(target));
     InvokeTargetReply *reply = mInvokeManager.invoke(request);
     if (!reply) {
-        emit fileFailed("The file is saved in Downloads, Pingberry, but could not be opened.");
+        emit fileFailed(tr("The file is saved in Downloads, Pingberry, but could not be opened."));
         return;
     }
     reply->setParent(this);
@@ -259,8 +259,8 @@ void MatrixClient::onFileOpened()
     if (reply->error() == InvokeReplyError::None) return;
     mApi->addToLog("Could not open a file, error " + QString::number((int)reply->error()));
     emit fileFailed(reply->error() == InvokeReplyError::NoTarget
-        ? QString("No app on this phone can open this kind of file. It is saved in Downloads, Pingberry.")
-        : QString("The file is saved in Downloads, Pingberry, but could not be opened."));
+        ? tr("No app on this phone can open this kind of file. It is saved in Downloads, Pingberry.")
+        : tr("The file is saved in Downloads, Pingberry, but could not be opened."));
 }
 
 QString MatrixClient::phonePin() const
@@ -345,7 +345,7 @@ void MatrixClient::onOtherMessagesArrived(int account, const QString &roomId, co
 void MatrixClient::onCallNoticed(int account, const QString &roomId, const QString &title, const QString &text)
 {
     const bool other = account != mApi->accountNumber();
-    mNotifier->show(account, roomId, other ? title + " (to " + Pin::shownName(AccountFiles(account).userId()) + ")"
+    mNotifier->show(account, roomId, other ? tr("%1 (to %2)").arg(title).arg(Pin::shownName(AccountFiles(account).userId()))
                                            : title, text, false);
 }
 
@@ -550,26 +550,26 @@ void MatrixClient::updateCover()
             // the 10 the seconds come out in base 48 (1..9, then a, b, c, ...)
             text = name + "\n" + QString("%1:%2").arg(seconds / 60).arg(seconds % 60, 2, 10, QLatin1Char('0'));
         } else if (phase == "incoming") {
-            text = name + (mCall->videoOffered() ? "\nIncoming video call" : "\nIncoming call");
+            text = name + "\n" + (mCall->videoOffered() ? tr("Incoming video call") : tr("Incoming call"));
         } else if (phase == "outgoing") {
-            text = name + "\nCalling...";
+            text = name + "\n" + tr("Calling...");
         } else {
-            text = name + "\n" + (mCall->state().isEmpty() ? QString("Call") : mCall->state());
+            text = name + "\n" + (mCall->state().isEmpty() ? tr("Call") : mCall->state());
         }
     } else if (!mMissedFrom.isEmpty()) {
-        text = "Missed call from " + mMissedFrom;
+        text = tr("Missed call from %1").arg(mMissedFrom);
     } else {
         QVariantMap unread = mApi->unreadChats();
         int count = unread["direct"].toInt() + unread["rooms"].toInt() + mOthers->totalUnread();
         int invites = mApi->loadInvites().size();
         if (count > 0 && invites > 0)
-            text = QString("%1 unread\n%2 invites").arg(count).arg(invites);
+            text = tr("%1 unread\n%2 invites").arg(count).arg(invites);
         else if (count > 0)
-            text = QString("%1 unread").arg(count);
+            text = tr("%1 unread").arg(count);
         else if (invites > 0)
-            text = QString("%1 invites").arg(invites);
+            text = tr("%1 invites").arg(invites);
         else
-            text = "No new messages";
+            text = tr("No new messages");
     }
     mCoverText->setText(text);
     if (mCoverImage) mCoverImage->setImageSource(QUrl(image));

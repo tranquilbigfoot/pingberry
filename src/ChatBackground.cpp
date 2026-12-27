@@ -173,7 +173,7 @@ void ChatBackground::onPhotoReady()
         return;
     }
     if (result.isEmpty()) {
-        emit failed("This photo could not be used. Please try another one.");
+        emit failed(tr("This photo could not be used. Please try another one."));
         return;
     }
     apply("photo", result["path"].toString(), result["brightness"].toDouble());

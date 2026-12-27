@@ -67,6 +67,11 @@
     <!-- Description, displayed in the BlackBerry 10 application installer.
          May have multiple values for each language. See samples or xsd schema file. Optional. -->
     <description>A Matrix client for BlackBerry 10</description>
+    <description xml:lang="de">Ein Matrix-Client für BlackBerry 10</description>
+    <description xml:lang="fr">Un client Matrix pour BlackBerry 10</description>
+    <description xml:lang="es-MX">Un cliente de Matrix para BlackBerry 10</description>
+    <description xml:lang="pt-BR">Um cliente Matrix para BlackBerry 10</description>
+    <description xml:lang="vi">Một ứng dụng Matrix cho BlackBerry 10</description>
 
     <!-- Copyright information. Optional. -->
     <!-- <copyright></copyright> -->
