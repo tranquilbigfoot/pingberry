@@ -4,6 +4,8 @@
 
 A [Matrix](https://matrix.org) client for BlackBerry 10. An independent app, not made by Matrix or BlackBerry. Free software, by Bigfoot Creations.
 
+>> This project is heavily AI-assisted, with usage of Claude and Mistral Vibe. This enabled end-to-end encrypted Matrix chats and voice/video calls to BlackBerry 10.
+
 <img src="branding/screenshots/classic-dark/04-direct-messages.png" width="240" alt="The list of direct messages on a Classic"> <img src="branding/screenshots/classic-dark/05-chat-cards.png" width="240" alt="A chat with messages on cards"> <img src="branding/screenshots/classic-dark/08-emoji.png" width="240" alt="Emoji below the message box">
 
 <img src="branding/screenshots/touch-light/05-chat-cards.png" width="178" alt="A chat on a touch phone, in light mode"> <img src="branding/screenshots/touch-light/09-room-bubbles.png" width="178" alt="A room with messages in bubbles"> <img src="branding/screenshots/touch-light/10-contacts.png" width="178" alt="Contacts as a grid of pictures"> <img src="branding/screenshots/touch-light/13-chat-theme.png" width="178" alt="Choosing the look of the chats">
