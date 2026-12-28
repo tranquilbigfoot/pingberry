@@ -1,4 +1,5 @@
 #include "MatrixApi.hpp"
+#include "LogFile.hpp"
 #include "AppId.hpp"
 #include "VideoInfo.hpp"
 #include "BackupCrypto.hpp"
@@ -431,6 +432,7 @@ void MatrixApi::log(const QString &msg)
     if (mDebugLog.size() > 100000)
         mDebugLog.remove(0, mDebugLog.indexOf('\n', 50000) + 1);
     emit debugLogChanged();
+    LogFile::write(mOnlyReceives ? "(account " + QString::number(mAccount) + ") " + msg : msg);
 }
 
 // ---------------------------------------------------------------------------
@@ -2283,6 +2285,7 @@ void MatrixApi::logout(bool tellServer)
         QFile::remove(mCacheDir + "/" + file);
     resetState();
     mDebugLog.clear(); // Clear old account logs too
+    LogFile::clear();
 
     // Without another account, the next login uses the same, now empty, files
     AccountFiles gone = AccountFiles::current();
@@ -9643,7 +9646,7 @@ void MatrixApi::uploadFile(const QString &roomId, const QString &filePath, const
     }
 
     QString fileName = QFileInfo(path).fileName();
-    log("Uploading file: " + fileName + " (" + QString::number(fileData.size()) + " bytes)");
+    log("Uploading a file (" + QString::number(fileData.size()) + " bytes)");
     setLoading(true);
 
     QString mime = "application/octet-stream";

@@ -1,4 +1,5 @@
 #include <bb/cascades/Application>
+#include <bb/PackageInfo>
 #include <bb/system/LocaleHandler>
 #include <bb/system/LocaleType>
 #include <QLocale>
@@ -11,6 +12,7 @@
 #include <QSslCertificate>
 #include <QSslConfiguration>
 #include <QSslSocket>
+#include "LogFile.hpp"
 #include "MatrixClient.hpp"
 #include "Driver.hpp" // empty in builds for the phone
 
@@ -67,6 +69,9 @@ Q_DECL_EXPORT int main(int argc, char **argv)
 {
     Application app(argc, argv);
 
+    LogFile::start();
+    LogFile::write("---- Pingberry " + bb::PackageInfo().version() + " started");
+
     setUpCertificateChecking();
 
     // Source strings in C++ tr() calls are UTF-8
@@ -76,5 +81,8 @@ Q_DECL_EXPORT int main(int argc, char **argv)
     setUpTranslation(app, translator);
 
     MatrixClient client;
-    return Application::exec();
+    int result = Application::exec();
+    // Without this line, it crashed or the phone ended it
+    LogFile::write("---- Pingberry closes");
+    return result;
 }

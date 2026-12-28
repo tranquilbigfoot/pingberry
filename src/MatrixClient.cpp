@@ -9,6 +9,7 @@
 #include "PhoneBook.hpp"
 #include "Call.hpp"
 #include "KeyStore.hpp"
+#include "LogFile.hpp"
 #include "Notifier.hpp"
 #include "HubTab.hpp"
 #include "OtherAccounts.hpp"
@@ -17,6 +18,7 @@
 
 #include <bb/cascades/Application>
 #include <bb/cascades/QmlDocument>
+#include <QDeclarativeError>
 #include <bb/cascades/AbstractPane>
 #include <bb/cascades/Page>
 #include <bb/cascades/SceneCover>
@@ -201,9 +203,11 @@ void MatrixClient::savePhoto(const QString &path, const QString &name)
 
 void MatrixClient::saveLog()
 {
-    // The lines about the key store from before the last start are not in the log
+    // Also from before the last start, unless the file could not be written
+    QByteArray log = LogFile::read();
+    if (log.isEmpty()) log = mApi->debugLog().toUtf8();
     QByteArray text = "Pingberry " + bb::PackageInfo().version().toUtf8() + "\n\n" +
-                      KeyStore::history().join("\n").toUtf8() + "\n\n" + mApi->debugLog().toUtf8();
+                      KeyStore::history().join("\n").toUtf8() + "\n\n" + log;
     QString folder("/accounts/1000/shared/downloads/Pingberry");
     QDir().mkpath(folder);
     QFile file(folder + "/pingberry-log.txt");
@@ -474,6 +478,11 @@ void MatrixClient::onInvoked(const bb::system::InvokeRequest& request)
 
     // Create the root UI pane
     mRoot = mQml->createRootObject<AbstractPane>();
+    if (!mRoot || mQml->hasErrors()) {
+        // Then there is nothing on screen that could tell
+        foreach (const QDeclarativeError &error, mQml->errors())
+            LogFile::write("The interface could not be loaded: " + error.toString());
+    }
     Application::instance()->setScene(mRoot);
 #ifdef PINGBERRY_DRIVER
     new Driver(mRoot, this);

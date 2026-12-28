@@ -66,6 +66,7 @@ config_pri_source_group1 {
         $$quote($$BASEDIR/src/BackupCrypto.cpp) \
         $$quote($$BASEDIR/src/Call.cpp) \
         $$quote($$BASEDIR/src/CallKeys.cpp) \
+        $$quote($$BASEDIR/src/LogFile.cpp) \
         $$quote($$BASEDIR/src/CallLink.cpp) \
         $$quote($$BASEDIR/src/VideoReceive.cpp) \
         $$quote($$BASEDIR/src/VideoSend.cpp) \
@@ -100,6 +101,7 @@ config_pri_source_group1 {
         $$quote($$BASEDIR/src/BackupCrypto.hpp) \
         $$quote($$BASEDIR/src/Call.hpp) \
         $$quote($$BASEDIR/src/CallKeys.hpp) \
+        $$quote($$BASEDIR/src/LogFile.hpp) \
         $$quote($$BASEDIR/src/CallLink.hpp) \
         $$quote($$BASEDIR/src/CallSound.hpp) \
         $$quote($$BASEDIR/src/VideoReceive.hpp) \
