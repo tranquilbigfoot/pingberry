@@ -69,7 +69,7 @@ Q_DECL_EXPORT int main(int argc, char **argv)
 {
     Application app(argc, argv);
 
-    LogFile::start();
+    LogFile::start(bb::PackageInfo().version());
     LogFile::write("---- Pingberry " + bb::PackageInfo().version() + " started");
 
     setUpCertificateChecking();

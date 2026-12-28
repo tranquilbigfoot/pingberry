@@ -7,10 +7,10 @@
 #include "PhotoScaler.hpp"
 
 #include <QImage>
-
 #include <QtTest/QtTest>
 #include <QNetworkAccessManager>
 #include <QNetworkReply>
+#include <QProcess>
 #include <QSettings>
 
 static const QString SERVER = "http://192.168.80.1:8009";
@@ -95,7 +95,14 @@ private slots:
         QDir().mkpath(home);
         qputenv("HOME", home);
         QSettings::setPath(QSettings::NativeFormat, QSettings::UserScope, home + "/settings");
-        LogFile::start();
+        if (qstrcmp(QTest::currentTestFunction(), "logPerBuild") == 0) {
+            // What an older build left behind, which didn't note its version
+            QFile log(QDir::homePath() + "/pingberry.log"), before(QDir::homePath() + "/pingberry.log.1");
+            QVERIFY(log.open(QIODevice::WriteOnly) && before.open(QIODevice::WriteOnly));
+            log.write("old build\n");
+            before.write("older build\n");
+        }
+        LogFile::start("1");
         api = new MatrixApi;
         api->login(SERVER, "2c4e19f0", "password");
         WAIT(api->loadRooms().size() == 3 && times("/sync").size() >= 2, 8000);
@@ -512,6 +519,19 @@ private slots:
         QVERIFY(!LogFile::read().contains("Send error"));
     }
 
+    void logPerBuild()
+    {
+        QVERIFY(!LogFile::read().contains("old build") && !LogFile::read().contains("older build"));
+        LogFile::write("first run");
+        // start() works once in each run of the app, so other runs of this program
+        QString program = QCoreApplication::applicationFilePath();
+        QCOMPARE(QProcess::execute(program, QStringList() << "--log" << "1"), 0);
+        QVERIFY(LogFile::read().contains("first run") && LogFile::read().contains("run of 1"));
+        QCOMPARE(QProcess::execute(program, QStringList() << "--log" << "2"), 0);
+        QVERIFY(!LogFile::read().contains("first run") && !LogFile::read().contains("run of 1"));
+        QVERIFY(LogFile::read().contains("run of 2"));
+    }
+
     void logStaysSmall()
     {
         for (int i = 0; i < 12000; i++) LogFile::write("line " + QString::number(i) + QString(80, 'x'));
@@ -525,6 +545,11 @@ private slots:
 int main(int argc, char **argv)
 {
     QCoreApplication app(argc, argv); // there is no screen
+    if (argc == 3 && qstrcmp(argv[1], "--log") == 0) { // see logPerBuild()
+        LogFile::start(argv[2]);
+        LogFile::write(QString("run of ") + argv[2]);
+        return 0;
+    }
     Tests tests;
     return QTest::qExec(&tests, argc, argv);
 }

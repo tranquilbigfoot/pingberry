@@ -12,7 +12,9 @@ class LogFile
 {
 public:
     // After the Application was created, which has a message handler of its own
-    static void start();
+    // The log only has runs of one build: with another version than last time, it starts
+    // anew. The same version installed again goes on with it.
+    static void start(const QString &version);
     static void write(const QString &line);
     // Everything there is, the oldest first
     static QByteArray read();

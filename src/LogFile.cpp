@@ -19,6 +19,7 @@ static QtMsgHandler sBefore = 0;
 
 static QString path()    { return QDir::homePath() + "/pingberry.log"; }
 static QString oldPath() { return path() + ".1"; }
+static QString versionPath() { return path() + ".version"; }
 
 // The mutex is locked for these two
 static void openFile()
@@ -57,12 +58,23 @@ static void onMessage(QtMsgType type, const char *text)
     else fprintf(stderr, "%s\n", text);
 }
 
-void LogFile::start()
+static void keepOnlyFrom(const QByteArray &version)
+{
+    QFile file(versionPath());
+    if (file.open(QIODevice::ReadOnly) && file.readAll() == version) return;
+    file.close();
+    QFile::remove(oldPath());
+    QFile::remove(path());
+    if (file.open(QIODevice::WriteOnly | QIODevice::Truncate)) file.write(version);
+}
+
+void LogFile::start(const QString &version)
 {
     if (sMutex) return;
     sMutex = new QMutex;
     {
         QMutexLocker lock(sMutex);
+        keepOnlyFrom(version.toUtf8());
         openFile();
     }
     sBefore = qInstallMsgHandler(onMessage);
