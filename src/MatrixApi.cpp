@@ -26,6 +26,7 @@
 #include <QDir>
 #include <QCoreApplication>
 #include <math.h>
+#include <stdio.h> // ::rename
 
 // libolm crypto primitives (exported from libolm for unit tests, but usable)
 #include <QtGui/QImage>
@@ -210,6 +211,34 @@ static QVariantMap buildEncryptedFileInfo(const QString &mxcUrl,
     return result;
 }
 
+// Rename a finished temporary file into place. rename() replaces the target in
+// one step; QFile::rename() refuses to. On failure the temporary file is removed.
+static bool publishPart(const QString &part, const QString &path)
+{
+    const bool ok = ::rename(QFile::encodeName(part).constData(),
+                             QFile::encodeName(path).constData()) == 0;
+    if (!ok)
+        QFile::remove(part);
+    return ok;
+}
+
+// Write a whole file beside its final name, then rename it into place. A kill
+// or a full disk during the write leaves only the .part file, which is never
+// mistaken for a finished download: openStorage() removes leftover .part files
+// and clearableMedia() ignores them, so the download simply runs again.
+static bool saveWhole(const QString &path, const QByteArray &data)
+{
+    const QString part = path + ".part";
+    QFile file(part);
+    bool ok = file.open(QIODevice::WriteOnly | QIODevice::Truncate)
+              && file.write(data) == data.size() && file.flush();
+    file.close();
+    ok = ok && publishPart(part, path);
+    if (!ok)
+        QFile::remove(part);
+    return ok;
+}
+
 // Parse the "file" object from a received event and decrypt the media.
 // Returns the local file path on success, empty string on failure.
 // The downloaded (encrypted) data is in encryptedData.
@@ -241,12 +270,7 @@ static QString decryptAttachment(const QVariantMap &fileObj,
     QByteArray plaintext;
     aes256CtrCrypt(key, iv, encryptedData, plaintext);
 
-    QFile file(localPath);
-    if (!file.open(QIODevice::WriteOnly))
-        return QString();
-    file.write(plaintext);
-    file.close();
-    return localPath;
+    return saveWhole(localPath, plaintext) ? localPath : QString();
 }
 
 MatrixApi::MatrixApi(QObject *parent, int otherAccount)
@@ -366,6 +390,13 @@ void MatrixApi::openStorage(const AccountFiles &files)
     if (!QDir().exists(mCacheDir)) {
         QDir().mkpath(mCacheDir);
     }
+
+    // A kill during a download or a face rounding leaves a .part file behind.
+    // It is not a finished download, so remove it and let the download run again.
+    // No download is in flight here: resetState() aborts them before an account
+    // switch, and this also runs from the constructor before any download starts.
+    foreach (const QString &name, QDir(mCacheDir).entryList(QStringList() << "*.part", QDir::Files))
+        QFile::remove(mCacheDir + "/" + name);
 
     // Older versions could cache encrypted media without decrypting it
     if (mSettings->value("mediaCacheVersion").toInt() < 2) {
@@ -4298,6 +4329,8 @@ QStringList MatrixApi::clearableMedia()
     QRegExp face("_small(_round\\.png)?$");
     QStringList paths;
     foreach (const QString &name, QDir(mCacheDir).entryList(QDir::Files)) {
+        if (name.endsWith(".part"))
+            continue; // an interrupted write, not a download; openStorage() removes these
         QString path = mCacheDir + "/" + name;
         if (face.indexIn(name) < 0 && !keep.contains(path)) paths << path;
     }
@@ -4350,8 +4383,12 @@ QString MatrixApi::roundFace(const QString &mxcUrl)
             line[x] = qRgba(qRed(line[x]), qGreen(line[x]), qBlue(line[x]), (int)(qAlpha(line[x]) * cover));
         }
     }
-    if (face.save(path, "PNG")) return "file://" + path;
-    QFile::remove(path);
+    // Save beside the final name and rename, so a kill during the save cannot
+    // leave a half-written picture that the exists() check above would trust
+    const QString part = path + ".part";
+    if (face.save(part, "PNG") && publishPart(part, path))
+        return "file://" + path;
+    QFile::remove(part);
     return local;
 }
 
@@ -4477,14 +4514,11 @@ void MatrixApi::onMediaDownloadReply()
         return;
     }
 
-    QFile file(localPath);
-    if (file.open(QIODevice::WriteOnly)) {
-        file.write(data);
-        file.close();
+    if (saveWhole(localPath, data)) {
         log("Media cached: " + localPath);
         emit mediaDownloaded(mxcUrl, "file://" + localPath);
     } else {
-        log("Could not save media: " + file.errorString());
+        log("Could not save media: " + localPath);
         failMedia(mxcUrl);
     }
 }
