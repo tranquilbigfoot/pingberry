@@ -1588,9 +1588,11 @@ QVariantList Database::loadOlderMessages(const QString &roomId, qint64 beforeTim
     values[":since"]  = since;
     values[":before"] = beforeTime;
     values[":same"]   = beforeTime;
+    values[":upto"]   = beforeTime;
     values[":eid"]    = beforeId;
-    return queryMessages(QString("AND (timestamp<:before OR (timestamp=:same AND event_id<:eid)) ") + NOT_IN_THREAD,
-                         values, limit);
+    // The OR alone would have SQLite start from the newest message each time
+    return queryMessages(QString("AND timestamp<=:upto AND (timestamp<:before OR (timestamp=:same AND event_id<:eid)) ")
+                         + NOT_IN_THREAD, values, limit);
 }
 
 QVariantMap Database::loadUnreadCounts()
