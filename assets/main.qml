@@ -5874,8 +5874,10 @@ TabbedPane {
 
                 function rowFor(room) {
                     var url = room.avatarUrl || "";
-                    var unread = matrixApi.unreadCount(room.roomId);
-                    var marked = unread === 0 && matrixApi.markedUnread(room.roomId);
+                    // loadRooms() has these, roomInfo() and the first sync don't
+                    var known = room.unread !== undefined;
+                    var unread = known ? room.unread : matrixApi.unreadCount(room.roomId);
+                    var marked = unread === 0 && (known ? room.marked : matrixApi.markedUnread(room.roomId));
                     return {
                         roomId: room.roomId,
                         displayName: room.displayName,
@@ -5885,8 +5887,8 @@ TabbedPane {
                         timeText: rootPane.listTime(room.lastTime || 0),
                         previewText: rootPane.previewText(room),
                         presence: matrixApi.presenceState(room.roomId),
-                        tag: matrixApi.roomTag(room.roomId),
-                        muted: isMuted(room.roomId),
+                        tag: known ? room.tag : matrixApi.roomTag(room.roomId),
+                        muted: known ? room.muted : isMuted(room.roomId),
                         isDraft: room.draft ? true : false,
                         mark: markFor(room),
                         unread: marked ? 1 : unread,
@@ -5934,7 +5936,8 @@ TabbedPane {
                 property string ownFacePath: ""
 
                 function showOwnFace() {
-                    ownFaceUrl = matrixApi.ownAvatar(rooms.length > 0 ? rooms[0].roomId : "");
+                    var all = rooms; // see onRoomsChanged
+                    ownFaceUrl = matrixApi.ownAvatar(all.length > 0 ? all[0].roomId : "");
                     ownFacePath = ownFaceUrl !== "" ? matrixApi.localMediaUrl(ownFaceUrl) : "";
                 }
 
@@ -6254,8 +6257,8 @@ TabbedPane {
                     roomModel.clear();
                     // The newest are first already
                     var rows = { favourite: [], usual: [], low: [] };
-                    for (var i = 0; i < rooms.length; i++) {
-                        var row = rowFor(rooms[i]);
+                    for (var i = 0; i < all.length; i++) {
+                        var row = rowFor(all[i]);
                         rows[row.tag === "" ? "usual" : row.tag].push(row);
                     }
                     var sorted = rows.favourite.concat(rows.usual, rows.low);
@@ -6305,7 +6308,10 @@ TabbedPane {
                             if (item.roomId !== roomId) continue;
                             if (item.mark === "sent" && markFor(matrixApi.roomInfo(roomId)) === "read") {
                                 item.mark = "read";
+                    var started = Date.now();
                                 roomModel.replace(i, item);
+                    // Only read once: each use of the property converts the whole list again
+                    var all = rooms;
                             }
                             break;
                         }
@@ -6313,7 +6319,10 @@ TabbedPane {
 
                     matrixApi.presenceChanged.connect(function(roomId) {
                         for (var i = 0; i < roomModel.size(); i++) {
+                    var read = Date.now();
                             var item = roomModel.value(i);
+                    matrixApi.addToLog("Timing: " + sorted.length + " rows read in " + (read - started) + " ms, added in " +
+                                       (Date.now() - read) + " ms");
                             if (roomId !== "" && item.roomId !== roomId) continue;
                             var presence = matrixApi.presenceState(item.roomId);
                             if (item.presence === presence) continue;

@@ -1437,7 +1437,7 @@ void Database::updateDecryptedMessage(const QString &eventId, const QString &bod
     QSqlQuery q(mDb);
     q.prepare("UPDATE messages SET body=:body, msg_type=:mtype, url=:url, "
               "duration=:dur WHERE event_id=:eid");
-    q.bindValue(":body",  body);
+    q.bindValue(":body",  body.isNull() ? QString("") : body); // without text, it isn't shown
     q.bindValue(":mtype", msgType);
     q.bindValue(":url",   url);
     q.bindValue(":dur",   duration);

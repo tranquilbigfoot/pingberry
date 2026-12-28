@@ -7611,11 +7611,19 @@ QString MatrixApi::personAddress(const QString &text) const
     }
     return userId;
 }
+    // What the list shows of each room, as asking for every room takes long
+    QMap<QString, QString> unread = mDb.loadSyncStates("unread:"), marked = mDb.loadSyncStates("marked:"),
+                           tags = mDb.loadSyncStates("tag:"), mutes = mDb.loadSyncStates("mute:");
+    const qint64 now = QDateTime::currentMSecsSinceEpoch();
 
 QString MatrixApi::pinAddress(const QString &pin) const
 {
     QString name = Pin::toName(pin);
     return name.isEmpty() ? QString() : "@" + name + ":" + Pin::server();
+        room["unread"] = unread.value(roomId).toInt();
+        room["marked"] = marked.value(roomId) == "1";
+        room["tag"]    = tags.value(roomId, QString(""));
+        room["muted"]  = mutes.value(roomId).toLongLong() > now || notificationMode(roomId) == "none";
 }
 
 // Which steps a server wants for a new account, if we can do all of them. Empty if not.

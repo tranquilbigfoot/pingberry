@@ -348,6 +348,31 @@ private slots:
     // Nothing in the log says that a signal or slot doesn't exist
     void connections()
     {
+    // The list of rooms has the same as asking for each
+    void roomStates()
+    {
+        ask("message", "{\"room\":\"!other:x\",\"body\":\"new\"}");
+        WAIT(api->unreadCount(OTHER) == 1, 5000);
+        Database db;
+        QVERIFY(db.open(QDir::homePath() + "/states.db"));
+        api->muteUntil(PLAIN, QDateTime::currentMSecsSinceEpoch() + 3600000.0);
+        int muted = 0;
+        foreach (const QVariant &v, api->loadRooms()) {
+            QVariantMap room = v.toMap();
+            QString id = room["roomId"].toString();
+            QCOMPARE(room["unread"].toInt(), api->unreadCount(id));
+            QCOMPARE(room["marked"].toBool(), api->markedUnread(id));
+            QCOMPARE(room["tag"].toString(), api->roomTag(id));
+            QCOMPARE(room["muted"].toBool(), api->mutedUntil(id) > 0 || api->notificationMode(id) == "none");
+            if (room["muted"].toBool()) muted++;
+        }
+        QCOMPARE(muted, 1);
+        // An unlocked event without text
+        db.saveMessage(PLAIN, "$locked", "@a:x", "locked", 5, "m.text", "", 0);
+        db.updateDecryptedMessage("$locked", QString(), "m.text", "", 0);
+        QCOMPARE(db.loadMessage(PLAIN, "$locked")["body"].toString(), QString(""));
+    }
+
         api->onNetworkChanged(true);
         QTest::qWait(300);
         QVERIFY(!LogFile::read().contains("Object::connect"));
