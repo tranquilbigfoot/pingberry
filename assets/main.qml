@@ -6749,6 +6749,7 @@ TabbedPane {
                     encryption = matrixApi.roomEncryption(roomId);
                     typing = matrixApi.typingText(roomId);
                     addBubbles(matrixApi.threadMessages(roomId, threadId), false);
+                    showFailed();
                     matrixApi.loadThread(roomId, threadId);
                 }
 
@@ -7311,6 +7312,36 @@ TabbedPane {
                     if (follow && messageContainer.count() > before) scrollToEnd(animate);
                 }
 
+                // Messages that could not be sent, from when this chat was open before
+                function showFailed() {
+                    if (aroundId !== "") return;
+                    var failed = matrixApi.failedMessages(roomId);
+                    for (var i = 0; i < failed.length; i++) {
+                        if (!belongs(failed[i]) || findUnsent(failed[i].txnId)) continue;
+                        var bubble = createBubble(failed[i]);
+                        bubble.txnId = failed[i].txnId;
+                        bubble.sendStatus = 3;
+                        if (bubble.msgType === "m.image" && bubble.mediaUrl.indexOf("file://") === 0) bubble.updateImage(bubble.mediaUrl);
+                        if (failed[i].previewPath) bubble.showPreview(failed[i].previewPath);
+                        placeBubble(bubble);
+                    }
+                    if (failed.length > 0) scrollToEnd(false);
+                }
+
+                function removeUnsent(txnId) {
+                    var bubble = findUnsent(txnId);
+                    if (!bubble) return;
+                    messageContainer.remove(bubble);
+                    joinCards();
+                }
+
+                function findUnsent(txnId) {
+                    for (var i = messageContainer.count() - 1; i >= 0; i--) {
+                        if (messageContainer.at(i).txnId === txnId) return messageContainer.at(i);
+                    }
+                    return null;
+                }
+
                 // kind is as for heldKind
                 function sendFile(path, kind, caption) {
                     var tid = "txn" + Date.now();
@@ -7678,6 +7709,39 @@ TabbedPane {
                             gestureHandlers: [
                                 TapHandler { onTapped: { readersPage.show(chatPage.roomId, eventId); } }
                             ]
+                        }
+                    },
+                    // Below a message that could not be sent
+                    ComponentDefinition {
+                        id: failedDef
+                        Container {
+                            id: failedRoot
+                            property variant message: null
+                            visible: message !== null && message.sendStatus === 3
+                            layout: StackLayout { orientation: LayoutOrientation.LeftToRight }
+                            Container {
+                                topPadding: 14; bottomPadding: 14; rightPadding: 30 // room for the finger
+                                Label {
+                                    text: qsTr("Try again")
+                                    textStyle.fontSize: FontSize.Small
+                                    textStyle.fontWeight: FontWeight.Bold
+                                    textStyle.color: Color.create(rootPane.accent)
+                                }
+                                gestureHandlers: [
+                                    TapHandler { onTapped: { failedRoot.message.sendAgain(); } }
+                                ]
+                            }
+                            Container {
+                                topPadding: 14; bottomPadding: 14; leftPadding: 30; rightPadding: 14
+                                Label {
+                                    text: qsTr("Delete")
+                                    textStyle.fontSize: FontSize.Small
+                                    textStyle.color: Color.create(chatPage.dark ? "#FF9A8A" : "#B3261E")
+                                }
+                                gestureHandlers: [
+                                    TapHandler { onTapped: { failedRoot.message.forget(); } }
+                                ]
+                            }
                         }
                     },
                     ComponentDefinition {
@@ -8122,6 +8186,28 @@ TabbedPane {
                             property string readersShown: ""        // what is in it, to notice changes
                             property string readersWaiting: ""      // pictures that are still loading
 
+                            property variant failedRow: null        // made when it could not be sent
+                            onSendStatusChanged: {
+                                if (sendStatus !== 3 || failedRow) return;
+                                var made = failedDef.createObject();
+                                made.message = bubbleRoot;
+                                bubbleParts.add(made);
+                                failedRow = made;
+                            }
+
+                            function sendAgain() {
+                                if (sendStatus !== 3) return;
+                                sendStatus = 0; // first, as it can fail at once
+                                if (!matrixApi.sendAgain(txnId)) sendStatus = 3;
+                            }
+
+                            function forget() {
+                                if (sendStatus !== 3) return;
+                                matrixApi.forgetFailed(txnId);
+                                // Not from within the tap on a part of it
+                                accountService.wait(1, "unsent " + txnId);
+                            }
+
                             // Who has read it, if it is ours and in a group
                             function readers() {
                                 return isOwn && eventId !== "" && matrixApi.isGroupChat(chatPage.roomId)
@@ -8311,6 +8397,7 @@ TabbedPane {
                                     }
 
                                     Container {
+                                        id: bubbleParts
                                         // Negative: as wide as it needs to be
                                         layoutProperties: StackLayoutProperties { spaceQuota: chatPage.nativeStyle ? 1 : -1 }
 
@@ -8597,6 +8684,7 @@ TabbedPane {
                         lastSender = "";
                         lastTime = 0;
                         addBubbles(messages, false);
+                        showFailed();
                     });
 
                     matrixApi.messageChanged.connect(function(inRoomId, eventId) {
@@ -8671,7 +8759,10 @@ TabbedPane {
                             unreadBefore = 0;
                         }
                         // Nothing may be left if the other person was blocked
-                        if (messages.length === 0 && !takenAgain) return;
+                        if (messages.length === 0 && !takenAgain) {
+                            showFailed();
+                            return;
+                        }
                         takenAgain = false;
                         messageContainer.removeAll();
                         lastSender = "";
@@ -8679,6 +8770,7 @@ TabbedPane {
                         // The newest fill the screen. The rest follows when the user scrolls up.
                         var cut = Math.max(0, messages.length - 12);
                         chatPage.addBubbles(messages.slice(cut), false);
+                        chatPage.showFailed();
                         pendingOlder = messages.slice(0, cut);
                         morePending = cut > 0;
                         matrixApi.addToLog("Timing: chat with " + messages.length + " messages, first ones after " + (Date.now() - openedAt) + " ms");
@@ -8799,6 +8891,9 @@ TabbedPane {
                         if (inRoomId === roomId && threadId === "" && aroundId === "") showReplaced();
                     });
 
+                    accountService.waited.connect(function(what) {
+                        if (what.indexOf("unsent ") === 0) removeUnsent(what.substring(7));
+                    });
                     matrixApi.messageFailed.connect(function(inRoomId, txnId, message) {
                         if (inRoomId !== roomId) return;
                         for (var i = 0; i < messageContainer.count(); i++) {

@@ -2146,6 +2146,10 @@ void MatrixApi::resetState()
     mSpaceChildren.clear();
     mSentEventIds.clear();
     mSending.clear();
+    mSendingEvents.clear();
+    mUploads.clear();
+    mDelayed.clear();
+    mFailed.clear();
     mPlainRooms.clear();
     mEncryptionChecks.clear();
     mPreparingRooms.clear();
@@ -2311,7 +2315,8 @@ QVariantList MatrixApi::accounts() const
 // Whether switching now could lose a message
 bool MatrixApi::isSending() const
 {
-    if (!mWaitingEvents.isEmpty() || !mWaitingUploads.isEmpty() || !mPhotoQueue.isEmpty()) return true;
+    if (!mWaitingEvents.isEmpty() || !mWaitingUploads.isEmpty() || !mPhotoQueue.isEmpty() ||
+        !mDelayed.isEmpty()) return true;
     foreach (QNetworkReply *reply, mNam->findChildren<QNetworkReply*>()) {
         QString path = reply->url().path();
         if (reply->isRunning() && (path.contains("/send/") || path.contains("/sendToDevice/") ||
@@ -5055,6 +5060,7 @@ void MatrixApi::processTimeline(const QString &roomId, const QScriptValue &tlEve
 
     QVariantList newMsgs;
     QVariantList arrived;
+    QMap<QString, QString> cameAnyway; // transaction ID, event ID
     bool newPreview = false;
     mMentionsIn.clear();
     for (int i = 0; i < len; i++) {
@@ -5069,6 +5075,12 @@ void MatrixApi::processTimeline(const QString &roomId, const QScriptValue &tlEve
             log("Sent message came back early: " + eventId);
             mSending[txnId] = eventId;
             continue;
+        }
+        // Only the answer of the server got lost
+        if (!txnId.isEmpty() && mFailed.contains(txnId) && ev.property("sender").toString() == mUserId) {
+            log("Failed message was sent after all: " + eventId);
+            mFailed.remove(txnId);
+            cameAnyway[txnId] = eventId;
         }
 
         if (mSentEventIds.contains(eventId)) {
@@ -5109,6 +5121,8 @@ void MatrixApi::processTimeline(const QString &roomId, const QScriptValue &tlEve
         log("EMIT newMessages (sync) for " + roomId + ": " + QString::number(newMsgs.size()));
         emit newMessages(roomId, newMsgs);
     }
+    for (QMap<QString, QString>::const_iterator it = cameAnyway.constBegin(); it != cameAnyway.constEnd(); ++it)
+        emit messageSent(roomId, it.key(), it.value());
 }
 
 // ---------------------------------------------------------------------------
@@ -6720,6 +6734,7 @@ void MatrixApi::putEvent(const OutgoingEvent &ev, const QString &type, const QVa
     QNetworkRequest req = buildRequest("/_matrix/client/v3/rooms/" + encodeRoomId(ev.roomId) +
                                        "/send/" + type + "/" + ev.txnId);
     mSending[ev.txnId] = QString();
+    mSendingEvents[ev.txnId] = ev;
     QNetworkReply *reply = mNam->put(req, stringifyJson(content).toUtf8());
     reply->setProperty("roomId",   ev.roomId);
     reply->setProperty("txnId",    ev.txnId);
@@ -6745,8 +6760,90 @@ void MatrixApi::failEvent(const OutgoingEvent &ev, const QString &msg)
         emit callEventFailed(ev.type);
         return;
     }
+    keepFailed(ev);
     setError(msg);
     emit messageFailed(ev.roomId, ev.txnId, msg);
+}
+
+// Edits aren't kept, as the message that they are for is there to be edited again
+void MatrixApi::keepFailed(const OutgoingEvent &ev)
+{
+    if (ev.txnId.isEmpty() || !ev.type.isEmpty() || !ev.editTarget.isEmpty()) return;
+    FailedSend failed;
+    failed.event = ev;
+    failed.event.tries = 0;
+    failed.time  = QDateTime::currentMSecsSinceEpoch();
+    mFailed[ev.txnId] = failed;
+}
+
+bool MatrixApi::sendAgain(const QString &txnId)
+{
+    if (mAccessToken.isEmpty() || !mFailed.contains(txnId)) return false;
+    const FailedSend failed = mFailed.take(txnId);
+    log("Trying again, tid " + txnId);
+    if (!failed.isUpload) {
+        queueEvent(failed.event);
+        return true;
+    }
+    const WaitingUpload &up = failed.upload;
+    if (!failed.mentions.isEmpty()) mMentionsOut[txnId] = failed.mentions;
+    // The preview of a video once more, if that is what didn't work
+    if (mPreviewInfos.value(txnId).isEmpty()) mPreviewInfos.remove(txnId);
+    if (up.voice)
+        sendVoiceMessage(up.roomId, up.path, up.duration, txnId, up.waveform, up.replyTo, up.threadRoot);
+    else
+        uploadFile(up.roomId, up.path, txnId, up.replyTo, up.threadRoot, up.kind, up.preview, failed.caption);
+    return true;
+}
+
+void MatrixApi::forgetFailed(const QString &txnId)
+{
+    mFailed.remove(txnId);
+    mPreviewInfos.remove(txnId);
+}
+
+static bool failedEarlier(const QVariant &a, const QVariant &b)
+{
+    return a.toMap()["timestamp"].toLongLong() < b.toMap()["timestamp"].toLongLong();
+}
+
+QVariantList MatrixApi::failedMessages(const QString &roomId) const
+{
+    QVariantList messages;
+    for (QMap<QString, FailedSend>::const_iterator it = mFailed.constBegin(); it != mFailed.constEnd(); ++it) {
+        const FailedSend &failed = it.value();
+        const OutgoingEvent &ev  = failed.event;
+        const WaitingUpload &up  = failed.upload;
+        if ((failed.isUpload ? up.roomId : ev.roomId) != roomId) continue;
+        QVariantMap m;
+        m["txnId"]     = it.key();
+        m["sender"]    = mUserId;
+        m["timestamp"] = failed.time;
+        if (failed.isUpload) {
+            QString path = up.path.startsWith("file://") ? up.path.mid(7) : up.path;
+            m["msgType"]    = up.voice ? QString("m.audio") : up.kind.isEmpty() ? QString("m.image") : up.kind;
+            m["body"]       = QFileInfo(path).fileName() + (failed.caption.isEmpty() ? QString() : "\n" + failed.caption);
+            m["url"]        = "file://" + path;
+            m["duration"]   = up.duration;
+            m["replyTo"]    = up.replyTo;
+            m["threadRoot"] = up.threadRoot;
+            if (!up.preview.isEmpty()) m["previewPath"] = "file://" + up.preview;
+        } else {
+            m["msgType"]  = ev.content["msgtype"];
+            m["body"]     = storedBody(ev.content);
+            m["url"]      = ev.url;
+            m["duration"] = ev.duration;
+            // As in saveRelation()
+            const QVariantMap relation = ev.content["m.relates_to"].toMap();
+            bool inThread = relation["rel_type"].toString() == "m.thread";
+            if (inThread) m["threadRoot"] = relation["event_id"];
+            if (!inThread || !relation["is_falling_back"].toBool())
+                m["replyTo"] = relation["m.in_reply_to"].toMap().value("event_id").toString();
+        }
+        messages << m;
+    }
+    qStableSort(messages.begin(), messages.end(), failedEarlier);
+    return messages;
 }
 
 void MatrixApi::flushWaiting(const QString &roomId)
@@ -6780,11 +6877,8 @@ void MatrixApi::failWaiting(const QString &roomId, const QString &msg)
             failEvent(mWaitingEvents.takeAt(i), msg);
     }
     for (int i = mWaitingUploads.size() - 1; i >= 0; i--) {
-        if (mWaitingUploads.at(i).roomId != roomId) continue;
-        OutgoingEvent ev;
-        ev.roomId = roomId;
-        ev.txnId  = mWaitingUploads.takeAt(i).txnId;
-        failEvent(ev, msg);
+        if (mWaitingUploads.at(i).roomId == roomId)
+            failUpload(roomId, mWaitingUploads.takeAt(i).txnId, msg);
     }
 }
 
@@ -9407,6 +9501,15 @@ void MatrixApi::uploadFile(const QString &roomId, const QString &filePath, const
         mCaptions[txnId] = caption;
         if (roomId == mTypingRoom) stopTyping();
     }
+    WaitingUpload sending; // for sending it again if it fails
+    sending.roomId     = roomId;
+    sending.path       = filePath;
+    sending.txnId      = txnId;
+    sending.replyTo    = replyTo;
+    sending.threadRoot = threadRoot;
+    sending.kind       = kind;
+    sending.preview    = preview;
+    mUploads[txnId] = sending;
 
     QString localPath = filePath.startsWith("file://") ? filePath.mid(7) : filePath;
     qint64 fileSize = QFileInfo(localPath).size();
@@ -9556,6 +9659,16 @@ void MatrixApi::sendVoiceMessage(const QString &roomId, const QString &filePath,
                                  const QString &threadRoot)
 {
     if (mAccessToken.isEmpty()) return;
+    WaitingUpload sending; // for sending it again if it fails
+    sending.roomId     = roomId;
+    sending.path       = filePath;
+    sending.txnId      = txnId;
+    sending.duration   = durationMs;
+    sending.voice      = true;
+    sending.waveform   = waveform;
+    sending.replyTo    = replyTo;
+    sending.threadRoot = threadRoot;
+    mUploads[txnId] = sending;
 
     // Don't upload anything unencrypted until we know that's right
     if (!roomEncryptionKnown(roomId)) {
@@ -9658,6 +9771,17 @@ void MatrixApi::sendVoiceMessage(const QString &roomId, const QString &filePath,
 
 void MatrixApi::failUpload(const QString &roomId, const QString &txnId, const QString &msg)
 {
+    log("Not sent, tid " + txnId + ": " + msg);
+    if (!txnId.isEmpty() && mUploads.contains(txnId)) {
+        FailedSend failed;
+        failed.isUpload = true;
+        failed.upload   = mUploads.value(txnId);
+        failed.caption  = mCaptions.value(txnId);
+        failed.mentions = mMentionsOut.value(txnId);
+        failed.time     = QDateTime::currentMSecsSinceEpoch();
+        mFailed[txnId]  = failed;
+    }
+    mUploads.remove(txnId);
     mCaptions.remove(txnId);
     mMentionsOut.remove(txnId);
     setLoading(false);
@@ -9795,6 +9919,7 @@ void MatrixApi::onUploadReply()
     }
 
     log("Upload successful: " + contentUri);
+    mUploads.remove(txnId);
 
     // Keep our own copy: the one on the server may be encrypted, and we don't
     // store the key for media we send
@@ -9910,11 +10035,21 @@ void MatrixApi::onSendReply()
     QString url    = reply->property("url").toString();
     int duration   = reply->property("duration").toInt();
     QString early  = mSending.take(txnId); // then it was sent, whatever the answer is
+    OutgoingEvent ev = mSendingEvents.take(txnId);
 
     if (reply->error() != QNetworkReply::NoError && early.isEmpty()) {
         QByteArray errorData = reply->readAll();
         QString errorBody = QString::fromUtf8(errorData);
         log("Send error: " + reply->errorString() + " Body: " + errorBody);
+        if (httpStatus(reply) == 429 && ++ev.tries < 5) {
+            // Too much at once. It stays as being sent, and goes out when the server says so.
+            int delay = qBound(1000, parseJson(errorData)["retry_after_ms"].toInt(), 60000);
+            log("The server is busy, again in " + QString::number(delay) + " ms, tid: " + txnId);
+            mDelayed << ev;
+            QTimer::singleShot(delay, this, SLOT(sendDelayed()));
+            return;
+        }
+        keepFailed(ev);
         QString msg = tr("Failed to send message: %1").arg(roomError(reply, errorData));
         setError(msg);
         emit messageFailed(roomId, txnId, msg);
@@ -9947,6 +10082,12 @@ void MatrixApi::onSendReply()
         }
         log("Message sent OK, event_id: " + eventId + " tid: " + txnId);
     }
+}
+
+// One for each call. None are left if the account was changed meanwhile.
+void MatrixApi::sendDelayed()
+{
+    if (!mDelayed.isEmpty()) queueEvent(mDelayed.takeFirst());
 }
 
 // ---------------------------------------------------------------------------

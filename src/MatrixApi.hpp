@@ -275,6 +275,13 @@ public slots:
     void sendVoiceMessage(const QString &roomId, const QString &filePath, int durationMs, const QString &txnId = QString(),
                           const QVariantList &waveform = QVariantList(),
                           const QString &replyTo = QString(), const QString &threadRoot = QString());
+    // Messages of a chat that could not be sent, the oldest first, as in messagesReceived()
+    // and with a txnId. They are only kept while the app is open.
+    Q_INVOKABLE QVariantList failedMessages(const QString &roomId) const;
+    // Send it again. It has the same transaction ID, so if the server did get it the first
+    // time, it doesn't appear twice. Returns false if there is no such message.
+    Q_INVOKABLE bool sendAgain(const QString &txnId);
+    Q_INVOKABLE void forgetFailed(const QString &txnId);
     // What to show of a message that another one refers to: name and text. If we
     // don't have it yet, messageLoaded() says when to ask again.
     Q_INVOKABLE QVariantMap quote(const QString &roomId, const QString &eventId);
@@ -608,6 +615,7 @@ private slots:
     void onUploadLimitReply();
     void onPreviewUploadReply();
     void onSendReply();
+    void sendDelayed();
     void onKeysUploadReply();
     void onDeviceKeysReply();
     void onBackupVersionReply();
@@ -754,7 +762,8 @@ private:
         QString url;
         QString editTarget;     // the message that this is an edit of
         int duration;
-        OutgoingEvent() : duration(0) {}
+        int tries;              // how often the server had no time for it
+        OutgoingEvent() : duration(0), tries(0) {}
     };
     struct WaitingUpload {
         QString roomId;
@@ -767,6 +776,17 @@ private:
         QString threadRoot;
         QString kind;
         QString preview;
+        WaitingUpload() : duration(0), voice(false) {}
+    };
+    // What could not be sent. If the file is on the server already, only the event is left.
+    struct FailedSend {
+        bool isUpload;
+        OutgoingEvent event;
+        WaitingUpload upload;
+        QString caption;
+        QVariantMap mentions;   // see setMentions()
+        qint64 time;
+        FailedSend() : isUpload(false), time(0) {}
     };
 
     void setError(const QString &msg);
@@ -940,6 +960,7 @@ private:
     void queueEvent(const OutgoingEvent &ev);
     void putEvent(const OutgoingEvent &ev, const QString &type, const QVariantMap &content);
     void failEvent(const OutgoingEvent &ev, const QString &msg);
+    void keepFailed(const OutgoingEvent &ev);
     void flushWaiting(const QString &roomId);
     void failWaiting(const QString &roomId, const QString &msg);
     void prepareRoomKey(const QString &roomId);
@@ -1033,6 +1054,12 @@ private:
     // Being sent: transaction ID, and the event ID if the sync brought it before
     // the server answered
     QMap<QString, QString> mSending;
+    // By transaction ID too: the messages and the files that are being sent, and those that
+    // failed. In between, those that the server had no time for.
+    QHash<QString, OutgoingEvent> mSendingEvents;
+    QHash<QString, WaitingUpload> mUploads;
+    QList<OutgoingEvent> mDelayed;
+    QMap<QString, FailedSend> mFailed;
 
     // mxc URLs being downloaded
     QSet<QString> mMediaDownloads;
