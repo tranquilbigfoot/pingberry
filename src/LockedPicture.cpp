@@ -210,8 +210,16 @@ std::string LockedPicture::tidy(const std::string &unit)
     return out;
 }
 
+// Where H.264 has the zeros of its start code, a whole picture in VP8 has 9d, and the others
+// begin with an odd byte
+bool LockedPicture::vp8(const std::string &unit)
+{
+    return !unit.empty() && unit.compare(0, START.size(), START) != 0;
+}
+
 bool LockedPicture::whole(const std::string &unit)
 {
+    if (vp8(unit)) return !((Byte)unit[0] & 1);
     bool found = false;
     return readable(unit, &found) > 0 && found;
 }
@@ -247,6 +255,7 @@ std::string LockedPicture::lock(FrameKeys &keys, const std::string &unit, int in
 
 std::string LockedPicture::open(const FrameKeys &keys, const std::string &unit)
 {
+    if (vp8(unit)) return keys.open(unit, whole(unit) ? 10 : 3);
     const size_t clear = readable(unit);
     if (!clear) return std::string();
     return keys.open(unit.substr(0, clear) + unescape(unit.substr(clear)), clear);

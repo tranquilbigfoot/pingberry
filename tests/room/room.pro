@@ -10,7 +10,7 @@ INCLUDEPATH += $$SRC $$PWD/../../thirdparty/h264swdec/inc $$PWD/../../thirdparty
 DEPENDPATH += $$SRC
 QMAKE_CXXFLAGS += -std=gnu++98 -w
 QMAKE_CFLAGS += -std=gnu89 -w
-LIBS += -lssl -lcrypto -lopus -ldl
+LIBS += -lssl -lcrypto -lopus -lvpx -ldl
 OBJECTS_DIR = room-obj
 MOC_DIR = room-obj
 HEADERS += $$SRC/CallRoom.hpp

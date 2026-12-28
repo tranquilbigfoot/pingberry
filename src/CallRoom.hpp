@@ -16,7 +16,7 @@
 // A call through a LiveKit server, as Element Call uses it. This joins the server's room over
 // a WebSocket and keeps the connection for the sound (CallLink) going. It knows nothing about
 // Matrix: who is who, and the keys, come from outside. Sound goes in and out as Opus, and video
-// as H.264. Everyone is heard, but only one is seen: who speaks, of those with a camera on.
+// goes out as H.264, and comes in as that or as VP8. Everyone is heard, but only one is seen: who speaks, of those with a camera on.
 //
 // It has to live in a thread with an event loop, best one of its own, and all functions have
 // to be called there. LiveKit's protocol is protobuf, of which only the few messages that are
@@ -48,8 +48,9 @@ public:
     bool takeKeyFrameWish() { return mLink && mLink->takeKeyFrameWish(); }
     int videoRate() const { return mLink ? mLink->videoRate() : 0; }
     void askKeyFrame() { if (mLink) mLink->askKeyFrame(); }
-    // What there was of video, for the log. Empty without any.
+    // What there was, for the log. Empty without any video.
     QString aboutVideo() const { return mAboutVideo; }
+    QString aboutSound() const;
 
 signals:
     void joined(const QString &identity);   // sound can go both ways
@@ -83,6 +84,7 @@ private:
     void chooseVideo(const QString &speaker = QString());
     void takeVideo();
     void noteVideo();
+    void noteLocked(const QString &identity);
     void offer();
     QByteArray offerMessage();
 
@@ -101,6 +103,7 @@ private:
     FrameKeys mOurKeys;
     int mOurIndex;
     QMap<QString, FrameKeys> mKeys;
+    int mPieces, mUnnamed, mFilling;        // of sound: all, from nobody we know, and made up by the server
     int mLocked;                            // pieces that could not be opened
 
     QString mShown, mShownIdentity;         // the track we get video from, and whose it is
@@ -108,6 +111,7 @@ private:
     int mPicturesIn, mPicturesLocked, mPicturesOut;
     bool mCamera, mCameraAsked;             // it is on, and the server was told that there is one
     QString mCameraTrack, mAboutVideo;
+    QStringList mNoted;                     // of whom something could not be opened
     QStringList mUnknown;                   // tracks in a format that we noted already
 };
 

@@ -681,6 +681,13 @@ private slots:
             changed[6] ^= 1; // readable, but protected
             QVERIFY(LockedPicture::open(keys, changed).empty());
         }
+
+        // VP8 begins with its size and, if whole, a mark
+        const std::string first = std::string("\x10\x02\0\x9d\x01\x2a\x80\x02\x68\x01", 10) + "rest", later("\x31\x02\0more", 7);
+        QVERIFY(LockedPicture::vp8(first) && LockedPicture::vp8(later) && !LockedPicture::vp8(unit) && !LockedPicture::vp8(""));
+        QVERIFY(LockedPicture::whole(first) && !LockedPicture::whole(later));
+        QVERIFY(LockedPicture::open(keys, keys.lock(first, 0, 10)) == first && LockedPicture::open(keys, keys.lock(later, 0, 3)) == later);
+        QVERIFY(LockedPicture::open(wrong, keys.lock(first, 0, 10)).empty() && LockedPicture::open(keys, "x").empty());
     }
 
     // It is kept in a file and easily shared

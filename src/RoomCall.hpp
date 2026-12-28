@@ -32,6 +32,7 @@ public:
     bool encrypted() const { return mEncrypted; }
     // The others in the call, "userId deviceId"
     QStringList others() const;
+    static QStringList identities(const QString &userId, const QString &deviceId, const QString &memberId);
 
 signals:
     // The address and the login of the server for the sound. Also after again().

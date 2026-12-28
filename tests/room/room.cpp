@@ -6,6 +6,9 @@
 #include <QSslSocket>
 #include <opus/opus.h>
 #include <string.h>
+#include "LockedPicture.hpp"
+#include "VideoFrame.hpp"
+#include <vpx/vp8dx.h>
 extern "C" {
 #include "H264SwDecApi.h"
 }
@@ -18,7 +21,7 @@ class Me : public QObject
 {
     Q_OBJECT
 public:
-    Me(const QString &token, int seconds) : mVideo(0), mFrame(0), mShot(0), mKnown(false), mOn(false), mSent(0), mSeconds(seconds), mCode(0)
+    Me(const QString &token, int seconds) : mVideo(0), mFrame(0), mShot(0), mKnown(false), mOn(false), mVp8On(false), mSent(0), mSeconds(seconds), mCode(0)
     {
         mEncoder = opus_encoder_create(RATE, 1, OPUS_APPLICATION_VOIP, 0);
         connect(&mRoom, SIGNAL(joined(QString)), this, SLOT(onJoined(QString)));
@@ -54,6 +57,16 @@ private slots:
     void onVideoFrom(const QString &who) { print(QString("%1: video from %2").arg(mClock.elapsed() / 1000.0, 0, 'f', 1).arg(who.isEmpty() ? "nobody" : who)); mSeen = who; }
     void onPicture(const QByteArray &unit)
     {
+        if (LockedPicture::vp8(std::string(unit.constData(), 4))) {
+            if (!mVp8On) vpx_codec_dec_init(&mVp8, vpx_codec_vp8_dx(), 0, 0);
+            mVp8On = true;
+            if (vpx_codec_decode(&mVp8, (const uchar *)unit.constData(), unit.size(), 0, 0) != VPX_CODEC_OK) { print("a VP8 picture that can't be decoded"); mRoom.askKeyFrame(); }
+            vpx_codec_iter_t at = 0;
+            QByteArray frame; int w, h;
+            while (const vpx_image_t *image = vpx_codec_get_frame(&mVp8, &at))
+                if (videoFrameVp8(image, frame, w, h)) saw((const uchar *)frame.constData(), w, h, "VP8");
+            return;
+        }
         H264SwDecInput in; H264SwDecOutput out;
         const char *at = unit.constData(), *end = at + unit.size();
         for (int guard = 0; at < end && guard < 100; guard++) {
@@ -64,18 +77,22 @@ private slots:
             if (ret < 0) { print("a picture that can't be decoded: " + QString::number(ret)); mRoom.askKeyFrame(); break; }
             H264SwDecPicture pic;
             while (H264SwDecNextPicture(mVideo, &pic, 0) == H264SWDEC_PIC_RDY) {
-                const uchar *yuv = (const uchar *)pic.pOutputPicture; const int w = mInfo.picWidth, h = mInfo.picHeight;
-                const int y = yuv[w * (h / 2) + w / 2], u = yuv[w * h + w / 2 * (h / 4) + w / 4], v = yuv[w * h * 5 / 4 + w / 2 * (h / 4) + w / 4];
-                const QString what = QString("me saw %1 y %2 u %3 v %4").arg(mSeen).arg((y + 4) / 8 * 8).arg((u + 4) / 8 * 8).arg((v + 4) / 8 * 8);
-                mColors[what]++; mSizes[what] = QString("%1x%2").arg(w).arg(h);
+                saw((const uchar *)pic.pOutputPicture, mInfo.picWidth, mInfo.picHeight, "H.264");
             }
             if (ret != H264SWDEC_HDRS_RDY_BUFF_NOT_EMPTY && (const char *)out.pStrmCurrPos <= at) break;
             at = (const char *)out.pStrmCurrPos;
         }
     }
+    void saw(const uchar *yuv, int w, int h, const QString &how)
+    {
+        const int y = yuv[w * (h / 2) + w / 2], u = yuv[w * h + w / 2 * (h / 4) + w / 4], v = yuv[w * h * 5 / 4 + w / 2 * (h / 4) + w / 4];
+        const QString what = QString("me saw %1 y %2 u %3 v %4").arg(mSeen).arg((y + 4) / 8 * 8).arg((u + 4) / 8 * 8).arg((v + 4) / 8 * 8);
+        mColors[what]++; mSizes[what] = QString("%1x%2").arg(w).arg(h) + " in " + how;
+    }
     void onLeft(const QString &reason)
     {
         foreach (const QString &what, mColors.keys()) print(what + QString(" for %1 pictures of %2").arg(mColors[what]).arg(mSizes[what]));
+        print(mRoom.aboutSound());
         print(mRoom.aboutVideo());
         print("left: " + reason);
         foreach (const QString &who, mUps.keys())
@@ -112,6 +129,8 @@ private slots:
 private:
     void print(const QString &text) { printf("%s\n", text.toUtf8().constData()); fflush(stdout); }
     CallRoom mRoom;
+    vpx_codec_ctx_t mVp8;
+    bool mVp8On;
     H264SwDecInst mVideo;
     int mFrame, mShot;
     bool mKnown, mOn;

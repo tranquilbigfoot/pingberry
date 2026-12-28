@@ -88,7 +88,7 @@ static QByteArray data(const std::string &text) { return QByteArray(text.data(),
 CallRoom::CallRoom(QObject *parent)
     : QObject(parent), mSocket(0), mUpgraded(false), mEncrypted(true), mTalking(false), mLeaving(false),
       mMuted(false), mLink(0), mStep(new QTimer(this)), mPing(new QTimer(this)), mPlaces(PLACES), mVideoPlaces(0), mOfferId(0),
-      mOffered(false), mOfferAgain(false), mOurIndex(-1), mLocked(0),
+      mOffered(false), mOfferAgain(false), mOurIndex(-1), mPieces(0), mUnnamed(0), mFilling(0), mLocked(0),
       mNeedWhole(true), mPicturesIn(0), mPicturesLocked(0), mPicturesOut(0), mCamera(false), mCameraAsked(false)
 {
     mStep->setInterval(10);
@@ -337,6 +337,11 @@ void CallRoom::offer()
 }
 
 // A ParticipantInfo
+static bool canShow(const QByteArray &format)
+{
+    return format.toLower() == "video/h264" || format.toLower() == "video/vp8";
+}
+
 void CallRoom::readPerson(const QByteArray &data)
 {
     QString sid;
@@ -360,11 +365,11 @@ void CallRoom::readPerson(const QByteArray &data)
             if (t.number == 11) format = t.bytes.toLower();
             if (t.number != 13) continue;
             foreach (const Field &c, fields(t.bytes)) // it can come in two formats
-                if (c.number == 1 && c.bytes.toLower() == "video/h264") readable = true;
+                if (c.number == 1 && canShow(c.bytes)) readable = true;
         }
         if (type == 0 && !track.isEmpty()) tracks[track] = false;
         if (type != 1 || source != 1 || muted || track.isEmpty()) continue;
-        if (readable || format == "video/h264") {
+        if (readable || canShow(format)) {
             person.camera = track;
         } else if (!format.isEmpty() && !mUnknown.contains(track)) {
             mUnknown << track;
@@ -430,6 +435,7 @@ void CallRoom::chooseVideo(const QString &speaker)
         sendRequest(6, field(1, track.toUtf8()) + field(2, 1));
         sendRequest(7, field(1, track.toUtf8()) + field(5, THEIR_WIDTH) + field(6, THEIR_HEIGHT));
     }
+    emit note(track.isEmpty() ? "Nobody's camera is on" : "Someone's camera is on");
     emit videoFrom(identity);
 }
 
@@ -440,6 +446,7 @@ void CallRoom::takeVideo()
         const std::string unit = mEncrypted ? LockedPicture::open(mKeys.value(mShownIdentity), units[i]) : units[i];
         if (unit.empty()) {
             mPicturesLocked++;
+            noteLocked(mShownIdentity);
             mNeedWhole = true; // the next ones would build on it
         } else if (!mNeedWhole || LockedPicture::whole(unit)) {
             mNeedWhole = false;
@@ -473,12 +480,20 @@ void CallRoom::onStep()
     const std::vector<CallLink::Piece> pieces = mLink->take();
     for (size_t i = 0; i < pieces.size(); i++) {
         const QString identity = mSpeakers.value(QString::fromStdString(mLink->trackOf(pieces[i].source)));
-        if (identity.isEmpty()) continue;
+        mPieces++;
+        if (identity.isEmpty()) {
+            mUnnamed++;
+            continue;
+        }
         QByteArray opus = data(pieces[i].opus);
         if (mEncrypted) {
-            if (!mServerSound.isEmpty() && opus.endsWith(mServerSound)) continue; // silence, to fill a gap
+            if (!mServerSound.isEmpty() && opus.endsWith(mServerSound)) { // silence, to fill a gap
+                mFilling++;
+                continue;
+            }
             opus = data(mKeys.value(identity).open(pieces[i].opus));
             if (opus.isEmpty()) {
+                noteLocked(identity);
                 if (++mLocked == 1 || mLocked % 500 == 0)
                     emit note("Sound that could not be opened: " + QString::number(mLocked) + " pieces");
                 continue;
@@ -535,6 +550,21 @@ void CallRoom::sendPicture(const QByteArray &unit, double ms)
     if (out.empty()) return;
     mPicturesOut++;
     mLink->sendVideo(out, ms, true);
+}
+
+// Some at the start are normal, until the key has come
+void CallRoom::noteLocked(const QString &identity)
+{
+    const QString what = mKeys.contains(identity) ? "Someone's key doesn't fit" : "There is no key yet for someone";
+    if (mNoted.contains(identity + what)) return;
+    mNoted << identity + what;
+    emit note(what + (identity.startsWith("@") ? ", who has a plain name" : ", who has a hashed name"));
+}
+
+QString CallRoom::aboutSound() const
+{
+    return QString("sound: %1 pieces came, %2 of them from nobody known, %3 only to fill a gap, %4 could not be opened")
+        .arg(mPieces).arg(mUnnamed).arg(mFilling).arg(mLocked);
 }
 
 void CallRoom::noteVideo()

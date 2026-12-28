@@ -61,7 +61,7 @@ docker run --rm --security-opt label=disable -v "$PWD:/src:ro" -v "$PWD/arm/test
 for i in $(seq 60); do docker exec $N-hs python -c 'import urllib.request as u; u.urlopen("http://localhost:8009/health")' 2> /dev/null && break; sleep 0.5; done
 ROOMS=($(docker run --rm --network $N pingberry-peer node setup.mjs)) || { docker logs $N-hs 2>&1 | tail -20; exit 1; }
 phone() { docker run --rm --network $N --security-opt label=disable -v "$PWD/arm/tests:/out:ro" pingberry-tests timeout 80 /out/element "$1" "$2" > "$OUT/$1" 2> "$OUT/$1.log" || echo "$1 ended with an error" >> "$OUT/$1"; }
-peer() { docker run --rm --network $N pingberry-peer timeout 90 node element.mjs "$1" "${ROOMS[@]}" > "$OUT/$1" 2>&1 || echo "$1 ended with an error" >> "$OUT/$1"; }
+peer() { docker run --rm --network $N -e OLD="$([ "$NEW" = new ] || echo 1)" pingberry-peer timeout 90 node element.mjs "$1" "${ROOMS[@]}" > "$OUT/$1" 2>&1 || echo "$1 ended with an error" >> "$OUT/$1"; }
 peer alice & peer bob &
 for i in $(seq 100); do grep -qs ready "$OUT/alice" && grep -qs ready "$OUT/bob" && break; sleep 0.2; done
 grep -qs ready "$OUT/alice" && grep -qs ready "$OUT/bob" || { echo 'The others did not start'; cat "$OUT"/{alice,bob}; docker logs $N-jwt 2>&1 | tail -5; exit 1; }
@@ -78,7 +78,8 @@ near() { # who, in which call, heard whom, the tone, at least for how long
     awk -v c="$2" -v f="$3" -v t="$4" -v s="$5" '$3==c && $4=="call" && $5=="heard" && $6==f && $7>t-40 && $7<t+40 && $10>=s {ok=1} END{exit !ok}' "$OUT/$1" || { echo "MISSING: $1 hears $3 at $4 Hz for $5 s in the $2 call"; bad=1; }
 }
 near pingberry first @alice 440 4; near alice first @pingberry 880 4
-near pingberry second @alice 440 18; near pingberry second @bob 550 5; near alice second @pingberry 880 18; near bob second @pingberry 880 5
+near pingberry second @alice 440 18; grep -q "bob .*login under another name: 200" "$OUT/bob" && BOB=hashed || BOB=@bob
+near pingberry second $BOB 550 5; near alice second @pingberry 880 18; near bob second @pingberry 880 5
 grep -q 'rung: ring, video, encrypted true, for me true, about our membership true' "$OUT/alice" || { echo "MISSING: the ringing"; bad=1; }
 grep -q 'crash was taken out' "$OUT/alice" || { echo "MISSING: taking out who disappeared"; bad=1; }
 grep -h 'MISSING\|FAILED\|with an error' "$OUT"/{pingberry,crash,alice,bob} && bad=1

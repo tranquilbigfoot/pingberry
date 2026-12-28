@@ -618,6 +618,12 @@ static const char *H264 =
     "a=rtpmap:102 H264/90000\r\na=rtcp-fb:102 nack pli\r\na=rtcp-fb:102 ccm fir\r\n"
     "a=rtcp-fb:102 goog-remb\r\na=rtcp-fb:102 nack\r\n"
     "a=fmtp:102 level-asymmetry-allowed=1;packetization-mode=1;profile-level-id=42e01f\r\n";
+// Only to be received. Element's own apps send it. Still it is also offered for our camera: the
+// server takes the formats of the first video it sees for all that come later.
+static const int VP8_PAYLOAD = 96;
+static const char *VP8 =
+    "a=rtpmap:96 VP8/90000\r\na=rtcp-fb:96 nack pli\r\na=rtcp-fb:96 ccm fir\r\n"
+    "a=rtcp-fb:96 goog-remb\r\na=rtcp-fb:96 nack\r\n";
 
 std::string CallLink::roomOffer(int others, int videos, bool camera)
 {
@@ -633,13 +639,13 @@ std::string CallLink::roomOffer(int others, int videos, bool camera)
     for (size_t i = 0; i < mPlaces.size(); i++) {
         const bool sound = mPlaces[i] == 'a';
         bundle += " " + str((int)i + 1);
-        places += "m=" + (sound ? "audio 9 UDP/TLS/RTP/SAVPF " + opus : std::string("video 9 UDP/TLS/RTP/SAVPF 102")) +
+        places += "m=" + (sound ? "audio 9 UDP/TLS/RTP/SAVPF " + opus : std::string("video 9 UDP/TLS/RTP/SAVPF 102 96")) +
                   "\r\nc=IN IP4 0.0.0.0\r\na=mid:" + str((int)i + 1) + "\r\na=setup:actpass\r\n"
                   "a=ice-ufrag:" + mUser + "\r\na=ice-pwd:" + mPassword + "\r\na=fingerprint:sha-256 " + mPrint + "\r\n"
                   "a=rtcp-mux\r\n";
         if (sound) places += "a=recvonly\r\na=rtpmap:" + opus + " opus/48000/2\r\na=fmtp:" + opus + " minptime=10;useinbandfec=1\r\n";
-        else if (mPlaces[i] == 'v') places += std::string("a=recvonly\r\n") + H264;
-        else places += std::string("a=sendonly\r\na=msid:voice video0\r\n") + H264 +
+        else if (mPlaces[i] == 'v') places += std::string("a=recvonly\r\n") + H264 + VP8;
+        else places += std::string("a=sendonly\r\na=msid:voice video0\r\n") + H264 + VP8 +
                        "a=ssrc:" + source + " cname:voice\r\na=ssrc:" + source + " msid:voice video0\r\n";
     }
     return "v=0\r\no=- " + str(mSource) + " " + str(++mOffers + 1) + " IN IP4 127.0.0.1\r\ns=-\r\nt=0 0\r\n"
@@ -892,7 +898,7 @@ void CallLink::handle(const Address &from, const std::string &data)
         int kind = (Byte)data[1];
         if (kind < 192 || kind > 223) {
             // Bundled, so the payload type says which part it is
-            if (mVideoPayload >= 0 && (kind & 127) == mVideoPayload) {
+            if (mVideoPayload >= 0 && ((kind & 127) == mVideoPayload || (mRoom && (kind & 127) == VP8_PAYLOAD))) {
                 if (!mRoom || (!mVideoTrack.empty() && trackOf(read(data, 8, 4)) == mVideoTrack)) handleVideo(data);
             }
             else handleSound(data);
@@ -1627,6 +1633,7 @@ void CallLink::handleVideo(const std::string &data)
     VideoPacket &held = mVideoHeld[place];
     held.payload = packet.substr(header, end - header);
     held.marker  = ((Byte)packet[1] & 128) != 0;
+    held.vp8     = mRoom && ((Byte)packet[1] & 127) == VP8_PAYLOAD;
     held.came    = seconds();
     sortVideo();
 }
@@ -1660,14 +1667,38 @@ void CallLink::videoPacket(const VideoPacket &packet)
         // The rest of a picture is of no use. A new one certainly begins at its settings (SPS).
         const std::string &nal = packet.payload;
         const int type = nal.empty() ? 0 : (Byte)nal[0] & 31;
-        const bool begins = type == 7 || (type == 24 && nal.size() > 3 && ((Byte)nal[3] & 31) == 7);
+        const bool begins = packet.vp8 ? type == 16 : type == 7 || (type == 24 && nal.size() > 3 && ((Byte)nal[3] & 31) == 7);
         if (!begins) {
             if (packet.marker) mVideoSkip = false;
             return;
         }
         mVideoSkip = false;
     }
-    depacketize(packet.payload, packet.marker);
+    if (packet.vp8) depacketizeVp8(packet.payload);
+    depacketize(packet.vp8 ? std::string() : packet.payload, packet.marker);
+}
+
+// RFC 7741. Before each piece there are some bytes about it, of which only the first matters:
+// whether there are more of them, and whether a picture begins here.
+void CallLink::depacketizeVp8(const std::string &payload)
+{
+    size_t at = 1;
+    if (payload.empty()) return;
+    if ((Byte)payload[0] & 128) {
+        if (payload.size() < 2) return;
+        const Byte more = payload[at++];
+        if (more & 128) at += payload.size() > at && ((Byte)payload[at] & 128) ? 2 : 1;
+        if (more & 64) at++;
+        if (more & 48) at++;
+    }
+    if (payload.size() <= at) return;
+    if (((Byte)payload[0] & 31) == 16) { // the start of the first part
+        mVideoUnit.clear();
+        mVideoKey = !((Byte)payload[at] & 1);
+    } else if (mVideoUnit.empty()) {
+        return; // without its beginning it is of no use
+    }
+    mVideoUnit += payload.substr(at);
 }
 
 void CallLink::askKeyFrame()

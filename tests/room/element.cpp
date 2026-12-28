@@ -110,7 +110,7 @@ private:
         mCall = 0;
         if (mSound) { mSound->leave(); mSound->deleteLater(); mSound = 0; }
         foreach (const QString &who, mUps.keys())
-            print(QString("%1 heard %2 %3 Hz for %4 s").arg(label).arg(who.section(':', 0, 0)).arg(qRound(mUps[who] * (double)RATE / mSize[who])).arg(mSize[who] / (double)RATE, 0, 'f', 1));
+            print(QString("%1 heard %2 %3 Hz for %4 s").arg(label).arg(who.startsWith("@") ? who.section(':', 0, 0) : QString("hashed")).arg(qRound(mUps[who] * (double)RATE / mSize[who])).arg(mSize[who] / (double)RATE, 0, 'f', 1));
         mUps.clear(); mSize.clear(); mOthers.clear();
         print(label + " over");
     }

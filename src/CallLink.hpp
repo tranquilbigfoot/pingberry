@@ -76,7 +76,8 @@ public:
     std::vector<Piece> take();
     // Video (phase 1b): complete H.264 access units, each with Annex-B start codes,
     // since the last call. Empty when no video was negotiated. Decrypted and
-    // depacketized, ready for a decoder. No picture is made here.
+    // depacketized, ready for a decoder. No picture is made here. In calls through a server it
+    // can also be VP8, see LockedPicture::vp8().
     std::vector<std::string> takeVideo();
     int videoPayload() const { return mVideoPayload; } // their H.264 payload type, -1 = none
     int videoPackets() const { return mVideoPackets; }
@@ -180,6 +181,7 @@ private:
     void readVideo(const std::string &sdp);
     void forgetVideo();
     void handleVideo(const std::string &data);
+    void depacketizeVp8(const std::string &payload);
     void depacketize(const std::string &nal, bool marker);
     void handleReport(const std::string &data);
     void sendReport(bool full, bool keyFrame, const std::string &missing);
@@ -188,7 +190,7 @@ private:
     void adaptRate(double lost);
     struct VideoPacket {
         std::string payload;
-        bool marker;
+        bool marker, vp8;
         double came;
     };
     void sortVideo();

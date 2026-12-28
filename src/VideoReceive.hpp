@@ -9,10 +9,11 @@
 #include <QAtomicInt>
 
 #include "H264SwDecApi.h"
+#include <vpx/vpx_decoder.h>
 
 class VideoWindow;
 
-// Phase 1c for video calls: decodes the H.264 access units that CallLink brings out
+// Phase 1c for video calls: decodes the H.264 access units, or VP8, that CallLink brings out
 // of a call, on a thread of its own so that the sound never waits for it, and hands
 // the pictures to a VideoWindow, which shows them on a direct Screen window.
 // Everything also goes to the debug log with a "Video:" prefix.
@@ -28,7 +29,7 @@ public:
     explicit VideoReceive(QObject *parent = 0);
     ~VideoReceive();
 
-    // One access unit, with Annex-B start codes. Safe from any thread.
+    // One access unit, with Annex-B start codes, or a picture in VP8. Safe from any thread.
     void give(const QByteArray &unit);
     // Whether the decoder lost its way since the last time, so that it needs a whole picture
     bool takeTrouble() { return mTrouble.fetchAndStoreRelaxed(0) != 0; }
@@ -51,6 +52,7 @@ protected:
 private:
     void say(const QString &text);
     void collect(H264SwDecInst inst, bool endOfStream);
+    void decodeVp8(const QByteArray &unit);
 
     QMutex mMutex;
     QList<QByteArray> mQueue;
@@ -71,6 +73,9 @@ private:
     int mCount, mFrames, mErrMBs, mBytes, mRefused;
     bool mHaveInfo;
     H264SwDecInfo mInfo;
+    vpx_codec_ctx_t mVp8;
+    bool mVp8Ready;
+    int mVp8Frames;
     QTime mClock;
 };
 

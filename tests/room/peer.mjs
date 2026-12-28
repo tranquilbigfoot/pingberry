@@ -1,12 +1,12 @@
 // Someone else in the call: node peer.mjs <name> <tone in Hz> <seconds to wait> <seconds to stay> <key>
-// [<color as y,u,v> <seconds until the camera goes off> <until it goes on>]
+// [<color as y,u,v> <seconds until the camera goes off> <until it goes on> <H264 or VP8>]
 // Sends a tone and perhaps video of one color, locked with the key, and prints which tones it hears from whom.
 import { AudioFrame, AudioSource, AudioStream, EncryptionType, LocalAudioTrack, Room, RoomEvent, TrackKind, TrackPublishOptions, TrackSource, LocalVideoTrack, VideoBufferType, VideoCodec, VideoFrame, VideoSource, VideoStream, dispose } from "@livekit/rtc-node";
 import { createRequire } from "node:module";
 import { KeyDerivationFunction, LocalTrackMuteRequest } from "@livekit/rtc-ffi-bindings";
 import { AccessToken } from "livekit-server-sdk";
 const { FfiClient } = createRequire("/peer/")("/peer/node_modules/@livekit/rtc-node/dist/ffi_client.cjs");
-const [name, tone, wait, stay, key, color, dark, light = 0] = process.argv.slice(2), RATE = 48000;
+const [name, tone, wait, stay, key, color, dark, light = 0, codec = "H264"] = process.argv.slice(2), RATE = 48000;
 const sleep = ms => new Promise(done => setTimeout(done, ms));
 await sleep(wait * 1000);
 const token = new AccessToken("devkey", "secret", { identity: name });
@@ -44,12 +44,13 @@ room.on(RoomEvent.ParticipantDisconnected, person => { if (person.identity === "
 if (color) (async () => {
     const off = Date.now() + dark * 1000; await sleep(light * 1000);
     const [y, u, v] = color.split(",").map(Number), W = 640, H = 360, camera = new VideoSource(W, H), how = new TrackPublishOptions();
-    how.source = TrackSource.SOURCE_CAMERA; how.videoCodec = VideoCodec.H264; how.simulcast = true;
+    how.source = TrackSource.SOURCE_CAMERA; how.videoCodec = VideoCodec[codec]; how.simulcast = true;
     const track = LocalVideoTrack.createVideoTrack("camera", camera);
     await room.localParticipant.publishTrack(track, how);
     for (let i = 0; Date.now() < Math.min(end, off); i++) {
         const data = new Uint8Array(W * H * 1.5).fill(y, 0, W * H).fill(u, W * H, W * H * 1.25).fill(v, W * H * 1.25);
         for (let x = 0; x < 40; x++) data[(i * 4 % 300) * W + x] = 235; // something that moves
+        if (codec === "VP8") for (let x = 0; x < W * 60; x++) data[x] = 100 + Math.random() * 40; // and too much for one packet
         camera.captureFrame(new VideoFrame(data, W, H, VideoBufferType.I420)); await sleep(50);
     }
     if (off < end) FfiClient.instance.request({ message: { case: "localTrackMute", value: new LocalTrackMuteRequest({ trackHandle: track.ffi_handle.handle, mute: true }) } });

@@ -2,6 +2,7 @@
 // alice waits to be called, answers, leaves, then calls herself. bob joins that call later and leaves early.
 import * as sdk from "matrix-js-sdk";
 import { logger } from "matrix-js-sdk/lib/logger.js";
+import { createHash } from "node:crypto";
 import { createRequire } from "node:module";
 const load = createRequire("/peer/"), { AudioFrame, AudioSource, AudioStream, EncryptionType, LocalAudioTrack, Room, RoomEvent, TrackKind, TrackPublishOptions, TrackSource } = load("@livekit/rtc-node");
 const { FfiClient } = load("/peer/node_modules/@livekit/rtc-node/dist/ffi_client.cjs");
@@ -31,13 +32,25 @@ client.on("Room.timeline", async (event, r, start, removed, data) => {
 const ffi = (roomHandle, message) => FfiClient.instance.request({ message: { case: "e2ee", value: new E2eeRequest({ roomHandle, message }) } });
 async function call(seconds, joinConfig, label) {
     const proof = await client.getOpenIdToken(), service = HS.replace("8009", "8080");
-    const { url, jwt } = await (await fetch(service.replace("192.168.80.1", "jwt") + "/sfu/get", { method: "POST", body: JSON.stringify({ room: roomId, openid_token: proof, device_id: login.device_id }) })).json();
-    const media = new Room(), heard = {}, held = [], me = `${login.user_id}:${login.device_id}`; let handle, sid;
+    const old = `${login.user_id}:${login.device_id}`;
+    let me = old, answer;
+    if (name === "bob") { // as newer apps do it, where the server for the sound has another name for him
+        answer = await fetch("http://jwt:8080/get_token", { method: "POST", body: JSON.stringify({ room_id: roomId, slot_id: "m.call#ROOM", openid_token: proof,
+            member: { id: old, claimed_user_id: login.user_id, claimed_device_id: login.device_id } }) });
+        const parts = [login.user_id, login.device_id, old], text = process.env.OLD ? parts.join("|") : JSON.stringify(parts);
+        if (answer.ok) me = createHash("sha256").update(text).digest("base64").replace(/=+$/, "");
+        say(`login under another name: ${answer.status}`);
+    }
+    if (!answer?.ok) answer = await fetch(service.replace("192.168.80.1", "jwt") + "/sfu/get", { method: "POST", body: JSON.stringify({ room: roomId, openid_token: proof, device_id: login.device_id }) });
+    const { url, jwt } = await answer.json();
+    say(`named ${JSON.parse(Buffer.from(jwt.split(".")[1], "base64url")).sub === me ? "as expected" : "otherwise"}`);
+    const media = new Room(), heard = {}, held = []; let handle, sid;
     const setKey = (key, keyIndex, identity) => {
+        if (identity === old) identity = me;
         ffi(handle, { case: "setKey", value: new SetKeyRequest({ participantIdentity: identity, key, keyIndex }) });
         if (identity === me) ffi(handle, { case: "cryptorSetKeyIndex", value: new FrameCryptorSetKeyIndexRequest({ participantIdentity: me, trackSid: sid, keyIndex }) });
     };
-    const onKey = (key, index, parts, identity) => { say(`key ${index} of ${identity === me ? "me" : identity.split(":")[0]}`); sid ? setKey(key, index, identity) : held.push([key, index, identity]); };
+    const onKey = (key, index, parts, identity) => { say(`key ${index} of ${identity === old ? "me" : identity.split(":")[0]}`); sid ? setKey(key, index, identity) : held.push([key, index, identity]); };
     session.on("encryption_key_changed", onKey);
     media.on(RoomEvent.TrackSubscribed, async (track, publication, person) => {
         if (track.kind !== TrackKind.KIND_AUDIO) return;
@@ -48,7 +61,7 @@ async function call(seconds, joinConfig, label) {
             if (loud > 2000) all.push({ ups, size: d.length });
         }
     });
-    session.join({ userId: login.user_id, deviceId: login.device_id, memberId: me }, [{ type: "livekit", livekit_service_url: "http://jwt:8080", livekit_alias: roomId }],
+    session.join({ userId: login.user_id, deviceId: login.device_id, memberId: old }, [{ type: "livekit", livekit_service_url: "http://jwt:8080", livekit_alias: roomId }],
         { manageMediaKeys: true, unstableSendStickyEvents: false, useKeyDelay: 2000, ...joinConfig });
     await media.connect(url, jwt, { autoSubscribe: true, dynacast: false, encryption: { encryptionType: EncryptionType.GCM, keyProviderOptions: { ratchetSalt: new TextEncoder().encode("LKFrameEncryptionKey"),
         ratchetWindowSize: 0, failureTolerance: -1, keyRingSize: 256, keyDerivationFunction: KeyDerivationFunction.HKDF } } });

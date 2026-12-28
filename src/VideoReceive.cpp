@@ -3,12 +3,14 @@
 #include "VideoFrame.hpp"
 #include "VideoWindow.hpp"
 
+#include <vpx/vp8dx.h>
+
 #include <string.h>
 
 VideoReceive::VideoReceive(QObject *parent)
     : QThread(parent), mFinish(false), mDropped(0), mWaiting(true), mWindow(0), mRendered(0),
       mPending(0), mSkipped(0),
-      mCount(0), mFrames(0), mErrMBs(0), mBytes(0), mRefused(0), mHaveInfo(false)
+      mCount(0), mFrames(0), mErrMBs(0), mBytes(0), mRefused(0), mHaveInfo(false), mVp8Ready(false), mVp8Frames(0)
 {
     memset(&mInfo, 0, sizeof mInfo);
     // Emitted from the decoding thread, received here on the GUI thread
@@ -84,6 +86,36 @@ void VideoReceive::collect(H264SwDecInst inst, bool endOfStream)
     }
 }
 
+// Its decoder is only made for those who need it
+void VideoReceive::decodeVp8(const QByteArray &unit)
+{
+    if (!mVp8Ready) {
+        if (vpx_codec_dec_init(&mVp8, vpx_codec_vp8_dx(), 0, 0) != VPX_CODEC_OK) {
+            if (mRefused++ == 0) say("the VP8 decoder could not start");
+            return;
+        }
+        mVp8Ready = true;
+    }
+    if (vpx_codec_decode(&mVp8, (const unsigned char *)unit.constData(), unit.size(), 0, 0) != VPX_CODEC_OK) {
+        mRefused++;
+        mTrouble.fetchAndStoreRelaxed(1);
+    }
+    vpx_codec_iter_t at = 0;
+    while (const vpx_image_t *image = vpx_codec_get_frame(&mVp8, &at)) {
+        mFrames++;
+        mVp8Frames++;
+        QByteArray frame;
+        int w = 0, h = 0;
+        if (mPending.fetchAndAddRelaxed(0) > 2) {
+            mSkipped++; // see collect()
+        } else if (videoFrameVp8(image, frame, w, h)) {
+            mPending.ref();
+            emit frameReady(frame, w, h);
+        }
+        if (mFrames == 1) emit begun();
+    }
+}
+
 void VideoReceive::run()
 {
     {
@@ -95,6 +127,7 @@ void VideoReceive::run()
     }
     mCount = mFrames = mErrMBs = mBytes = mRefused = 0;
     mHaveInfo = false;
+    mVp8Frames = 0;
     mRendered = 0;
     mSkipped = 0;
     mPending.fetchAndStoreRelaxed(0);
@@ -118,6 +151,10 @@ void VideoReceive::run()
         }
         mCount++;
         mBytes += unit.size();
+        if (LockedPicture::vp8(std::string(unit.constData(), qMin(unit.size(), 4)))) {
+            decodeVp8(unit);
+            continue;
+        }
         // One access unit can take more than one pass
         const u8 *pos = (const u8 *)unit.constData();
         u32 left = (u32)unit.size();
@@ -162,6 +199,8 @@ void VideoReceive::run()
         .arg(mFrames).arg(mCount).arg(mBytes).arg(elapsed)
         .arg(elapsed > 0 ? mFrames * 1000.0 / elapsed : 0.0, 0, 'f', 1).arg(mErrMBs).arg(mRendered).arg(mRefused)
         .arg(mDropped || mSkipped ? QString(", %1 units dropped, %2 frames skipped").arg(mDropped).arg(mSkipped)
-                                  : QString()));
+                                  : QString()) + (mVp8Frames ? QString(", %1 in VP8").arg(mVp8Frames) : QString()));
     H264SwDecRelease(inst);
+    if (mVp8Ready) vpx_codec_destroy(&mVp8);
+    mVp8Ready = false;
 }

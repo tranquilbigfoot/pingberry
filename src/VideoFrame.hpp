@@ -5,6 +5,7 @@
 #include <string.h>
 
 #include "H264SwDecApi.h"
+#include <vpx/vpx_decoder.h>
 
 // Between the decoder and the screen: cutting out the visible part of a decoded picture,
 // and the form that a Screen buffer wants. No GUI here.
@@ -42,6 +43,22 @@ static bool videoFrameI420(const H264SwDecInfo &info, bool haveInfo, const unsig
     for (int y = 0; y < dch; y++) {
         memcpy(Uout + y * dcw, Usrc + (oy / 2 + y) * cw + ox / 2, dcw);
         memcpy(Vout + y * dcw, Vsrc + (oy / 2 + y) * cw + ox / 2, dcw);
+    }
+    return true;
+}
+
+// The same for a picture in VP8
+static bool videoFrameVp8(const vpx_image_t *image, QByteArray &out, int &w, int &h)
+{
+    if (!image || image->fmt != VPX_IMG_FMT_I420 || image->d_w == 0 || image->d_h == 0 || image->d_w > 4096 || image->d_h > 4096) return false;
+    w = image->d_w;
+    h = image->d_h;
+    const int cw = (w + 1) / 2, ch = (h + 1) / 2;
+    out.resize(w * h + 2 * cw * ch);
+    char *dst = out.data();
+    for (int plane = 0; plane < 3; plane++) {
+        const int width = plane ? cw : w, height = plane ? ch : h;
+        for (int y = 0; y < height; y++, dst += width) memcpy(dst, image->planes[plane] + y * image->stride[plane], width);
     }
     return true;
 }

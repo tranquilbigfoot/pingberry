@@ -63,7 +63,7 @@ Written in C++ and QML with Cascades and Qt 4.8. Encryption is done by [libolm](
 ## Calls
 
 - Voice calls as Element Call, Element X and Sable make them, also with several people. They need a server that has LiveKit; sound and video are encrypted from device to device
-- Video in them, of one person at a time, if the other app sends H.264 as Sable does. Element's own apps send VP8, which can't be shown yet
+- Video in them, of one person at a time, in H.264 as Sable sends it or VP8 as Element X does
 - Voice and video calls to older apps, with one person, in the older way of Matrix that Element also knows. The camera is off when you answer, unless you choose otherwise. They can be turned off
 - PING!!!, which makes the other phone buzz
 
@@ -276,4 +276,4 @@ Copyright (C) 2026 Bigfoot Creations. Pingberry is free software under the GNU G
 
 ### Parts made by others
 
-libolm (Apache 2.0), h264swdec from Android (Apache 2.0), Opus, Ogg and opusfile (BSD), Noto Color Emoji (SIL Open Font License 1.1), Twemoji (CC BY 4.0; for both see `assets/emoji/LICENSE.txt`), Mozilla's root certificates (MPL 2.0).
+libolm (Apache 2.0), h264swdec from Android (Apache 2.0), libvpx (BSD), Opus, Ogg and opusfile (BSD), Noto Color Emoji (SIL Open Font License 1.1), Twemoji (CC BY 4.0; for both see `assets/emoji/LICENSE.txt`), Mozilla's root certificates (MPL 2.0).

@@ -4,6 +4,7 @@
 #include <QDateTime>
 #include <QNetworkReply>
 #include <openssl/rand.h>
+#include <openssl/sha.h>
 
 static const char *MEMBER       = "org.matrix.msc3401.call.member";
 static const char *NOTIFICATION = "org.matrix.msc4075.rtc.notification";
@@ -341,6 +342,32 @@ void RoomCall::onEvent(const QString &roomId, const QString &sender, const QStri
 // can't listen to what was before.
 // ---------------------------------------------------------------------------
 
+static QString hashed(const QByteArray &text)
+{
+    unsigned char hash[SHA256_DIGEST_LENGTH];
+    SHA256(reinterpret_cast<const unsigned char *>(text.constData()), text.size(), hash);
+    return QString::fromLatin1(QByteArray(reinterpret_cast<char *>(hash), sizeof hash).toBase64()).remove('=');
+}
+
+// As a JSON list
+static QString hashed(const QStringList &parts)
+{
+    QStringList quoted;
+    foreach (QString part, parts) quoted << "\"" + part.replace("\\", "\\\\").replace("\"", "\\\"") + "\"";
+    return hashed(("[" + quoted.join(",") + "]").toUtf8());
+}
+
+// What the server for the sound can call someone. It depends on which login their app used:
+// /sfu/get as we do, /get_token of the same service (which did it in another way until 0.4),
+// or that of their homeserver (MSC4195). We aren't told which, so the key is for all of them. The sender is known for certain, so
+// nobody can give a key for someone else.
+QStringList RoomCall::identities(const QString &userId, const QString &deviceId, const QString &memberId)
+{
+    const QString plain = userId + ":" + deviceId, member = memberId.isEmpty() ? plain : memberId;
+    return QStringList() << plain << hashed(QStringList() << userId << deviceId << member) << hashed(QStringList() << userId << member)
+                         << hashed((userId + "|" + deviceId + "|" + member).toUtf8());
+}
+
 void RoomCall::onKey(const QString &sender, const QString &deviceId, const QVariantMap &content)
 {
     if (content.value("room_id").toString() != mRoom || mLeft) return;
@@ -354,7 +381,9 @@ void RoomCall::onKey(const QString &sender, const QString &deviceId, const QVari
         return;
     }
     emit note("Key " + QString::number(index) + " came from " + deviceId);
-    emit key(sender + ":" + deviceId, index, raw);
+    QString member = content.value("member_id").toString();
+    if (member.isEmpty()) member = content.value("member").toMap().value("id").toString();
+    foreach (const QString &identity, identities(sender, deviceId, member)) emit key(identity, index, raw);
 }
 
 void RoomCall::updateKeys()

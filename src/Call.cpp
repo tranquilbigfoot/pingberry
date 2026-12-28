@@ -1290,6 +1290,7 @@ void Call::runShared()
             if (mVideo->takeTrouble()) room.askKeyFrame();
         }
         room.leave();
+        emit note("Call: " + room.aboutSound());
         if (!room.aboutVideo().isEmpty()) emit note("Call: " + room.aboutVideo());
         onRoomVideoFrom(QString()); // until it is connected again
         if (mStop) break;
