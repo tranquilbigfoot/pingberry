@@ -56,6 +56,7 @@ private:
     QList<QByteArray> mQueue;
     bool mFinish;
     int mDropped;
+    bool mWaiting;              // for a whole picture; what comes before can't be shown
 
     // GUI thread only
     VideoWindow *mWindow;

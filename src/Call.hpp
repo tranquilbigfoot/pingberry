@@ -11,14 +11,19 @@
 #include <QVariantMap>
 
 class CallKeys;
+class Microphone;
+class Speaker;
 class MatrixApi;
+class RoomCall;
 class VideoReceive;
 class VideoSend;
 class VideoWindow;
 
-// A voice call with one person, in the older way of Matrix (m.call.invite and so on). Those
-// events only set it up; the sound goes directly to the other side, see CallLink. There is no
-// relay yet, so both have to be able to reach each other.
+// A call, and what the page for it shows. There are two ways to make them:
+// - As Element Call does it, also with several people: RoomCall sets it up, and CallRoom has
+//   the connection to the server that passes on the sound.
+// - With one person, in the older way of Matrix (m.call.invite and so on). Those
+//   events only set it up; the sound goes directly to the other side, see CallLink.
 //
 // run() has the connection; the microphone and the speaker have threads of their own.
 class Call : public QThread
@@ -49,6 +54,12 @@ class Call : public QThread
     // The other side, as our account in the call knows them. face is a file, or empty.
     Q_PROPERTY(QString name READ name NOTIFY whoChanged)
     Q_PROPERTY(QString face READ face NOTIFY whoChanged)
+    // The call goes through a server, and others can join. people: who else is in it.
+    Q_PROPERTY(bool shared READ shared NOTIFY whoChanged)
+    Q_PROPERTY(QString people READ people NOTIFY whoChanged)
+    // A setting, on at first: call one person in the way of Element Call too, if the server
+    // can do it. Groups can only be called that way.
+    Q_PROPERTY(bool newWay READ newWay WRITE setNewWay NOTIFY newWayChanged)
     // Which of our accounts is called, if it isn't the one in use, or empty
     Q_PROPERTY(QString forAccount READ forAccount NOTIFY whoChanged)
     // This call was set up without encryption, so the servers could put themselves in the
@@ -84,6 +95,10 @@ public:
     bool plain() const { return mPlain; }
     QString face() const { return mFace; }
     QString forAccount() const { return mForAccount; }
+    bool shared() const { return mRoomCall != 0; }
+    QString people() const { return mPeople; }
+    bool newWay() const;
+    void setNewWay(bool on);
     bool allowed() const;
     void setAllowed(bool allow);
     bool cameraOnAnswer() const;
@@ -92,6 +107,8 @@ public:
 
     // With video, our camera turns on as soon as they answer
     Q_INVOKABLE void begin(const QString &roomId, bool video = false);
+    // The call of this room, for everyone in it. Joins the one that is going on, if there is.
+    Q_INVOKABLE void beginShared(const QString &roomId, bool video = false);
     Q_INVOKABLE void accept();
     Q_INVOKABLE void decline();
     // Close the page after "unanswered", without sending anything more
@@ -117,6 +134,7 @@ signals:
     void cameraChanged();
     void cameraOnAnswerChanged();
     void allowedChanged();
+    void newWayChanged();
     void plainChanged();
     void whoChanged();
     void ringing(bool on);
@@ -133,6 +151,7 @@ signals:
     void described(const QString &sdp); // our offer or answer
     void connected();
     void broken(const QString &reason);
+    void soundLost();           // of a shared call: it can be connected again
 
 protected:
     void run();
@@ -144,6 +163,24 @@ private slots:
     void onCallEvent(const QString &roomId, const QString &sender, const QString &type,
                      const QVariantMap &content, double age, bool encrypted);
     void onEventFailed(const QString &type);
+    // A shared call
+    void onRoomCallEvent(const QString &roomId, const QString &sender, const QString &type,
+                         const QVariantMap &content, double age, const QString &eventId);
+    void onCallMembers(const QString &roomId);
+    void onRoomReady(const QString &url, const QString &token, bool encrypted);
+    void onRoomKey(const QString &identity, int index, const QByteArray &key);
+    void onRoomEntered(bool alone);
+    void onRoomDeclined(const QString &userId);
+    void onRoomFailed(const QString &message, bool noServer);
+    void onSoundLost();
+    // From CallRoom, in the thread of run()
+    void onRoomJoined(const QString &identity);
+    void onRoomLeft(const QString &reason);
+    void onRoomSound(const QString &identity, int number, const QByteArray &opus);
+    void onRoomPicture(const QByteArray &unit);
+    void onRoomVideoFrom(const QString &identity);
+    void onRoomNote(const QString &text);
+    void onTheirVideo(bool on);
     void onRingTimeout();
     void onSecond();
     void onGreen();
@@ -168,11 +205,17 @@ private:
     void tellCamera(bool on);
     // The same from the other side, if the event says so
     void noteTheirCamera(const QVariantMap &content);
+    void showTheirs(bool on);
     void setPhase(const QString &phase, const QString &state);
     // tell: the other side doesn't know yet
     void end(const QString &state, bool tell, const QString &reason = "user_hangup");
     void start(MatrixApi *api, const QString &roomId, const QString &callId);
     void takeCandidates(const QVariantMap &content);
+    void joinRoom(const QString &kind);
+    void leaveRoom();
+    void beginDirect(const QString &roomId, bool video);
+    void runShared();
+    void noteEnd(Microphone &microphone, Speaker &speaker);
     QVariantMap event() const;  // what every event of this call has
 
     MatrixApi *mApi;
@@ -184,8 +227,27 @@ private:
 
     CallKeys *mKeys;
 
+    RoomCall *mRoomCall;        // or 0 in a call of the older way
+    bool mAnswer;               // there are others in the shared call, or were
+    bool mOneToOne;             // it is over when the other side leaves
+    QString mRingEvent, mPeople;
+    int mLostTimes;
+    struct RoomKey {
+        QString identity;       // empty for ours
+        int index;
+        QByteArray key;
+    };
+
     volatile bool mStop, mMuted, mLoud, mHeld, mRingerMuted, mVideoActive, mVideoWanted;
-    QMutex mMutex;              // for the next four
+    volatile bool mCameraOn;    // pictures of ours can go out
+    volatile bool mShared;      // which kind run() is for
+    volatile bool mSpeak;       // the shared call is one that both are in
+    Speaker *mSpeaker;          // of runShared()
+    volatile bool mSoundIn, mSoundOut; // CallRoom has joined, or has left
+    QMutex mMutex;              // for the rest up to mTurnReady
+    QString mServerUrl, mServerToken;   // for CallRoom, taken by it
+    bool mServerEncrypted;
+    QList<RoomKey> mRoomKeys;   // all of this call, as a new connection needs them again
     QString mTheirs;            // their offer or answer
     QStringList mCandidates;    // more of their addresses
     QString mTurnServer, mTurnUser, mTurnPassword; // the relay, if the server has one

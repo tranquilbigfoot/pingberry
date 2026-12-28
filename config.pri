@@ -69,11 +69,14 @@ config_pri_source_group1 {
         $$quote($$BASEDIR/src/LogFile.cpp) \
         $$quote($$BASEDIR/src/NetworkWatch.cpp) \
         $$quote($$BASEDIR/src/CallLink.cpp) \
+        $$quote($$BASEDIR/src/CallRoom.cpp) \
         $$quote($$BASEDIR/src/VideoReceive.cpp) \
         $$quote($$BASEDIR/src/VideoSend.cpp) \
         $$quote($$BASEDIR/src/VideoWindow.cpp) \
         $$quote($$BASEDIR/src/ChatBackground.cpp) \
         $$quote($$BASEDIR/src/Emoji.cpp) \
+        $$quote($$BASEDIR/src/FrameKeys.cpp) \
+        $$quote($$BASEDIR/src/LockedPicture.cpp) \
         $$quote($$BASEDIR/src/Database.cpp) \
         $$quote($$BASEDIR/src/HubTab.cpp) \
         $$quote($$BASEDIR/src/MatrixApi.cpp) \
@@ -89,6 +92,7 @@ config_pri_source_group1 {
         $$quote($$BASEDIR/src/MediaWorker.cpp) \
         $$quote($$BASEDIR/src/PhotoFile.cpp) \
         $$quote($$BASEDIR/src/PhotoScaler.cpp) \
+        $$quote($$BASEDIR/src/RoomCall.cpp) \
         $$quote($$BASEDIR/src/SasVerification.cpp) \
         $$quote($$BASEDIR/src/TimeZoneData.cpp) \
         $$quote($$BASEDIR/src/TimeZones.cpp) \
@@ -107,6 +111,7 @@ config_pri_source_group1 {
         $$quote($$BASEDIR/src/LogFile.hpp) \
         $$quote($$BASEDIR/src/NetworkWatch.hpp) \
         $$quote($$BASEDIR/src/CallLink.hpp) \
+        $$quote($$BASEDIR/src/CallRoom.hpp) \
         $$quote($$BASEDIR/src/CallSound.hpp) \
         $$quote($$BASEDIR/src/VideoReceive.hpp) \
         $$quote($$BASEDIR/src/VideoSend.hpp) \
@@ -115,6 +120,8 @@ config_pri_source_group1 {
         $$quote($$BASEDIR/src/ChatBackground.hpp) \
         $$quote($$BASEDIR/src/ChatThemes.hpp) \
         $$quote($$BASEDIR/src/Emoji.hpp) \
+        $$quote($$BASEDIR/src/FrameKeys.hpp) \
+        $$quote($$BASEDIR/src/LockedPicture.hpp) \
         $$quote($$BASEDIR/src/Database.hpp) \
         $$quote($$BASEDIR/src/HubTab.hpp) \
         $$quote($$BASEDIR/src/MatrixApi.hpp) \
@@ -131,6 +138,7 @@ config_pri_source_group1 {
         $$quote($$BASEDIR/src/MediaWorker.hpp) \
         $$quote($$BASEDIR/src/PhotoFile.hpp) \
         $$quote($$BASEDIR/src/PhotoScaler.hpp) \
+        $$quote($$BASEDIR/src/RoomCall.hpp) \
         $$quote($$BASEDIR/src/SasEmoji.hpp) \
         $$quote($$BASEDIR/src/SasVerification.hpp) \
         $$quote($$BASEDIR/src/TimeZones.hpp) \

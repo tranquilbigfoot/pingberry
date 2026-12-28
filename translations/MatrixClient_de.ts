@@ -4,113 +4,133 @@
 <context>
     <name>Call</name>
     <message>
-        <location filename="src/Call.cpp" line="636"/>
+        <location filename="src/Call.cpp" line="733"/>
+        <location filename="src/Call.cpp" line="991"/>
         <source>Preparing...</source>
         <translation>Wird vorbereitet...</translation>
     </message>
     <message>
-        <location filename="src/Call.cpp" line="653"/>
-        <location filename="src/Call.cpp" line="775"/>
+        <location filename="src/Call.cpp" line="751"/>
+        <location filename="src/Call.cpp" line="755"/>
+        <location filename="src/Call.cpp" line="886"/>
+        <location filename="src/Call.cpp" line="1051"/>
+        <location filename="src/Call.cpp" line="1093"/>
         <source>Connecting...</source>
         <translation>Wird verbunden...</translation>
     </message>
     <message>
-        <location filename="src/Call.cpp" line="662"/>
-        <location filename="src/Call.cpp" line="786"/>
+        <location filename="src/Call.cpp" line="772"/>
+        <location filename="src/Call.cpp" line="897"/>
+        <location filename="src/Call.cpp" line="1102"/>
         <source>Declined</source>
         <translation>Abgelehnt</translation>
     </message>
     <message>
-        <location filename="src/Call.cpp" line="669"/>
-        <location filename="src/Call.cpp" line="789"/>
-        <location filename="src/Call.cpp" line="823"/>
-        <location filename="src/Call.cpp" line="849"/>
+        <location filename="src/Call.cpp" line="779"/>
+        <location filename="src/Call.cpp" line="900"/>
+        <location filename="src/Call.cpp" line="939"/>
+        <location filename="src/Call.cpp" line="1095"/>
+        <location filename="src/Call.cpp" line="965"/>
         <source>Call ended</source>
         <translation>Anruf beendet</translation>
     </message>
     <message>
-        <location filename="src/Call.cpp" line="706"/>
+        <location filename="src/Call.cpp" line="817"/>
+        <location filename="src/Call.cpp" line="1054"/>
         <source>Calling...</source>
         <translation>Klingelt...</translation>
     </message>
     <message>
-        <location filename="src/Call.cpp" line="752"/>
+        <location filename="src/Call.cpp" line="863"/>
+        <location filename="src/Call.cpp" line="1153"/>
         <source>is calling</source>
         <translation>ruft an</translation>
     </message>
     <message>
-        <location filename="src/Call.cpp" line="755"/>
+        <location filename="src/Call.cpp" line="866"/>
         <source>Calling you with video</source>
         <translation>Ruft dich per Video an</translation>
     </message>
     <message>
-        <location filename="src/Call.cpp" line="755"/>
+        <location filename="src/Call.cpp" line="866"/>
+        <location filename="src/Call.cpp" line="1156"/>
         <source>Calling you</source>
         <translation>Ruft dich an</translation>
     </message>
     <message>
-        <location filename="src/Call.cpp" line="765"/>
-        <location filename="src/Call.cpp" line="784"/>
+        <location filename="src/Call.cpp" line="876"/>
+        <location filename="src/Call.cpp" line="895"/>
+        <location filename="src/Call.cpp" line="1081"/>
         <source>Answered on another device</source>
         <translation>Auf einem anderen Gerät angenommen</translation>
     </message>
     <message>
-        <location filename="src/Call.cpp" line="765"/>
+        <location filename="src/Call.cpp" line="876"/>
+        <location filename="src/Call.cpp" line="1126"/>
         <source>Declined on another device</source>
         <translation>Auf einem anderen Gerät abgelehnt</translation>
     </message>
     <message>
-        <location filename="src/Call.cpp" line="789"/>
-        <location filename="src/Call.cpp" line="790"/>
-        <location filename="src/Call.cpp" line="804"/>
-        <location filename="src/Call.cpp" line="805"/>
+        <location filename="src/Call.cpp" line="900"/>
+        <location filename="src/Call.cpp" line="901"/>
+        <location filename="src/Call.cpp" line="915"/>
+        <location filename="src/Call.cpp" line="916"/>
+        <location filename="src/Call.cpp" line="1083"/>
+        <location filename="src/Call.cpp" line="1084"/>
         <source>Missed call</source>
         <translation>Verpasster Anruf</translation>
     </message>
     <message>
-        <location filename="src/Call.cpp" line="798"/>
+        <location filename="src/Call.cpp" line="909"/>
         <source>The call could not be sent</source>
         <translation>Der Anruf konnte nicht gesendet werden</translation>
     </message>
     <message>
-        <location filename="src/Call.cpp" line="817"/>
+        <location filename="src/Call.cpp" line="921"/>
+        <location filename="src/Call.cpp" line="933"/>
         <source>No answer</source>
         <translation>Keine Antwort</translation>
     </message>
     <message>
-        <location filename="src/Call.cpp" line="850"/>
-        <source>The connection was lost</source>
-        <translation>Die Verbindung ist abgebrochen</translation>
-    </message>
-    <message>
-        <location filename="src/Call.cpp" line="851"/>
+        <location filename="src/Call.cpp" line="967"/>
         <source>No internet connection</source>
         <translation>Keine Internetverbindung</translation>
     </message>
     <message>
-        <location filename="src/Call.cpp" line="852"/>
+        <location filename="src/Call.cpp" line="968"/>
         <source>Could not connect. One of the two networks doesn't let calls through. It may work on another Wi-Fi or on mobile data.</source>
         <translation>Verbindung nicht möglich. Eines der beiden Netze lässt keine Anrufe durch. Vielleicht klappt es in einem anderen WLAN oder über mobile Daten.</translation>
     </message>
     <message>
-        <location filename="src/Call.cpp" line="854"/>
+        <location filename="src/Call.cpp" line="970"/>
         <source>Could not connect. The other side stopped answering, so try again.</source>
         <translation>Verbindung nicht möglich. Die andere Seite antwortet nicht mehr, versuche es noch einmal.</translation>
     </message>
     <message>
-        <location filename="src/Call.cpp" line="855"/>
+        <location filename="src/Call.cpp" line="971"/>
         <source>Could not connect. The other app makes calls that don't work with Pingberry.</source>
         <translation>Verbindung nicht möglich. Die Anrufe der anderen App funktionieren nicht mit Pingberry.</translation>
     </message>
     <message>
-        <location filename="src/Call.cpp" line="856"/>
+        <location filename="src/Call.cpp" line="972"/>
         <source>The call was stopped, as it could not be made secure.</source>
         <translation>Der Anruf wurde beendet, weil er nicht abgesichert werden konnte.</translation>
     </message>
     <message>
-        <location filename="src/Call.cpp" line="857"/>
+        <location filename="src/Call.cpp" line="973"/>
         <source>The call did not work. Try again.</source>
         <translation>Der Anruf hat nicht geklappt. Versuche es noch einmal.</translation>
+    </message>
+    <message>
+        <location filename="src/Call.cpp" line="1140"/>
+        <source>%1 started a call</source>
+        <translation>%1 hat einen Anruf gestartet</translation>
+    </message>
+    <message>
+        <location filename="src/Call.cpp" line="1166"/>
+        <location filename="src/Call.cpp" line="966"/>
+        <source>The connection was lost</source>
+        <translation>Die Verbindung ist abgebrochen</translation>
     </message>
 </context>
 <context>
@@ -234,21 +254,21 @@
     <name>main</name>
     <message>
         <location filename="assets/main.qml" line="89"/>
-        <location filename="assets/main.qml" line="1970"/>
-        <location filename="assets/main.qml" line="8326"/>
+        <location filename="assets/main.qml" line="1995"/>
+        <location filename="assets/main.qml" line="8394"/>
         <source> PM</source>
         <translation> PM</translation>
     </message>
     <message>
         <location filename="assets/main.qml" line="89"/>
-        <location filename="assets/main.qml" line="1970"/>
-        <location filename="assets/main.qml" line="8326"/>
+        <location filename="assets/main.qml" line="1995"/>
+        <location filename="assets/main.qml" line="8394"/>
         <source> AM</source>
         <translation> AM</translation>
     </message>
     <message>
         <location filename="assets/main.qml" line="91"/>
-        <location filename="assets/main.qml" line="7208"/>
+        <location filename="assets/main.qml" line="7275"/>
         <source>Yesterday</source>
         <translation>Gestern</translation>
     </message>
@@ -309,7 +329,7 @@
     </message>
     <message>
         <location filename="assets/main.qml" line="93"/>
-        <location filename="assets/main.qml" line="7209"/>
+        <location filename="assets/main.qml" line="7276"/>
         <source>May</source>
         <translation>Mai</translation>
     </message>
@@ -355,28 +375,28 @@
     </message>
     <message>
         <location filename="assets/main.qml" line="101"/>
-        <location filename="assets/main.qml" line="7606"/>
-        <location filename="assets/main.qml" line="8018"/>
-        <location filename="assets/main.qml" line="9343"/>
+        <location filename="assets/main.qml" line="7674"/>
+        <location filename="assets/main.qml" line="8086"/>
+        <location filename="assets/main.qml" line="9432"/>
         <source>Photo</source>
         <translation>Foto</translation>
     </message>
     <message>
         <location filename="assets/main.qml" line="102"/>
-        <location filename="assets/main.qml" line="9351"/>
+        <location filename="assets/main.qml" line="9440"/>
         <source>Video</source>
         <translation>Video</translation>
     </message>
     <message>
         <location filename="assets/main.qml" line="103"/>
-        <location filename="assets/main.qml" line="2925"/>
-        <location filename="assets/main.qml" line="5137"/>
+        <location filename="assets/main.qml" line="2950"/>
+        <location filename="assets/main.qml" line="5182"/>
         <source>File: %1</source>
         <translation>Datei: %1</translation>
     </message>
     <message>
         <location filename="assets/main.qml" line="104"/>
-        <location filename="assets/main.qml" line="8170"/>
+        <location filename="assets/main.qml" line="8238"/>
         <source>Voice message</source>
         <translation>Sprachnachricht</translation>
     </message>
@@ -402,7 +422,7 @@
     </message>
     <message>
         <location filename="assets/main.qml" line="138"/>
-        <location filename="assets/main.qml" line="1064"/>
+        <location filename="assets/main.qml" line="1071"/>
         <source>Rooms</source>
         <translation>Räume</translation>
     </message>
@@ -427,12 +447,12 @@
         <translation>In den Kontakten des Telefons als %1 gespeichert.</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="488"/>
+        <location filename="assets/main.qml" line="495"/>
         <source>Invited %1.</source>
         <translation>%1 eingeladen.</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="542"/>
+        <location filename="assets/main.qml" line="549"/>
         <source>These devices of your account can't read new messages that you send from this phone, because they are not verified:
 
 %1
@@ -449,395 +469,401 @@ Wenn eines davon deins ist, bestätige es in seiner eigenen App. Wenn du deine V
 Wenn du eines davon nicht kennst, melde es in einer anderen App ab und ändere dein Passwort.</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="591"/>
+        <location filename="assets/main.qml" line="598"/>
         <source>They match</source>
         <translation>Sie stimmen überein</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="591"/>
-        <location filename="assets/main.qml" line="3535"/>
+        <location filename="assets/main.qml" line="598"/>
+        <location filename="assets/main.qml" line="3580"/>
         <source>Accept</source>
         <translation>Akzeptieren</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="592"/>
+        <location filename="assets/main.qml" line="599"/>
         <source>No match</source>
         <translation>Keine Übereinstimmung</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="592"/>
-        <location filename="assets/main.qml" line="3526"/>
+        <location filename="assets/main.qml" line="599"/>
+        <location filename="assets/main.qml" line="3571"/>
         <source>Decline</source>
         <translation>Ablehnen</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="593"/>
-        <location filename="assets/main.qml" line="2351"/>
-        <location filename="assets/main.qml" line="2979"/>
-        <location filename="assets/main.qml" line="3348"/>
-        <location filename="assets/main.qml" line="3368"/>
-        <location filename="assets/main.qml" line="3436"/>
-        <location filename="assets/main.qml" line="3923"/>
-        <location filename="assets/main.qml" line="3974"/>
-        <location filename="assets/main.qml" line="4571"/>
-        <location filename="assets/main.qml" line="4672"/>
-        <location filename="assets/main.qml" line="4904"/>
-        <location filename="assets/main.qml" line="5172"/>
-        <location filename="assets/main.qml" line="5361"/>
-        <location filename="assets/main.qml" line="5409"/>
-        <location filename="assets/main.qml" line="5495"/>
-        <location filename="assets/main.qml" line="5609"/>
-        <location filename="assets/main.qml" line="7612"/>
+        <location filename="assets/main.qml" line="600"/>
+        <location filename="assets/main.qml" line="2376"/>
+        <location filename="assets/main.qml" line="3004"/>
+        <location filename="assets/main.qml" line="3393"/>
+        <location filename="assets/main.qml" line="3413"/>
+        <location filename="assets/main.qml" line="3481"/>
+        <location filename="assets/main.qml" line="3968"/>
+        <location filename="assets/main.qml" line="4019"/>
+        <location filename="assets/main.qml" line="4616"/>
+        <location filename="assets/main.qml" line="4717"/>
+        <location filename="assets/main.qml" line="4949"/>
+        <location filename="assets/main.qml" line="5217"/>
+        <location filename="assets/main.qml" line="5406"/>
+        <location filename="assets/main.qml" line="5454"/>
+        <location filename="assets/main.qml" line="5540"/>
+        <location filename="assets/main.qml" line="5654"/>
+        <location filename="assets/main.qml" line="7680"/>
         <source>Close</source>
         <translation>Schließen</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="593"/>
-        <location filename="assets/main.qml" line="1766"/>
-        <location filename="assets/main.qml" line="1932"/>
-        <location filename="assets/main.qml" line="2018"/>
-        <location filename="assets/main.qml" line="2060"/>
-        <location filename="assets/main.qml" line="2446"/>
-        <location filename="assets/main.qml" line="3390"/>
-        <location filename="assets/main.qml" line="3642"/>
-        <location filename="assets/main.qml" line="3822"/>
-        <location filename="assets/main.qml" line="3935"/>
-        <location filename="assets/main.qml" line="3946"/>
-        <location filename="assets/main.qml" line="4301"/>
-        <location filename="assets/main.qml" line="4367"/>
-        <location filename="assets/main.qml" line="4393"/>
-        <location filename="assets/main.qml" line="4421"/>
-        <location filename="assets/main.qml" line="4503"/>
-        <location filename="assets/main.qml" line="4513"/>
-        <location filename="assets/main.qml" line="4534"/>
-        <location filename="assets/main.qml" line="5679"/>
-        <location filename="assets/main.qml" line="5693"/>
-        <location filename="assets/main.qml" line="7665"/>
-        <location filename="assets/main.qml" line="9308"/>
-        <location filename="assets/main.qml" line="9404"/>
-        <location filename="assets/main.qml" line="9456"/>
-        <location filename="assets/main.qml" line="9477"/>
-        <location filename="assets/main.qml" line="9497"/>
+        <location filename="assets/main.qml" line="600"/>
+        <location filename="assets/main.qml" line="1791"/>
+        <location filename="assets/main.qml" line="1957"/>
+        <location filename="assets/main.qml" line="2043"/>
+        <location filename="assets/main.qml" line="2085"/>
+        <location filename="assets/main.qml" line="2471"/>
+        <location filename="assets/main.qml" line="3435"/>
+        <location filename="assets/main.qml" line="3687"/>
+        <location filename="assets/main.qml" line="3867"/>
+        <location filename="assets/main.qml" line="3980"/>
+        <location filename="assets/main.qml" line="3991"/>
+        <location filename="assets/main.qml" line="4346"/>
+        <location filename="assets/main.qml" line="4412"/>
+        <location filename="assets/main.qml" line="4438"/>
+        <location filename="assets/main.qml" line="4466"/>
+        <location filename="assets/main.qml" line="4548"/>
+        <location filename="assets/main.qml" line="4558"/>
+        <location filename="assets/main.qml" line="4579"/>
+        <location filename="assets/main.qml" line="5724"/>
+        <location filename="assets/main.qml" line="5738"/>
+        <location filename="assets/main.qml" line="5757"/>
+        <location filename="assets/main.qml" line="7733"/>
+        <location filename="assets/main.qml" line="9397"/>
+        <location filename="assets/main.qml" line="9493"/>
+        <location filename="assets/main.qml" line="9545"/>
+        <location filename="assets/main.qml" line="9566"/>
+        <location filename="assets/main.qml" line="9586"/>
         <source>Cancel</source>
         <translation>Abbrechen</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="815"/>
+        <location filename="assets/main.qml" line="822"/>
         <source>[spoiler] </source>
         <translation>[Spoiler] </translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="957"/>
+        <location filename="assets/main.qml" line="964"/>
         <source>Choose from %1</source>
         <translation>Aus %1 auswählen</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="1031"/>
+        <location filename="assets/main.qml" line="1038"/>
         <source>DMs</source>
         <translation>DMs</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="1053"/>
-        <location filename="assets/main.qml" line="1086"/>
-        <location filename="assets/main.qml" line="9065"/>
+        <location filename="assets/main.qml" line="1060"/>
+        <location filename="assets/main.qml" line="1093"/>
+        <location filename="assets/main.qml" line="9154"/>
         <source>Loading...</source>
         <translation>Laden...</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="1099"/>
-        <location filename="assets/main.qml" line="1186"/>
+        <location filename="assets/main.qml" line="1106"/>
+        <location filename="assets/main.qml" line="1193"/>
         <source>Contacts</source>
         <translation>Kontakte</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="1135"/>
+        <location filename="assets/main.qml" line="1142"/>
         <source>No chat yet</source>
         <translation>Noch kein Chat</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="1211"/>
+        <location filename="assets/main.qml" line="1218"/>
         <source>Tap to write a status</source>
         <translation>Tippe, um einen Status zu schreiben</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="1226"/>
+        <location filename="assets/main.qml" line="1233"/>
         <source>People you have direct chats with appear here, and those in the phone's contacts with a Matrix address.</source>
         <translation>Personen, mit denen du direkte Chats hast, erscheinen hier, sowie Personen aus den Kontakten des Telefons mit einer Matrix-Adresse.</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="1258"/>
-        <location filename="assets/main.qml" line="4670"/>
-        <location filename="assets/main.qml" line="9254"/>
+        <location filename="assets/main.qml" line="1265"/>
+        <location filename="assets/main.qml" line="4715"/>
+        <location filename="assets/main.qml" line="9343"/>
         <source>Profile</source>
         <translation>Profil</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="1337"/>
-        <location filename="assets/main.qml" line="1349"/>
+        <location filename="assets/main.qml" line="1344"/>
+        <location filename="assets/main.qml" line="1356"/>
         <source>Settings</source>
         <translation>Einstellungen</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="1360"/>
+        <location filename="assets/main.qml" line="1367"/>
         <source>Your profile</source>
         <translation>Dein Profil</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="1360"/>
+        <location filename="assets/main.qml" line="1367"/>
         <source>Name and picture</source>
         <translation>Name und Bild</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="1361"/>
-        <location filename="assets/main.qml" line="1444"/>
+        <location filename="assets/main.qml" line="1368"/>
+        <location filename="assets/main.qml" line="1451"/>
         <source>Accounts</source>
         <translation>Konten</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="1362"/>
+        <location filename="assets/main.qml" line="1369"/>
         <source>Chats and privacy</source>
         <translation>Chats und Datenschutz</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="1362"/>
+        <location filename="assets/main.qml" line="1369"/>
         <source>What others see, photos, Enter key, reactions</source>
         <translation>Was andere sehen, Fotos, Eingabetaste, Reaktionen</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="1363"/>
+        <location filename="assets/main.qml" line="1370"/>
         <source>Chat theme</source>
         <translation>Chat-Design</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="1363"/>
+        <location filename="assets/main.qml" line="1370"/>
         <source>Message style, colors and background</source>
         <translation>Nachrichtenstil, Farben und Hintergrund</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="1364"/>
-        <location filename="assets/main.qml" line="1680"/>
+        <location filename="assets/main.qml" line="1371"/>
+        <location filename="assets/main.qml" line="1705"/>
         <source>Security</source>
         <translation>Sicherheit</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="1365"/>
-        <location filename="assets/main.qml" line="1774"/>
+        <location filename="assets/main.qml" line="1372"/>
+        <location filename="assets/main.qml" line="1799"/>
         <source>Storage</source>
         <translation>Speicher</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="1365"/>
+        <location filename="assets/main.qml" line="1372"/>
         <source>Downloaded photos, videos and files</source>
         <translation>Heruntergeladene Fotos, Videos und Dateien</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="1366"/>
+        <location filename="assets/main.qml" line="1373"/>
         <source>Help and about</source>
         <translation>Hilfe und Info</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="1366"/>
+        <location filename="assets/main.qml" line="1373"/>
         <source>Hub status and debug log</source>
         <translation>Hub-Status und Debug-Log</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="1458"/>
+        <location filename="assets/main.qml" line="1465"/>
         <source>Only the account in use gets new messages and notifications.</source>
         <translation>Nur das verwendete Konto erhält neue Nachrichten und Benachrichtigungen.</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="1469"/>
+        <location filename="assets/main.qml" line="1476"/>
         <source>Receive messages and calls for all accounts. Uses more battery and data.</source>
         <translation>Nachrichten und Anrufe für alle Konten empfangen. Verbraucht mehr Akku und Datenvolumen.</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="1481"/>
+        <location filename="assets/main.qml" line="1488"/>
         <source>Add account</source>
         <translation>Konto hinzufügen</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="1488"/>
+        <location filename="assets/main.qml" line="1495"/>
         <source>Log out %1</source>
         <translation>%1 abmelden</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="1500"/>
+        <location filename="assets/main.qml" line="1507"/>
         <source>Chats and Privacy</source>
         <translation>Chats und Datenschutz</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="1513"/>
+        <location filename="assets/main.qml" line="1520"/>
         <source>Let others see when I've read their messages</source>
         <translation>Anderen zeigen, wann ich ihre Nachrichten gelesen habe</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="1530"/>
+        <location filename="assets/main.qml" line="1537"/>
         <source>Let others see when I'm online</source>
         <translation>Anderen zeigen, wann ich online bin</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="1547"/>
+        <location filename="assets/main.qml" line="1554"/>
         <source>Let others see when I'm typing</source>
         <translation>Anderen zeigen, wenn ich schreibe</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="1564"/>
+        <location filename="assets/main.qml" line="1571"/>
         <source>Remove location and camera data from photos before sending</source>
         <translation>Standort- und Kameradaten vor dem Senden aus Fotos entfernen</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="1581"/>
+        <location filename="assets/main.qml" line="1588"/>
         <source>Voice and video calls. During a call, the phone or computer of the other person can see your internet address.</source>
         <translation>Sprach- und Videoanrufe. Während eines Anrufs kann das Telefon oder der Computer der anderen Person deine Internetadresse sehen.</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="1599"/>
+        <location filename="assets/main.qml" line="1606"/>
+        <source>Calls that also work with Element X and Sable. Turn this off to call people with older apps.</source>
+        <translation>Anrufe, die auch mit Element X und Sable funktionieren. Schalte dies aus, um Leute mit älteren Apps anzurufen.</translation>
+    </message>
+    <message>
+        <location filename="assets/main.qml" line="1624"/>
         <source>Turn my camera on when I answer a video call</source>
         <translation>Meine Kamera einschalten, wenn ich einen Videoanruf annehme</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="1616"/>
+        <location filename="assets/main.qml" line="1641"/>
         <source>Enter key starts a new line instead of sending</source>
         <translation>Die Eingabetaste startet eine neue Zeile, statt zu senden</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="1633"/>
+        <location filename="assets/main.qml" line="1658"/>
         <source>Show people's display names instead of usernames</source>
         <translation>Anzeigenamen statt Benutzernamen anzeigen</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="1650"/>
+        <location filename="assets/main.qml" line="1675"/>
         <source>In Contacts, show people's usual name and picture instead of the ones for our chat</source>
         <translation>In Kontakten den üblichen Namen und das übliche Bild der Personen anzeigen statt der für unseren Chat</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="1663"/>
+        <location filename="assets/main.qml" line="1688"/>
         <source>Quick reactions</source>
         <translation>Schnellreaktionen</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="1668"/>
+        <location filename="assets/main.qml" line="1693"/>
         <source>Blocked people</source>
         <translation>Blockierte Personen</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="1689"/>
+        <location filename="assets/main.qml" line="1714"/>
         <source>Restore encrypted messages</source>
         <translation>Verschlüsselte Nachrichten wiederherstellen</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="1703"/>
+        <location filename="assets/main.qml" line="1728"/>
         <source>Verify with another device</source>
         <translation>Mit einem anderen Gerät bestätigen</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="1710"/>
+        <location filename="assets/main.qml" line="1735"/>
         <source>Verify with recovery key</source>
         <translation>Mit Wiederherstellungsschlüssel bestätigen</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="1721"/>
+        <location filename="assets/main.qml" line="1746"/>
         <source>Leave out unverified devices of other people</source>
         <translation>Nicht bestätigte Geräte anderer Personen auslassen</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="1733"/>
+        <location filename="assets/main.qml" line="1758"/>
         <source>People who verify their devices can only read your new messages on those they verified. People who never set that up can read them on all of theirs.</source>
         <translation>Personen, die ihre Geräte bestätigen, können deine neuen Nachrichten nur auf den Geräten lesen, die sie bestätigt haben. Personen, die das nie eingerichtet haben, können sie auf allen ihren Geräten lesen.</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="1755"/>
+        <location filename="assets/main.qml" line="1780"/>
         <source>nothing</source>
         <translation>nichts</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="1756"/>
-        <location filename="assets/main.qml" line="8332"/>
+        <location filename="assets/main.qml" line="1781"/>
+        <location filename="assets/main.qml" line="8400"/>
         <source>%1 KB</source>
         <translation>%1 KB</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="1756"/>
-        <location filename="assets/main.qml" line="8333"/>
+        <location filename="assets/main.qml" line="1781"/>
+        <location filename="assets/main.qml" line="8401"/>
         <source>%1 MB</source>
         <translation>%1 MB</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="1763"/>
+        <location filename="assets/main.qml" line="1788"/>
         <source>Delete Copies</source>
         <translation>Kopien löschen</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="1764"/>
+        <location filename="assets/main.qml" line="1789"/>
         <source>Delete everything in Downloads, Pingberry? Other files on the phone and the photos you saved stay.</source>
         <translation>Alles in Downloads, Pingberry löschen? Andere Dateien auf dem Telefon und die von dir gespeicherten Fotos bleiben erhalten.</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="1765"/>
-        <location filename="assets/main.qml" line="5692"/>
-        <location filename="assets/main.qml" line="7781"/>
-        <location filename="assets/main.qml" line="9278"/>
+        <location filename="assets/main.qml" line="1790"/>
+        <location filename="assets/main.qml" line="5737"/>
+        <location filename="assets/main.qml" line="7849"/>
+        <location filename="assets/main.qml" line="9367"/>
         <source>Delete</source>
         <translation>Löschen</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="1781"/>
+        <location filename="assets/main.qml" line="1806"/>
         <source>Downloaded media: %1</source>
         <translation>Heruntergeladene Medien: %1</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="1785"/>
+        <location filename="assets/main.qml" line="1810"/>
         <source>Photos, videos, voice messages and files of this account. They are loaded again when you look at them, as long as the server still has them. What you sent yourself is kept.</source>
         <translation>Fotos, Videos, Sprachnachrichten und Dateien dieses Kontos. Sie werden erneut geladen, wenn du sie ansiehst, solange der Server sie noch hat. Was du selbst gesendet hast, bleibt erhalten.</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="1791"/>
+        <location filename="assets/main.qml" line="1816"/>
         <source>Clear downloaded media</source>
         <translation>Heruntergeladene Medien löschen</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="1802"/>
+        <location filename="assets/main.qml" line="1827"/>
         <source>Copies of opened files: %1</source>
         <translation>Kopien geöffneter Dateien: %1</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="1807"/>
+        <location filename="assets/main.qml" line="1832"/>
         <source>Files and videos that you opened, in Downloads, Pingberry, where other apps can read them. This is for all accounts.</source>
         <translation>Dateien und Videos, die du geöffnet hast, in Downloads, Pingberry, wo andere Apps sie lesen können. Das gilt für alle Konten.</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="1813"/>
+        <location filename="assets/main.qml" line="1838"/>
         <source>Delete copies</source>
         <translation>Kopien löschen</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="1825"/>
+        <location filename="assets/main.qml" line="1850"/>
         <source>Help and About</source>
         <translation>Hilfe und Info</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="1834"/>
+        <location filename="assets/main.qml" line="1859"/>
         <source>Welcome pages</source>
         <translation>Willkommensseiten</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="1841"/>
-        <location filename="assets/main.qml" line="2349"/>
+        <location filename="assets/main.qml" line="1866"/>
+        <location filename="assets/main.qml" line="2374"/>
         <source>Licenses</source>
         <translation>Lizenzen</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="1848"/>
+        <location filename="assets/main.qml" line="1873"/>
         <source>Hub status</source>
         <translation>Hub-Status</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="1858"/>
+        <location filename="assets/main.qml" line="1883"/>
         <source>Debug log</source>
         <translation>Debug-Log</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="1865"/>
+        <location filename="assets/main.qml" line="1890"/>
         <source>Pingberry, a Matrix client for BlackBerry 10
 An independent app, not made by Matrix or BlackBerry.
 
@@ -854,195 +880,195 @@ Mit Teilen von anderen: libolm, h264swdec von Android, Opus, Ogg und opusfile so
 Emoji: Noto Color Emoji, von Google, SIL Open Font License 1.1. Twemoji, von Twitter und anderen Mitwirkenden, CC BY 4.0 (creativecommons.org/licenses/by/4.0), Schriftart für diese App angepasst</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="1899"/>
-        <location filename="assets/main.qml" line="1919"/>
+        <location filename="assets/main.qml" line="1924"/>
+        <location filename="assets/main.qml" line="1944"/>
         <source>Switch account</source>
         <translation>Konto wechseln</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="1971"/>
+        <location filename="assets/main.qml" line="1996"/>
         <source>%1 tomorrow</source>
         <translation>%1 morgen</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="1986"/>
+        <location filename="assets/main.qml" line="2011"/>
         <source>Mute %1</source>
         <translation>%1 stummschalten</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="1991"/>
+        <location filename="assets/main.qml" line="2016"/>
         <source>Muted until %1.</source>
         <translation>Stummgeschaltet bis %1.</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="1991"/>
+        <location filename="assets/main.qml" line="2016"/>
         <source>Only on this phone. New messages are still counted.</source>
         <translation>Nur auf diesem Telefon. Neue Nachrichten werden weiterhin gezählt.</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="1997"/>
+        <location filename="assets/main.qml" line="2022"/>
         <source>For 1 hour</source>
         <translation>Für 1 Stunde</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="2002"/>
+        <location filename="assets/main.qml" line="2027"/>
         <source>For 8 hours</source>
         <translation>Für 8 Stunden</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="2007"/>
+        <location filename="assets/main.qml" line="2032"/>
         <source>Until 8 in the morning</source>
         <translation>Bis 8 Uhr morgens</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="2013"/>
-        <location filename="assets/main.qml" line="3330"/>
+        <location filename="assets/main.qml" line="2038"/>
+        <location filename="assets/main.qml" line="3375"/>
         <source>Unmute</source>
         <translation>Stummschaltung aufheben</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="2057"/>
+        <location filename="assets/main.qml" line="2082"/>
         <source>Verify Device</source>
         <translation>Gerät bestätigen</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="2147"/>
+        <location filename="assets/main.qml" line="2172"/>
         <source>%1 (in use)</source>
         <translation>%1 (in Verwendung)</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="2153"/>
+        <location filename="assets/main.qml" line="2178"/>
         <source>%1  (%2 new)</source>
         <translation>%1  (%2 neu)</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="2225"/>
+        <location filename="assets/main.qml" line="2250"/>
         <source>Welcome to Pingberry</source>
         <translation>Willkommen bei Pingberry</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="2226"/>
+        <location filename="assets/main.qml" line="2251"/>
         <source>Chat, call and share photos over Matrix, on your BlackBerry. Swipe, or tap Next, for a quick look around.</source>
         <translation>Chatten, anrufen und Fotos über Matrix teilen, auf deinem BlackBerry. Wische oder tippe auf Weiter, um einen kurzen Rundblick zu bekommen.</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="2227"/>
+        <location filename="assets/main.qml" line="2252"/>
         <source>Your Matrix account</source>
         <translation>Dein Matrix-Konto</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="2228"/>
+        <location filename="assets/main.qml" line="2253"/>
         <source>Matrix is an open network with many servers, a bit like email. Use an account that you have, or get a Pingberry PIN: your phone's PIN becomes your address.</source>
         <translation>Matrix ist ein offenes Netzwerk mit vielen Servern, ähnlich wie E-Mail. Verwende ein Konto, das du hast, oder hol dir eine Pingberry-PIN: Die PIN deines Telefons wird zu deiner Adresse.</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="2229"/>
+        <location filename="assets/main.qml" line="2254"/>
         <source>Private chats</source>
         <translation>Private Chats</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="2230"/>
+        <location filename="assets/main.qml" line="2255"/>
         <source>Only the people in an encrypted chat can read it, not the servers. On this phone, messages are stored without encryption, so protect it with a password.</source>
         <translation>Nur die Personen in einem verschlüsselten Chat können ihn lesen, nicht die Server. Auf diesem Telefon werden Nachrichten unverschlüsselt gespeichert, schütze es also mit einem Passwort.</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="2231"/>
+        <location filename="assets/main.qml" line="2256"/>
         <source>Make it yours</source>
         <translation>Mach es zu deinem</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="2232"/>
+        <location filename="assets/main.qml" line="2257"/>
         <source>Choose cards or bubbles, colors, a background and emoji in Settings, Chat theme. And if someone needs a nudge, send a PING!!!</source>
         <translation>Wähle Karten oder Blasen, Farben, einen Hintergrund und Emoji in den Einstellungen, Chat-Design. Und wenn jemand einen Anstupser braucht, sende ein PING!!!</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="2233"/>
+        <location filename="assets/main.qml" line="2258"/>
         <source>Voice and video calls</source>
         <translation>Sprach- und Videoanrufe</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="2234"/>
+        <location filename="assets/main.qml" line="2259"/>
         <source>Call from a chat with one person. When you answer, your camera is off at first. During a call, the other device can see your internet address.</source>
         <translation>Rufe aus einem Chat mit einer Person an. Wenn du annimmst, ist deine Kamera zunächst aus. Während eines Anrufs kann das andere Gerät deine Internetadresse sehen.</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="2235"/>
+        <location filename="assets/main.qml" line="2260"/>
         <source>Keep it minimised</source>
         <translation>Lass es minimiert</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="2236"/>
+        <location filename="assets/main.qml" line="2261"/>
         <source>Messages and calls only arrive while Pingberry is open or minimised, so don't close it. These pages are also in Settings, Help and about.</source>
         <translation>Nachrichten und Anrufe kommen nur an, solange Pingberry geöffnet oder minimiert ist, schließe es also nicht. Diese Seiten findest du auch in den Einstellungen, Hilfe und Info.</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="2316"/>
-        <location filename="assets/main.qml" line="2473"/>
-        <location filename="assets/main.qml" line="2590"/>
-        <location filename="assets/main.qml" line="2790"/>
+        <location filename="assets/main.qml" line="2341"/>
+        <location filename="assets/main.qml" line="2498"/>
+        <location filename="assets/main.qml" line="2615"/>
+        <location filename="assets/main.qml" line="2815"/>
         <source>Back</source>
         <translation>Zurück</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="2316"/>
+        <location filename="assets/main.qml" line="2341"/>
         <source>Skip</source>
         <translation>Überspringen</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="2325"/>
+        <location filename="assets/main.qml" line="2350"/>
         <source>Next</source>
         <translation>Weiter</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="2326"/>
-        <location filename="assets/main.qml" line="4078"/>
-        <location filename="assets/main.qml" line="5316"/>
+        <location filename="assets/main.qml" line="2351"/>
+        <location filename="assets/main.qml" line="4123"/>
+        <location filename="assets/main.qml" line="5361"/>
         <source>Done</source>
         <translation>Fertig</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="2326"/>
+        <location filename="assets/main.qml" line="2351"/>
         <source>Get started</source>
         <translation>Loslegen</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="2410"/>
+        <location filename="assets/main.qml" line="2435"/>
         <source>Add an account</source>
         <translation>Konto hinzufügen</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="2410"/>
+        <location filename="assets/main.qml" line="2435"/>
         <source>Let's get you chatting</source>
         <translation>Lass uns mit dem Chatten anfangen</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="2419"/>
+        <location filename="assets/main.qml" line="2444"/>
         <source>Get a Pingberry PIN</source>
         <translation>Hol dir eine Pingberry-PIN</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="2425"/>
+        <location filename="assets/main.qml" line="2450"/>
         <source>New to Matrix? Your phone's PIN becomes your address.</source>
         <translation>Neu bei Matrix? Die PIN deines Telefons wird zu deiner Adresse.</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="2432"/>
-        <location filename="assets/main.qml" line="2545"/>
+        <location filename="assets/main.qml" line="2457"/>
+        <location filename="assets/main.qml" line="2570"/>
         <source>I have a Matrix account</source>
         <translation>Ich habe ein Matrix-Konto</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="2438"/>
+        <location filename="assets/main.qml" line="2463"/>
         <source>Log in with your address and password, on any server.</source>
         <translation>Melde dich mit deiner Adresse und deinem Passwort an, auf jedem Server.</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="2471"/>
+        <location filename="assets/main.qml" line="2496"/>
         <source>Your Pingberry PIN</source>
         <translation>Deine Pingberry-PIN</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="2515"/>
+        <location filename="assets/main.qml" line="2540"/>
         <source>This is the PIN of your phone. Friends on Pingberry only need the PIN to find you, and people on other servers use the whole address.
 
 Everyone you write to can see it. It can't be changed later, and stays yours when you change phones.
@@ -1055,118 +1081,118 @@ Jeder, dem du schreibst, kann sie sehen. Sie kann später nicht geändert werden
 Du brauchst einen Einladungscode, um dich anzumelden.</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="2516"/>
+        <location filename="assets/main.qml" line="2541"/>
         <source>Pingberry can't read your phone's PIN. Allow it in the phone's Settings, under Security and Privacy, Application Permissions, Pingberry. Then come back here.</source>
         <translation>Pingberry kann die PIN deines Telefons nicht lesen. Erlaube es in den Einstellungen des Telefons unter Sicherheit und Datenschutz, Anwendungsberechtigungen, Pingberry. Komm dann hierher zurück.</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="2526"/>
+        <location filename="assets/main.qml" line="2551"/>
         <source>Pingberry PINs aren't available yet. Until then, you can use an account on another Matrix server.</source>
         <translation>Pingberry-PINs sind noch nicht verfügbar. Bis dahin kannst du ein Konto auf einem anderen Matrix-Server verwenden.</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="2527"/>
+        <location filename="assets/main.qml" line="2552"/>
         <source>Could not reach pingberry.online. Check your connection and try again.</source>
         <translation>pingberry.online konnte nicht erreicht werden. Prüfe deine Verbindung und versuche es erneut.</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="2534"/>
+        <location filename="assets/main.qml" line="2559"/>
         <source>Use this PIN</source>
         <translation>Diese PIN verwenden</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="2540"/>
-        <location filename="assets/main.qml" line="2755"/>
-        <location filename="assets/main.qml" line="3922"/>
-        <location filename="assets/main.qml" line="7769"/>
+        <location filename="assets/main.qml" line="2565"/>
+        <location filename="assets/main.qml" line="2780"/>
+        <location filename="assets/main.qml" line="3967"/>
+        <location filename="assets/main.qml" line="7837"/>
         <source>Try again</source>
         <translation>Erneut versuchen</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="2580"/>
+        <location filename="assets/main.qml" line="2605"/>
         <source>Enter your invite code first.</source>
         <translation>Gib zuerst deinen Einladungscode ein.</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="2581"/>
+        <location filename="assets/main.qml" line="2606"/>
         <source>The password needs at least 10 characters.</source>
         <translation>Das Passwort braucht mindestens 10 Zeichen.</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="2582"/>
-        <location filename="assets/main.qml" line="2660"/>
+        <location filename="assets/main.qml" line="2607"/>
+        <location filename="assets/main.qml" line="2685"/>
         <source>The two passwords are not the same.</source>
         <translation>Die beiden Passwörter sind nicht gleich.</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="2583"/>
+        <location filename="assets/main.qml" line="2608"/>
         <source>Please accept the rules first.</source>
         <translation>Bitte akzeptiere zuerst die Regeln.</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="2588"/>
+        <location filename="assets/main.qml" line="2613"/>
         <source>Sign Up</source>
         <translation>Registrieren</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="2612"/>
+        <location filename="assets/main.qml" line="2637"/>
         <source>Invite code</source>
         <translation>Einladungscode</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="2615"/>
+        <location filename="assets/main.qml" line="2640"/>
         <source>From whoever invited you</source>
         <translation>Von der Person, die dich eingeladen hat</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="2622"/>
+        <location filename="assets/main.qml" line="2647"/>
         <source>Password for PIN %1</source>
         <translation>Passwort für PIN %1</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="2625"/>
+        <location filename="assets/main.qml" line="2650"/>
         <source>At least 10 characters</source>
         <translation>Mindestens 10 Zeichen</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="2632"/>
+        <location filename="assets/main.qml" line="2657"/>
         <source>The same again</source>
         <translation>Dasselbe noch einmal</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="2635"/>
-        <location filename="assets/main.qml" line="2835"/>
-        <location filename="assets/main.qml" line="2838"/>
+        <location filename="assets/main.qml" line="2660"/>
+        <location filename="assets/main.qml" line="2860"/>
+        <location filename="assets/main.qml" line="2863"/>
         <source>Password</source>
         <translation>Passwort</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="2646"/>
+        <location filename="assets/main.qml" line="2671"/>
         <source>No spam, no harassment, nothing illegal. Accounts that break these rules are closed. If I forget my password, only whoever runs the server can help. I accept this.</source>
         <translation>Kein Spam, keine Belästigung, nichts Illegales. Konten, die gegen diese Regeln verstoßen, werden geschlossen. Wenn ich mein Passwort vergesse, kann nur helfen, wer den Server betreibt. Ich akzeptiere das.</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="2667"/>
+        <location filename="assets/main.qml" line="2692"/>
         <source>One moment...</source>
         <translation>Einen Moment...</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="2667"/>
+        <location filename="assets/main.qml" line="2692"/>
         <source>Get my PIN</source>
         <translation>Meine PIN holen</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="2704"/>
+        <location filename="assets/main.qml" line="2729"/>
         <source>Your Recovery Key</source>
         <translation>Dein Wiederherstellungsschlüssel</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="2728"/>
+        <location filename="assets/main.qml" line="2753"/>
         <source>Your account is ready. Making your keys...</source>
         <translation>Dein Konto ist bereit. Deine Schlüssel werden erstellt...</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="2730"/>
+        <location filename="assets/main.qml" line="2755"/>
         <source>Saved in Documents as %1.
 
 Copy it off your phone soon: if you lose the phone, you lose the file with it. Other apps on the phone can read it too.</source>
@@ -1175,359 +1201,369 @@ Copy it off your phone soon: if you lose the phone, you lose the file with it. O
 Kopiere die Datei bald von deinem Telefon: Wenn du das Telefon verlierst, ist auch die Datei weg. Andere Apps auf dem Telefon können sie ebenfalls lesen.</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="2731"/>
+        <location filename="assets/main.qml" line="2756"/>
         <source>With this key you can read your encrypted messages on a new phone. Nobody can give you another one, also not Pingberry.</source>
         <translation>Mit diesem Schlüssel kannst du deine verschlüsselten Nachrichten auf einem neuen Telefon lesen. Niemand kann dir einen anderen geben, auch Pingberry nicht.</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="2761"/>
-        <location filename="assets/main.qml" line="3452"/>
+        <location filename="assets/main.qml" line="2786"/>
+        <location filename="assets/main.qml" line="3497"/>
         <source>Save as a file</source>
         <translation>Als Datei speichern</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="2761"/>
+        <location filename="assets/main.qml" line="2786"/>
         <source>Save again</source>
         <translation>Erneut speichern</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="2765"/>
+        <location filename="assets/main.qml" line="2790"/>
         <source>The file could not be saved. Is there enough space on the phone?</source>
         <translation>Die Datei konnte nicht gespeichert werden. Ist genug Speicherplatz auf dem Telefon frei?</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="2771"/>
+        <location filename="assets/main.qml" line="2796"/>
         <source>Continue</source>
         <translation>Fortfahren</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="2788"/>
+        <location filename="assets/main.qml" line="2813"/>
         <source>Log In</source>
         <translation>Anmelden</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="2824"/>
+        <location filename="assets/main.qml" line="2849"/>
         <source>Homeserver</source>
         <translation>Homeserver</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="2830"/>
+        <location filename="assets/main.qml" line="2855"/>
         <source>Username</source>
         <translation>Benutzername</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="2847"/>
+        <location filename="assets/main.qml" line="2872"/>
         <source>Logging in...</source>
         <translation>Anmeldung läuft...</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="2847"/>
+        <location filename="assets/main.qml" line="2872"/>
         <source>Login</source>
         <translation>Anmelden</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="2866"/>
+        <location filename="assets/main.qml" line="2891"/>
         <source>Encryption Setup</source>
         <translation>Verschlüsselung einrichten</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="2876"/>
+        <location filename="assets/main.qml" line="2901"/>
         <source>To read your encrypted messages, set up your encryption keys. You can do this later in Settings, Security.</source>
         <translation>Um deine verschlüsselten Nachrichten zu lesen, richte deine Verschlüsselungsschlüssel ein. Das kannst du später in den Einstellungen, Sicherheit tun.</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="2880"/>
+        <location filename="assets/main.qml" line="2905"/>
         <source>Compare emoji with another device</source>
         <translation>Emoji mit einem anderen Gerät vergleichen</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="2885"/>
+        <location filename="assets/main.qml" line="2910"/>
         <source>I have a recovery key</source>
         <translation>Ich habe einen Wiederherstellungsschlüssel</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="2890"/>
+        <location filename="assets/main.qml" line="2915"/>
         <source>I have a key backup file</source>
         <translation>Ich habe eine Schlüssel-Backup-Datei</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="2899"/>
+        <location filename="assets/main.qml" line="2924"/>
         <source>Skip for now</source>
         <translation>Vorerst überspringen</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="2917"/>
+        <location filename="assets/main.qml" line="2942"/>
         <source>Import Key Backup</source>
         <translation>Schlüssel-Backup importieren</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="2921"/>
+        <location filename="assets/main.qml" line="2946"/>
         <source>Select your exported Matrix key backup (.txt) and enter its passphrase.</source>
         <translation>Wähle dein exportiertes Matrix-Schlüssel-Backup (.txt) aus und gib seine Passphrase ein.</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="2925"/>
+        <location filename="assets/main.qml" line="2950"/>
         <source>Select backup file</source>
         <translation>Backup-Datei auswählen</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="2934"/>
+        <location filename="assets/main.qml" line="2959"/>
         <source>Passphrase for .txt backup</source>
         <translation>Passphrase für .txt-Backup</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="2941"/>
+        <location filename="assets/main.qml" line="2966"/>
         <source>Import</source>
         <translation>Importieren</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="2977"/>
+        <location filename="assets/main.qml" line="3002"/>
         <source>Hub Status</source>
         <translation>Hub-Status</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="2983"/>
-        <location filename="assets/main.qml" line="3440"/>
+        <location filename="assets/main.qml" line="3008"/>
+        <location filename="assets/main.qml" line="3485"/>
         <source>Refresh</source>
         <translation>Aktualisieren</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="3108"/>
+        <location filename="assets/main.qml" line="3135"/>
         <source>On hold</source>
         <translation>In der Warteschleife</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="3109"/>
+        <location filename="assets/main.qml" line="3136"/>
         <source>Starting the camera...</source>
         <translation>Kamera wird gestartet...</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="3110"/>
+        <location filename="assets/main.qml" line="3137"/>
         <source>The camera stopped</source>
         <translation>Die Kamera ist ausgefallen</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="3111"/>
+        <location filename="assets/main.qml" line="3138"/>
         <source>Muted  %1</source>
         <translation>Stummgeschaltet  %1</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="3119"/>
-        <location filename="assets/main.qml" line="3209"/>
+        <location filename="assets/main.qml" line="3146"/>
+        <location filename="assets/main.qml" line="3247"/>
         <source>Not encrypted: the server could listen in</source>
         <translation>Nicht verschlüsselt: Der Server könnte mithören</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="3199"/>
+        <location filename="assets/main.qml" line="3226"/>
         <source>%1  On hold during a phone call</source>
         <translation>%1  In der Warteschleife während eines Telefonats</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="3199"/>
+        <location filename="assets/main.qml" line="3226"/>
         <source>%1  Muted</source>
         <translation>%1  Stummgeschaltet</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="3199"/>
+        <location filename="assets/main.qml" line="3226"/>
         <source>Incoming video call to %1</source>
         <translation>Eingehender Videoanruf an %1</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="3199"/>
+        <location filename="assets/main.qml" line="3226"/>
         <source>Incoming call to %1</source>
         <translation>Eingehender Anruf an %1</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="3199"/>
+        <location filename="assets/main.qml" line="3226"/>
         <source>Incoming video call</source>
         <translation>Eingehender Videoanruf</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="3199"/>
+        <location filename="assets/main.qml" line="3226"/>
         <source>Incoming call</source>
         <translation>Eingehender Anruf</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="3218"/>
+        <location filename="assets/main.qml" line="3236"/>
+        <source>With %1</source>
+        <translation>Mit %1</translation>
+    </message>
+    <message>
+        <location filename="assets/main.qml" line="3256"/>
         <source>Your camera turns on when they answer</source>
         <translation>Deine Kamera schaltet sich ein, wenn die andere Person abhebt</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="3219"/>
+        <location filename="assets/main.qml" line="3257"/>
         <source>Your camera turns on when you answer</source>
         <translation>Deine Kamera schaltet sich ein, wenn du abhebst</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="3219"/>
+        <location filename="assets/main.qml" line="3257"/>
         <source>Your camera stays off until you turn it on</source>
         <translation>Deine Kamera bleibt aus, bis du sie einschaltest</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="3330"/>
+        <location filename="assets/main.qml" line="3365"/>
+        <source>Turn on the camera</source>
+        <translation>Kamera einschalten</translation>
+    </message>
+    <message>
+        <location filename="assets/main.qml" line="3375"/>
         <source>Mute</source>
         <translation>Stummschalten</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="3335"/>
+        <location filename="assets/main.qml" line="3380"/>
         <source>Earpiece</source>
         <translation>Hörer</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="3335"/>
+        <location filename="assets/main.qml" line="3380"/>
         <source>Speaker</source>
         <translation>Lautsprecher</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="3340"/>
+        <location filename="assets/main.qml" line="3385"/>
         <source>Hang up</source>
         <translation>Auflegen</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="3358"/>
+        <location filename="assets/main.qml" line="3403"/>
         <source>Leave a voice message</source>
         <translation>Eine Sprachnachricht hinterlassen</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="3363"/>
+        <location filename="assets/main.qml" line="3408"/>
         <source>Write a message</source>
         <translation>Nachricht schreiben</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="3379"/>
-        <location filename="assets/main.qml" line="9493"/>
+        <location filename="assets/main.qml" line="3424"/>
+        <location filename="assets/main.qml" line="9582"/>
         <source>Recording  %1</source>
         <translation>Aufnahme  %1</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="3385"/>
+        <location filename="assets/main.qml" line="3430"/>
         <source>Stop and send</source>
         <translation>Stoppen und senden</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="3434"/>
+        <location filename="assets/main.qml" line="3479"/>
         <source>Debug Log</source>
         <translation>Debug-Log</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="3462"/>
+        <location filename="assets/main.qml" line="3507"/>
         <source>Choose a Photo</source>
         <translation>Foto auswählen</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="3535"/>
+        <location filename="assets/main.qml" line="3580"/>
         <source>Please wait</source>
         <translation>Bitte warten</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="3640"/>
-        <location filename="assets/main.qml" line="5859"/>
+        <location filename="assets/main.qml" line="3685"/>
+        <location filename="assets/main.qml" line="5916"/>
         <source>New DM</source>
         <translation>Neue DM</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="3640"/>
-        <location filename="assets/main.qml" line="4044"/>
-        <location filename="assets/main.qml" line="5859"/>
-        <location filename="assets/main.qml" line="6624"/>
+        <location filename="assets/main.qml" line="3685"/>
+        <location filename="assets/main.qml" line="4089"/>
+        <location filename="assets/main.qml" line="5916"/>
+        <location filename="assets/main.qml" line="6691"/>
         <source>Join Room</source>
         <translation>Raum beitreten</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="3651"/>
+        <location filename="assets/main.qml" line="3696"/>
         <source>Enter someone's PIN, like 2BF1C34A, their address if they are on another server, or a name to search for.</source>
         <translation>Gib die PIN einer Person ein, wie 2BF1C34A, ihre Adresse, wenn sie auf einem anderen Server ist, oder einen Namen, nach dem du suchen möchtest.</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="3653"/>
+        <location filename="assets/main.qml" line="3698"/>
         <source>Enter someone's address, like @name:example.org, or a name to search for.</source>
         <translation>Gib die Adresse einer Person ein, wie @name:example.org, oder einen Namen, nach dem du suchen möchtest.</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="3654"/>
+        <location filename="assets/main.qml" line="3699"/>
         <source>Enter a room's address, like #room:example.org, paste a matrix.to link, or search for public rooms on your server.</source>
         <translation>Gib die Adresse eines Raums ein, wie #room:example.org, füge einen matrix.to-Link ein oder suche nach öffentlichen Räumen auf deinem Server.</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="3672"/>
-        <location filename="assets/main.qml" line="3866"/>
+        <location filename="assets/main.qml" line="3717"/>
+        <location filename="assets/main.qml" line="3911"/>
         <source>Search</source>
         <translation>Suchen</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="3672"/>
+        <location filename="assets/main.qml" line="3717"/>
         <source>Start chat</source>
         <translation>Chat starten</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="3672"/>
+        <location filename="assets/main.qml" line="3717"/>
         <source>Join room</source>
         <translation>Raum beitreten</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="3723"/>
+        <location filename="assets/main.qml" line="3768"/>
         <source>Remove</source>
         <translation>Entfernen</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="3811"/>
+        <location filename="assets/main.qml" line="3856"/>
         <source>Tap Add for the person you typed, or clear the field.</source>
         <translation>Tippe auf Hinzufügen für die Person, die du eingegeben hast, oder leere das Feld.</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="3820"/>
-        <location filename="assets/main.qml" line="3933"/>
-        <location filename="assets/main.qml" line="5865"/>
-        <location filename="assets/main.qml" line="6593"/>
+        <location filename="assets/main.qml" line="3865"/>
+        <location filename="assets/main.qml" line="3978"/>
+        <location filename="assets/main.qml" line="5922"/>
+        <location filename="assets/main.qml" line="6660"/>
         <source>New Room</source>
         <translation>Neuer Raum</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="3826"/>
+        <location filename="assets/main.qml" line="3871"/>
         <source>Create</source>
         <translation>Erstellen</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="3834"/>
+        <location filename="assets/main.qml" line="3879"/>
         <source>Name</source>
         <translation>Name</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="3837"/>
+        <location filename="assets/main.qml" line="3882"/>
         <source>What is it about?</source>
         <translation>Worum geht es?</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="3844"/>
+        <location filename="assets/main.qml" line="3889"/>
         <source>Invite people by PIN, address or name</source>
         <translation>Personen per PIN, Adresse oder Name einladen</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="3844"/>
+        <location filename="assets/main.qml" line="3889"/>
         <source>Invite people by address or name</source>
         <translation>Personen per Adresse oder Name einladen</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="3866"/>
+        <location filename="assets/main.qml" line="3911"/>
         <source>Add</source>
         <translation>Hinzufügen</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="3896"/>
+        <location filename="assets/main.qml" line="3941"/>
         <source>Encrypted. This can't be turned off later.</source>
         <translation>Verschlüsselt. Das kann später nicht deaktiviert werden.</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="3909"/>
+        <location filename="assets/main.qml" line="3954"/>
         <source>Only people who are invited can join. With just one other person, it is listed among your DMs.</source>
         <translation>Nur eingeladene Personen können beitreten. Mit nur einer anderen Person wird er bei deinen DMs aufgelistet.</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="3920"/>
+        <location filename="assets/main.qml" line="3965"/>
         <source>Encryption Keys</source>
         <translation>Verschlüsselungsschlüssel</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="3921"/>
+        <location filename="assets/main.qml" line="3966"/>
         <source>The encryption keys of this account can't be opened, so it is not receiving messages. Nothing was deleted. Try again, or restart the phone.
 
 If that doesn't help, log out and log in again. For your old messages you then need your recovery key.</source>
@@ -1536,154 +1572,154 @@ If that doesn't help, log out and log in again. For your old messages you then n
 Wenn das nicht hilft, melde dich ab und wieder an. Für deine alten Nachrichten brauchst du dann deinen Wiederherstellungsschlüssel.</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="3934"/>
-        <location filename="assets/main.qml" line="3945"/>
+        <location filename="assets/main.qml" line="3979"/>
+        <location filename="assets/main.qml" line="3990"/>
         <source>Join</source>
         <translation>Beitreten</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="4016"/>
+        <location filename="assets/main.qml" line="4061"/>
         <source>Space, </source>
         <translation>Space, </translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="4017"/>
+        <location filename="assets/main.qml" line="4062"/>
         <source>%1 member</source>
         <translation>%1 Mitglied</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="4017"/>
+        <location filename="assets/main.qml" line="4062"/>
         <source>%1 members</source>
         <translation>%1 Mitglieder</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="4018"/>
+        <location filename="assets/main.qml" line="4063"/>
         <source>, needs an invite</source>
         <translation>, nur mit Einladung</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="4040"/>
+        <location filename="assets/main.qml" line="4085"/>
         <source>Someone has to invite you to %1 first.</source>
         <translation>Jemand muss dich zuerst zu %1 einladen.</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="4044"/>
+        <location filename="assets/main.qml" line="4089"/>
         <source>Join Space</source>
         <translation>Space beitreten</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="4045"/>
-        <location filename="assets/main.qml" line="6627"/>
+        <location filename="assets/main.qml" line="4090"/>
+        <location filename="assets/main.qml" line="6694"/>
         <source>Join %1?</source>
         <translation>%1 beitreten?</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="4076"/>
+        <location filename="assets/main.qml" line="4121"/>
         <source>Chat Theme</source>
         <translation>Chat-Design</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="4118"/>
+        <location filename="assets/main.qml" line="4163"/>
         <source>How does this look? 😀</source>
         <translation>Wie sieht das aus? 😀</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="4119"/>
+        <location filename="assets/main.qml" line="4164"/>
         <source>10:24 AM</source>
         <translation>10:24 AM</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="4132"/>
+        <location filename="assets/main.qml" line="4177"/>
         <source>Easy to read 👍</source>
         <translation>Leicht zu lesen 👍</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="4133"/>
+        <location filename="assets/main.qml" line="4178"/>
         <source>10:25 AM</source>
         <translation>10:25 AM</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="4159"/>
+        <location filename="assets/main.qml" line="4204"/>
         <source>Messages</source>
         <translation>Nachrichten</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="4168"/>
+        <location filename="assets/main.qml" line="4213"/>
         <source>Native</source>
         <translation>Nativ</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="4169"/>
+        <location filename="assets/main.qml" line="4214"/>
         <source>Modern</source>
         <translation>Modern</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="4175"/>
+        <location filename="assets/main.qml" line="4220"/>
         <source>Emoji</source>
         <translation>Emoji</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="4203"/>
+        <location filename="assets/main.qml" line="4248"/>
         <source>Titles, messages, buttons and tabs</source>
         <translation>Titel, Nachrichten, Schaltflächen und Tabs</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="4218"/>
+        <location filename="assets/main.qml" line="4263"/>
         <source>Background</source>
         <translation>Hintergrund</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="4233"/>
+        <location filename="assets/main.qml" line="4278"/>
         <source>Preparing photo...</source>
         <translation>Foto wird vorbereitet...</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="4233"/>
+        <location filename="assets/main.qml" line="4278"/>
         <source>Choose a photo</source>
         <translation>Foto auswählen</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="4240"/>
+        <location filename="assets/main.qml" line="4285"/>
         <source>Photos are dimmed to keep messages readable. The theme is used in all chats of this account, and only you can see it.</source>
         <translation>Fotos werden abgedunkelt, damit die Nachrichten lesbar bleiben. Das Design wird in allen Chats dieses Kontos verwendet, und nur du kannst es sehen.</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="4299"/>
+        <location filename="assets/main.qml" line="4344"/>
         <source>Recovery Key</source>
         <translation>Wiederherstellungsschlüssel</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="4310"/>
+        <location filename="assets/main.qml" line="4355"/>
         <source>Enter the recovery key you saved when you set up key backup in Element. Older versions call it a Security Key.</source>
         <translation>Gib den Wiederherstellungsschlüssel ein, den du beim Einrichten des Schlüssel-Backups in Element gespeichert hast. Ältere Versionen nennen ihn Sicherheitsschlüssel.</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="4325"/>
+        <location filename="assets/main.qml" line="4370"/>
         <source>Restoring...</source>
         <translation>Wiederherstellen...</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="4325"/>
+        <location filename="assets/main.qml" line="4370"/>
         <source>Restore</source>
         <translation>Wiederherstellen</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="4365"/>
+        <location filename="assets/main.qml" line="4410"/>
         <source>Log Out</source>
         <translation>Abmelden</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="4366"/>
+        <location filename="assets/main.qml" line="4411"/>
         <source>Log out</source>
         <translation>Abmelden</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="4372"/>
+        <location filename="assets/main.qml" line="4417"/>
         <source>Log out %1? Its messages and encryption keys will be deleted from this phone, and your other devices will no longer list this session.</source>
         <translation>%1 abmelden? Seine Nachrichten und Verschlüsselungsschlüssel werden von diesem Telefon gelöscht, und deine anderen Geräte zeigen diese Sitzung nicht mehr an.</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="4373"/>
+        <location filename="assets/main.qml" line="4418"/>
         <source>
 
 %1 message key is not in your key backup yet. The messages they are for may stay locked for good. Settings shows when all are backed up.</source>
@@ -1692,7 +1728,7 @@ Wenn das nicht hilft, melde dich ab und wieder an. Für deine alten Nachrichten 
 %1 Nachrichtenschlüssel ist noch nicht in deinem Schlüssel-Backup. Die zugehörigen Nachrichten bleiben möglicherweise für immer verschlossen. In den Einstellungen siehst du, wann alle gesichert sind.</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="4373"/>
+        <location filename="assets/main.qml" line="4418"/>
         <source>
 
 %1 message keys are not in your key backup yet. The messages they are for may stay locked for good. Settings shows when all are backed up.</source>
@@ -1701,7 +1737,7 @@ Wenn das nicht hilft, melde dich ab und wieder an. Für deine alten Nachrichten 
 %1 Nachrichtenschlüssel sind noch nicht in deinem Schlüssel-Backup. Die zugehörigen Nachrichten bleiben möglicherweise für immer verschlossen. In den Einstellungen siehst du, wann alle gesichert sind.</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="4375"/>
+        <location filename="assets/main.qml" line="4420"/>
         <source>
 
 This phone has no recovery key for this account. Unless you have the key yourself, or another device that is logged in, you will not be able to read your old encrypted messages again.</source>
@@ -1710,418 +1746,418 @@ This phone has no recovery key for this account. Unless you have the key yoursel
 Dieses Telefon hat keinen Wiederherstellungsschlüssel für dieses Konto. Wenn du den Schlüssel nicht selbst hast oder ein anderes Gerät, das angemeldet ist, kannst du deine alten verschlüsselten Nachrichten nicht mehr lesen.</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="4389"/>
+        <location filename="assets/main.qml" line="4434"/>
         <source>Save Contact</source>
         <translation>Kontakt speichern</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="4390"/>
+        <location filename="assets/main.qml" line="4435"/>
         <source>Add their Matrix address to someone who is in the phone's contacts, or make a new contact?</source>
         <translation>Die Matrix-Adresse zu einer Person aus den Kontakten des Telefons hinzufügen oder einen neuen Kontakt anlegen?</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="4391"/>
+        <location filename="assets/main.qml" line="4436"/>
         <source>New</source>
         <translation>Neu</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="4392"/>
+        <location filename="assets/main.qml" line="4437"/>
         <source>Add to...</source>
         <translation>Hinzufügen zu...</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="4419"/>
+        <location filename="assets/main.qml" line="4464"/>
         <source>Your Status</source>
         <translation>Dein Status</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="4425"/>
-        <location filename="assets/main.qml" line="7608"/>
+        <location filename="assets/main.qml" line="4470"/>
+        <location filename="assets/main.qml" line="7676"/>
         <source>Save</source>
         <translation>Speichern</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="4464"/>
+        <location filename="assets/main.qml" line="4509"/>
         <source>What are you up to?</source>
         <translation>Was machst du gerade?</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="4471"/>
+        <location filename="assets/main.qml" line="4516"/>
         <source>Clear</source>
         <translation>Leeren</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="4483"/>
+        <location filename="assets/main.qml" line="4528"/>
         <source>Anyone can see it. Tap the emoji to take it away.</source>
         <translation>Jeder kann es sehen. Tippe auf das Emoji, um es zu entfernen.</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="4500"/>
+        <location filename="assets/main.qml" line="4545"/>
         <source>Invite Someone</source>
         <translation>Person einladen</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="4501"/>
+        <location filename="assets/main.qml" line="4546"/>
         <source>Enter their PIN, like 2BF1C34A, or their address if they are on another server</source>
         <translation>Gib ihre PIN ein, wie 2BF1C34A, oder ihre Adresse, wenn sie auf einem anderen Server ist</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="4501"/>
+        <location filename="assets/main.qml" line="4546"/>
         <source>Enter their address, like @name:example.org</source>
         <translation>Gib ihre Adresse ein, wie @name:example.org</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="4502"/>
+        <location filename="assets/main.qml" line="4547"/>
         <source>Invite</source>
         <translation>Einladen</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="4518"/>
-        <location filename="assets/main.qml" line="4519"/>
-        <location filename="assets/main.qml" line="4782"/>
-        <location filename="assets/main.qml" line="5068"/>
+        <location filename="assets/main.qml" line="4563"/>
+        <location filename="assets/main.qml" line="4564"/>
+        <location filename="assets/main.qml" line="4827"/>
+        <location filename="assets/main.qml" line="5113"/>
         <source>Unblock</source>
         <translation>Blockierung aufheben</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="4518"/>
-        <location filename="assets/main.qml" line="4519"/>
-        <location filename="assets/main.qml" line="4782"/>
-        <location filename="assets/main.qml" line="5068"/>
+        <location filename="assets/main.qml" line="4563"/>
+        <location filename="assets/main.qml" line="4564"/>
+        <location filename="assets/main.qml" line="4827"/>
+        <location filename="assets/main.qml" line="5113"/>
         <source>Block</source>
         <translation>Blockieren</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="4520"/>
+        <location filename="assets/main.qml" line="4565"/>
         <source>Show messages and invites from %1 again?</source>
         <translation>Nachrichten und Einladungen von %1 wieder anzeigen?</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="4521"/>
+        <location filename="assets/main.qml" line="4566"/>
         <source>Block %1? You won't see their messages and invites any more, in any chat. They are not told, and can still read what you write in rooms you share.</source>
         <translation>%1 blockieren? Du siehst ihre Nachrichten und Einladungen nicht mehr, in keinem Chat. Sie erfahren nichts davon und können weiterhin lesen, was du in Räumen schreibst, die ihr teilt.</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="4533"/>
-        <location filename="assets/main.qml" line="9245"/>
+        <location filename="assets/main.qml" line="4578"/>
+        <location filename="assets/main.qml" line="9334"/>
         <source>Report</source>
         <translation>Melden</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="4539"/>
+        <location filename="assets/main.qml" line="4584"/>
         <source>Report Message</source>
         <translation>Nachricht melden</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="4539"/>
+        <location filename="assets/main.qml" line="4584"/>
         <source>Report Room</source>
         <translation>Raum melden</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="4540"/>
+        <location filename="assets/main.qml" line="4585"/>
         <source>What is wrong with it? This goes to the admins of your server.</source>
         <translation>Was stimmt nicht damit? Das geht an die Administratoren deines Servers.</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="4541"/>
+        <location filename="assets/main.qml" line="4586"/>
         <source> They can't read encrypted messages, so say what it is about.</source>
         <translation> Sie können verschlüsselte Nachrichten nicht lesen, beschreibe also, worum es geht.</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="4565"/>
+        <location filename="assets/main.qml" line="4610"/>
         <source>You haven't blocked anyone.</source>
         <translation>Du hast niemanden blockiert.</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="4565"/>
+        <location filename="assets/main.qml" line="4610"/>
         <source>Tap someone to unblock them.</source>
         <translation>Tippe auf eine Person, um die Blockierung aufzuheben.</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="4569"/>
+        <location filename="assets/main.qml" line="4614"/>
         <source>Blocked People</source>
         <translation>Blockierte Personen</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="4739"/>
+        <location filename="assets/main.qml" line="4784"/>
         <source>You have blocked them.</source>
         <translation>Du hast sie blockiert.</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="4746"/>
-        <location filename="assets/main.qml" line="9572"/>
+        <location filename="assets/main.qml" line="4791"/>
+        <location filename="assets/main.qml" line="9661"/>
         <source>Send a message</source>
         <translation>Nachricht senden</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="4766"/>
+        <location filename="assets/main.qml" line="4811"/>
         <source>In the phone's contacts as %1</source>
         <translation>In den Kontakten des Telefons als %1</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="4776"/>
+        <location filename="assets/main.qml" line="4821"/>
         <source>Save in the phone's contacts</source>
         <translation>In den Kontakten des Telefons speichern</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="4831"/>
+        <location filename="assets/main.qml" line="4876"/>
         <source>Messages here are encrypted.</source>
         <translation>Nachrichten hier sind verschlüsselt.</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="4832"/>
+        <location filename="assets/main.qml" line="4877"/>
         <source>Messages here are not encrypted.</source>
         <translation>Nachrichten hier sind nicht verschlüsselt.</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="4902"/>
+        <location filename="assets/main.qml" line="4947"/>
         <source>Chat Details</source>
         <translation>Chat-Details</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="4902"/>
+        <location filename="assets/main.qml" line="4947"/>
         <source>Room Details</source>
         <translation>Raum-Details</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="4915"/>
+        <location filename="assets/main.qml" line="4960"/>
         <source>Details</source>
         <translation>Details</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="4916"/>
+        <location filename="assets/main.qml" line="4961"/>
         <source>Your look</source>
         <translation>Dein Look</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="4926"/>
+        <location filename="assets/main.qml" line="4971"/>
         <source>This is how others see you in this chat. Everywhere else, you keep your usual look.</source>
         <translation>So sehen dich andere in diesem Chat. Überall sonst behältst du deinen üblichen Look.</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="5009"/>
+        <location filename="assets/main.qml" line="5054"/>
         <source>Notifications</source>
         <translation>Benachrichtigungen</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="5015"/>
+        <location filename="assets/main.qml" line="5060"/>
         <source>All messages</source>
         <translation>Alle Nachrichten</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="5016"/>
+        <location filename="assets/main.qml" line="5061"/>
         <source>Only mentions and replies to me</source>
         <translation>Erwähnungen und Antworten</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="5017"/>
+        <location filename="assets/main.qml" line="5062"/>
         <source>None</source>
         <translation>Keine</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="5024"/>
+        <location filename="assets/main.qml" line="5069"/>
         <source>Muted until %1</source>
         <translation>Stummgeschaltet bis %1</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="5024"/>
+        <location filename="assets/main.qml" line="5069"/>
         <source>Mute for a while</source>
         <translation>Eine Weile stummschalten</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="5044"/>
+        <location filename="assets/main.qml" line="5089"/>
         <source>Search messages</source>
         <translation>Nachrichten suchen</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="5051"/>
+        <location filename="assets/main.qml" line="5096"/>
         <source>Members (%1)</source>
         <translation>Mitglieder (%1)</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="5058"/>
+        <location filename="assets/main.qml" line="5103"/>
         <source>Invite someone</source>
         <translation>Person einladen</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="5074"/>
+        <location filename="assets/main.qml" line="5119"/>
         <source>Report chat</source>
         <translation>Chat melden</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="5074"/>
+        <location filename="assets/main.qml" line="5119"/>
         <source>Report room</source>
         <translation>Raum melden</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="5080"/>
+        <location filename="assets/main.qml" line="5125"/>
         <source>Leave chat</source>
         <translation>Chat verlassen</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="5080"/>
+        <location filename="assets/main.qml" line="5125"/>
         <source>Leave room</source>
         <translation>Raum verlassen</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="5085"/>
-        <location filename="assets/main.qml" line="5677"/>
-        <location filename="assets/main.qml" line="6058"/>
+        <location filename="assets/main.qml" line="5130"/>
+        <location filename="assets/main.qml" line="5722"/>
+        <location filename="assets/main.qml" line="6118"/>
         <source>Leave Chat</source>
         <translation>Chat verlassen</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="5086"/>
-        <location filename="assets/main.qml" line="6059"/>
+        <location filename="assets/main.qml" line="5131"/>
+        <location filename="assets/main.qml" line="6119"/>
         <source>Leave %1? Its messages will be removed from this phone, and you may need a new invite to come back.</source>
         <translation>%1 verlassen? Seine Nachrichten werden von diesem Telefon entfernt, und du brauchst möglicherweise eine neue Einladung, um zurückzukommen.</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="5137"/>
+        <location filename="assets/main.qml" line="5182"/>
         <source>Photo: %1</source>
         <translation>Foto: %1</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="5137"/>
+        <location filename="assets/main.qml" line="5182"/>
         <source>Video: %1</source>
         <translation>Video: %1</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="5152"/>
+        <location filename="assets/main.qml" line="5197"/>
         <source>Nothing found on this phone.</source>
         <translation>Nichts auf diesem Telefon gefunden.</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="5152"/>
+        <location filename="assets/main.qml" line="5197"/>
         <source>The newest 100:</source>
         <translation>Die neuesten 100:</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="5152"/>
+        <location filename="assets/main.qml" line="5197"/>
         <source>%1 message:</source>
         <translation>%1 Nachricht:</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="5152"/>
+        <location filename="assets/main.qml" line="5197"/>
         <source>%1 messages:</source>
         <translation>%1 Nachrichten:</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="5166"/>
+        <location filename="assets/main.qml" line="5211"/>
         <source>
 Searched back to %1.</source>
         <translation>
 Suche reicht zurück bis %1.</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="5170"/>
+        <location filename="assets/main.qml" line="5215"/>
         <source>Search Messages</source>
         <translation>Nachrichten suchen</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="5182"/>
+        <location filename="assets/main.qml" line="5227"/>
         <source>Text to look for</source>
         <translation>Suchbegriff</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="5206"/>
+        <location filename="assets/main.qml" line="5251"/>
         <source>Search older messages</source>
         <translation>Ältere Nachrichten suchen</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="5314"/>
+        <location filename="assets/main.qml" line="5359"/>
         <source>Quick Reactions</source>
         <translation>Schnellreaktionen</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="5320"/>
+        <location filename="assets/main.qml" line="5365"/>
         <source>Reset</source>
         <translation>Zurücksetzen</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="5326"/>
+        <location filename="assets/main.qml" line="5371"/>
         <source>Tap a place, then the emoji for it.</source>
         <translation>Tippe auf eine Stelle und dann auf das Emoji dafür.</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="5359"/>
+        <location filename="assets/main.qml" line="5404"/>
         <source>Your Profile</source>
         <translation>Dein Profil</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="5372"/>
+        <location filename="assets/main.qml" line="5417"/>
         <source>This is how others see you, and anyone can see it. Changing it can also replace the looks you chose for single rooms. For those, open the details of a chat.</source>
         <translation>So sehen dich andere, und jeder kann es sehen. Wenn du es änderst, kann das auch die Looks ersetzen, die du für einzelne Räume gewählt hast. Öffne dafür die Details eines Chats.</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="5407"/>
+        <location filename="assets/main.qml" line="5452"/>
         <source>Pinned Messages</source>
         <translation>Angepinnte Nachrichten</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="5417"/>
+        <location filename="assets/main.qml" line="5462"/>
         <source>Nothing is pinned here any more.</source>
         <translation>Hier ist nichts mehr angepinnt.</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="5440"/>
+        <location filename="assets/main.qml" line="5485"/>
         <source>Pinned message</source>
         <translation>Angepinnte Nachricht</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="5442"/>
-        <location filename="assets/main.qml" line="9300"/>
+        <location filename="assets/main.qml" line="5487"/>
+        <location filename="assets/main.qml" line="9389"/>
         <source>Unpin</source>
         <translation>Anpinnung aufheben</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="5493"/>
+        <location filename="assets/main.qml" line="5538"/>
         <source>Members</source>
         <translation>Mitglieder</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="5518"/>
+        <location filename="assets/main.qml" line="5563"/>
         <source>%1 (you)</source>
         <translation>%1 (du)</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="5533"/>
+        <location filename="assets/main.qml" line="5578"/>
         <source>Invited</source>
         <translation>Eingeladen</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="5607"/>
+        <location filename="assets/main.qml" line="5652"/>
         <source>Seen by %1</source>
         <translation>Gesehen von %1</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="5616"/>
+        <location filename="assets/main.qml" line="5661"/>
         <source>The latest %1:</source>
         <translation>Die letzten %1:</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="5678"/>
-        <location filename="assets/main.qml" line="6103"/>
+        <location filename="assets/main.qml" line="5723"/>
+        <location filename="assets/main.qml" line="6163"/>
         <source>Leave</source>
         <translation>Verlassen</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="5690"/>
+        <location filename="assets/main.qml" line="5735"/>
         <source>Delete Message</source>
         <translation>Nachricht löschen</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="5691"/>
+        <location filename="assets/main.qml" line="5736"/>
         <source>Delete this message for everyone in the chat?</source>
         <translation>Diese Nachricht für alle im Chat löschen?</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="5702"/>
+        <location filename="assets/main.qml" line="5747"/>
         <source>Encrypted Chat</source>
         <translation>Verschlüsselter Chat</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="5703"/>
+        <location filename="assets/main.qml" line="5748"/>
         <source>Messages in this chat are end-to-end encrypted. Only the devices of the people in it can read them.
 
 Messages: Megolm (m.megolm.v1.aes-sha2), which uses AES-256 and HMAC-SHA-256, signed with Ed25519.
@@ -2138,468 +2174,493 @@ Austausch der Schlüssel: Olm, ein Double Ratchet mit Curve25519.
 Der Server kann weiterhin sehen, wer im Chat ist und wann Nachrichten gesendet werden.</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="5704"/>
-        <location filename="assets/main.qml" line="5720"/>
-        <location filename="assets/main.qml" line="5725"/>
-        <location filename="assets/main.qml" line="5730"/>
-        <location filename="assets/main.qml" line="5735"/>
+        <location filename="assets/main.qml" line="5749"/>
+        <location filename="assets/main.qml" line="5777"/>
+        <location filename="assets/main.qml" line="5782"/>
+        <location filename="assets/main.qml" line="5787"/>
+        <location filename="assets/main.qml" line="5792"/>
         <source>OK</source>
         <translation>OK</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="5710"/>
+        <location filename="assets/main.qml" line="5754"/>
+        <source>Start a call?</source>
+        <translation>Anruf starten?</translation>
+    </message>
+    <message>
+        <location filename="assets/main.qml" line="5755"/>
+        <source>Everyone in this chat sees it and can join.</source>
+        <translation>Alle in diesem Chat sehen ihn und können teilnehmen.</translation>
+    </message>
+    <message>
+        <location filename="assets/main.qml" line="5756"/>
+        <source>Start</source>
+        <translation>Starten</translation>
+    </message>
+    <message>
+        <location filename="assets/main.qml" line="5767"/>
         <source>Got it</source>
         <translation>Verstanden</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="5711"/>
+        <location filename="assets/main.qml" line="5768"/>
         <source>Remind me</source>
         <translation>Erinnere mich</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="5719"/>
+        <location filename="assets/main.qml" line="5776"/>
         <source>Unverified Device</source>
         <translation>Nicht bestätigtes Gerät</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="5724"/>
+        <location filename="assets/main.qml" line="5781"/>
         <source>Secure Connection Failed</source>
         <translation>Sichere Verbindung fehlgeschlagen</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="5729"/>
+        <location filename="assets/main.qml" line="5786"/>
         <source>Device Verification</source>
         <translation>Gerätebestätigung</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="5734"/>
+        <location filename="assets/main.qml" line="5791"/>
         <source>Key Backup</source>
         <translation>Schlüssel-Backup</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="5740"/>
+        <location filename="assets/main.qml" line="5797"/>
         <source>Select Backup File .txt</source>
         <translation>Backup-Datei .txt auswählen</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="5752"/>
+        <location filename="assets/main.qml" line="5809"/>
         <source>Choose a File</source>
         <translation>Datei auswählen</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="5760"/>
+        <location filename="assets/main.qml" line="5817"/>
         <source>Choose a Video</source>
         <translation>Video auswählen</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="5769"/>
+        <location filename="assets/main.qml" line="5826"/>
         <source>Select Photos</source>
         <translation>Fotos auswählen</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="5785"/>
+        <location filename="assets/main.qml" line="5842"/>
         <source>Browse Rooms</source>
         <translation>Räume durchsuchen</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="5791"/>
-        <location filename="assets/main.qml" line="5794"/>
+        <location filename="assets/main.qml" line="5848"/>
+        <location filename="assets/main.qml" line="5851"/>
         <source>Leave Space</source>
         <translation>Space verlassen</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="5795"/>
+        <location filename="assets/main.qml" line="5852"/>
         <source>Leave %1? You stay in its rooms, but may need a new invite to come back to the space.</source>
         <translation>%1 verlassen? Du bleibst in den Räumen dieses Space, musst für die Rückkehr aber möglicherweise eine neue Einladung bekommen.</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="5806"/>
+        <location filename="assets/main.qml" line="5863"/>
         <source>%1 unread chat</source>
         <translation>%1 ungelesener Chat</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="5806"/>
+        <location filename="assets/main.qml" line="5863"/>
         <source>%1 unread chats</source>
         <translation>%1 ungelesene Chats</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="5819"/>
+        <location filename="assets/main.qml" line="5876"/>
         <source>All rooms</source>
         <translation>Alle Räume</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="5890"/>
+        <location filename="assets/main.qml" line="5949"/>
         <source>99+</source>
         <translation>99+</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="5996"/>
+        <location filename="assets/main.qml" line="6056"/>
         <source>Space</source>
         <translation>Space</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="6014"/>
+        <location filename="assets/main.qml" line="6074"/>
         <source>and %1 more invites</source>
         <translation>und %1 weitere Einladungen</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="6081"/>
+        <location filename="assets/main.qml" line="6141"/>
         <source>Mark as Read</source>
         <translation>Als gelesen markieren</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="6081"/>
+        <location filename="assets/main.qml" line="6141"/>
         <source>Mark as Unread</source>
         <translation>Als ungelesen markieren</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="6087"/>
+        <location filename="assets/main.qml" line="6147"/>
         <source>Mute for a While</source>
         <translation>Stummschalten für eine Weile</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="6091"/>
+        <location filename="assets/main.qml" line="6151"/>
         <source>Remove from Favourites</source>
         <translation>Aus Favoriten entfernen</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="6091"/>
+        <location filename="assets/main.qml" line="6151"/>
         <source>Add to Favourites</source>
         <translation>Zu Favoriten hinzufügen</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="6097"/>
+        <location filename="assets/main.qml" line="6157"/>
         <source>Normal Priority</source>
         <translation>Normale Priorität</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="6097"/>
+        <location filename="assets/main.qml" line="6157"/>
         <source>Low Priority</source>
         <translation>Niedrige Priorität</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="6246"/>
+        <location filename="assets/main.qml" line="6306"/>
         <source>Invited to this space by %1</source>
         <translation>Von %1 in diesen Space eingeladen</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="6246"/>
+        <location filename="assets/main.qml" line="6306"/>
         <source>Invited by %1</source>
         <translation>Von %1 eingeladen</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="6541"/>
-        <location filename="assets/main.qml" line="6806"/>
+        <location filename="assets/main.qml" line="6608"/>
+        <location filename="assets/main.qml" line="6873"/>
         <source>yourself</source>
         <translation>dich selbst</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="6596"/>
+        <location filename="assets/main.qml" line="6663"/>
         <source>Join the room that replaces %1?</source>
         <translation>Möchtest du dem Raum beitreten, der %1 ersetzt?</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="7064"/>
+        <location filename="assets/main.qml" line="7131"/>
         <source>Give them a moment before the next ping.</source>
         <translation>Gib ihnen einen Moment, bevor der nächste Ping kommt.</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="7093"/>
+        <location filename="assets/main.qml" line="7160"/>
         <source>Only the first %1 photos were taken. Send the others after these.</source>
         <translation>Es wurden nur die ersten %1 Fotos aufgenommen. Sende die anderen nach diesen.</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="7207"/>
+        <location filename="assets/main.qml" line="7274"/>
         <source>Today</source>
         <translation>Heute</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="7209"/>
+        <location filename="assets/main.qml" line="7276"/>
         <source>January</source>
         <translation>Januar</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="7209"/>
+        <location filename="assets/main.qml" line="7276"/>
         <source>February</source>
         <translation>Februar</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="7209"/>
+        <location filename="assets/main.qml" line="7276"/>
         <source>March</source>
         <translation>März</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="7209"/>
+        <location filename="assets/main.qml" line="7276"/>
         <source>April</source>
         <translation>April</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="7209"/>
+        <location filename="assets/main.qml" line="7276"/>
         <source>June</source>
         <translation>Juni</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="7209"/>
+        <location filename="assets/main.qml" line="7276"/>
         <source>July</source>
         <translation>Juli</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="7210"/>
+        <location filename="assets/main.qml" line="7277"/>
         <source>August</source>
         <translation>August</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="7210"/>
+        <location filename="assets/main.qml" line="7277"/>
         <source>September</source>
         <translation>September</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="7210"/>
+        <location filename="assets/main.qml" line="7277"/>
         <source>October</source>
         <translation>Oktober</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="7210"/>
+        <location filename="assets/main.qml" line="7277"/>
         <source>November</source>
         <translation>November</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="7210"/>
+        <location filename="assets/main.qml" line="7277"/>
         <source>December</source>
         <translation>Dezember</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="7508"/>
+        <location filename="assets/main.qml" line="7576"/>
         <source>Thread in %1</source>
         <translation>Thread in %1</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="7508"/>
+        <location filename="assets/main.qml" line="7576"/>
         <source>Earlier in %1</source>
         <translation>Früher in %1</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="7663"/>
+        <location filename="assets/main.qml" line="7583"/>
+        <source>In a call: %1</source>
+        <translation>Im Anruf: %1</translation>
+    </message>
+    <message>
+        <location filename="assets/main.qml" line="7731"/>
         <source>React</source>
         <translation>Reagieren</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="7837"/>
+        <location filename="assets/main.qml" line="7905"/>
         <source>Custom</source>
         <translation>Benutzerdefiniert</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="8062"/>
-        <location filename="assets/main.qml" line="8110"/>
+        <location filename="assets/main.qml" line="8130"/>
+        <location filename="assets/main.qml" line="8178"/>
         <source>Downloading...</source>
         <translation>Wird heruntergeladen...</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="8111"/>
+        <location filename="assets/main.qml" line="8179"/>
         <source>Video  %1</source>
         <translation>Video  %1</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="8206"/>
+        <location filename="assets/main.qml" line="8274"/>
         <source>In thread: %1</source>
         <translation>Im Thread: %1</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="8206"/>
+        <location filename="assets/main.qml" line="8274"/>
         <source>In thread</source>
         <translation>Im Thread</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="8322"/>
+        <location filename="assets/main.qml" line="8390"/>
         <source>Now</source>
         <translation>Jetzt</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="8331"/>
+        <location filename="assets/main.qml" line="8399"/>
         <source>%1 bytes</source>
         <translation>%1 Bytes</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="8381"/>
+        <location filename="assets/main.qml" line="8463"/>
         <source>The file could not be downloaded.</source>
         <translation>Die Datei konnte nicht heruntergeladen werden.</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="8548"/>
+        <location filename="assets/main.qml" line="8630"/>
         <source>Edited</source>
         <translation>Bearbeitet</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="8572"/>
+        <location filename="assets/main.qml" line="8654"/>
         <source>Edited  %1</source>
         <translation>Bearbeitet  %1</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="8596"/>
-        <location filename="assets/main.qml" line="8638"/>
+        <location filename="assets/main.qml" line="8678"/>
+        <location filename="assets/main.qml" line="8720"/>
         <source>Thread: %1 reply</source>
         <translation>Thread: %1 Antwort</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="8596"/>
-        <location filename="assets/main.qml" line="8638"/>
+        <location filename="assets/main.qml" line="8678"/>
+        <location filename="assets/main.qml" line="8720"/>
         <source>Thread: %1 replies</source>
         <translation>Thread: %1 Antworten</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="8691"/>
+        <location filename="assets/main.qml" line="8773"/>
         <source>This message is not available.</source>
         <translation>Diese Nachricht ist nicht verfügbar.</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="9065"/>
+        <location filename="assets/main.qml" line="9154"/>
         <source>Load older messages</source>
         <translation>Ältere Nachrichten laden</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="9120"/>
+        <location filename="assets/main.qml" line="9209"/>
         <source>Tap to read what this means</source>
         <translation>Tippe, um zu lesen, was das bedeutet</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="9150"/>
+        <location filename="assets/main.qml" line="9239"/>
         <source>This room was replaced by a newer one</source>
         <translation>Dieser Raum wurde durch einen neueren ersetzt</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="9157"/>
+        <location filename="assets/main.qml" line="9246"/>
         <source>Tap here to go to the new room</source>
         <translation>Tippe hier, um zum neuen Raum zu wechseln</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="9157"/>
+        <location filename="assets/main.qml" line="9246"/>
         <source>It doesn't say where the new room is</source>
         <translation>Darin steht nicht, wo der neue Raum ist</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="9179"/>
+        <location filename="assets/main.qml" line="9268"/>
         <source>New in %1 threads</source>
         <translation>Neu in %1 Threads</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="9179"/>
+        <location filename="assets/main.qml" line="9268"/>
         <source>New in thread</source>
         <translation>Neu im Thread</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="9220"/>
+        <location filename="assets/main.qml" line="9309"/>
         <source>Reply</source>
         <translation>Antworten</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="9230"/>
+        <location filename="assets/main.qml" line="9319"/>
         <source>Thread</source>
         <translation>Thread</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="9269"/>
+        <location filename="assets/main.qml" line="9358"/>
         <source>Edit</source>
         <translation>Bearbeiten</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="9292"/>
+        <location filename="assets/main.qml" line="9381"/>
         <source>More</source>
         <translation>Mehr</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="9300"/>
+        <location filename="assets/main.qml" line="9389"/>
         <source>Pin</source>
         <translation>Pin</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="9328"/>
+        <location filename="assets/main.qml" line="9417"/>
         <source>Preparing video...</source>
         <translation>Video wird vorbereitet...</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="9359"/>
+        <location filename="assets/main.qml" line="9448"/>
         <source>File</source>
         <translation>Datei</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="9387"/>
+        <location filename="assets/main.qml" line="9476"/>
         <source>Replying to %1</source>
         <translation>Antwort an %1</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="9440"/>
+        <location filename="assets/main.qml" line="9529"/>
         <source>%1 photos</source>
         <translation>%1 Fotos</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="9448"/>
+        <location filename="assets/main.qml" line="9537"/>
         <source>Not sent yet. A caption goes with the first.</source>
         <translation>Noch nicht gesendet. Eine Bildunterschrift wird mit dem ersten gesendet.</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="9448"/>
+        <location filename="assets/main.qml" line="9537"/>
         <source>Not sent yet</source>
         <translation>Noch nicht gesendet</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="9471"/>
+        <location filename="assets/main.qml" line="9560"/>
         <source>Editing message</source>
         <translation>Nachricht wird bearbeitet</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="9569"/>
+        <location filename="assets/main.qml" line="9658"/>
         <source>Add a caption (unencrypted)</source>
         <translation>Bildunterschrift hinzufügen (unverschlüsselt)</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="9569"/>
+        <location filename="assets/main.qml" line="9658"/>
         <source>Add a caption</source>
         <translation>Bildunterschrift hinzufügen</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="9570"/>
+        <location filename="assets/main.qml" line="9659"/>
         <source>Send an encrypted message</source>
         <translation>Verschlüsselt schreiben</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="9571"/>
+        <location filename="assets/main.qml" line="9660"/>
         <source>Send an unencrypted message</source>
         <translation>Unverschlüsselt schreiben</translation>
+    </message>
+    <message>
+        <location filename="assets/main.qml" line="1606"/>
+        <source>Voice calls that also work with Element X and Sable. Turn this off to call people with older apps.</source>
+        <translation type="vanished">Sprachanrufe, die auch mit Element X und Sable funktionieren. Schalte dies aus, um Leute mit älteren Apps anzurufen.</translation>
     </message>
 </context>
 <context>
     <name>MatrixApi</name>
     <message>
-        <location filename="src/MatrixApi.cpp" line="133"/>
-        <location filename="src/MatrixApi.cpp" line="144"/>
-        <location filename="src/MatrixApi.cpp" line="4591"/>
+        <location filename="src/MatrixApi.cpp" line="81"/>
+        <location filename="src/MatrixApi.cpp" line="92"/>
+        <location filename="src/MatrixApi.cpp" line="4888"/>
         <source>File</source>
         <translation>Datei</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="677"/>
+        <location filename="src/MatrixApi.cpp" line="572"/>
         <source>This address has no secure connection. Pingberry only logs in to servers with https://.</source>
         <translation>Diese Adresse hat keine sichere Verbindung. Pingberry meldet sich nur bei Servern mit https:// an.</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="806"/>
+        <location filename="src/MatrixApi.cpp" line="701"/>
         <source>Key imported from %1</source>
         <translation>Schlüssel aus %1 importiert</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="969"/>
-        <location filename="src/MatrixApi.cpp" line="1038"/>
-        <location filename="src/MatrixApi.cpp" line="1207"/>
+        <location filename="src/MatrixApi.cpp" line="864"/>
+        <location filename="src/MatrixApi.cpp" line="933"/>
+        <location filename="src/MatrixApi.cpp" line="1102"/>
         <source>Please log in first.</source>
         <translation>Bitte melde dich zuerst an.</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="973"/>
+        <location filename="src/MatrixApi.cpp" line="868"/>
         <source>That is not a valid recovery key. Please check it for typos.</source>
         <translation>Das ist kein gültiger Wiederherstellungsschlüssel. Bitte prüfe ihn auf Tippfehler.</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="997"/>
+        <location filename="src/MatrixApi.cpp" line="892"/>
         <source>Your other device shared the key to your message backup.
 
 %1</source>
@@ -2608,110 +2669,110 @@ Der Server kann weiterhin sehen, wer im Chat ist und wann Nachrichten gesendet w
 %1</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="1042"/>
+        <location filename="src/MatrixApi.cpp" line="937"/>
         <source>Enter your recovery key first, under Restore encrypted messages.</source>
         <translation>Gib zuerst deinen Wiederherstellungsschlüssel ein, unter „Verschlüsselte Nachrichten wiederherstellen“.</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="1046"/>
+        <location filename="src/MatrixApi.cpp" line="941"/>
         <source>This device was not verified, because its key was made by an older, less secure version of the app. Log out, log in again and enter your recovery key to get a new one.</source>
         <translation>Dieses Gerät wurde nicht bestätigt, weil sein Schlüssel von einer älteren, weniger sicheren Version der App erstellt wurde. Melde dich ab, melde dich wieder an und gib deinen Wiederherstellungsschlüssel ein, um einen neuen zu erhalten.</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="1091"/>
+        <location filename="src/MatrixApi.cpp" line="986"/>
         <source>This device was not verified: your account has no saved signing key. Set up recovery in Element first.</source>
         <translation>Dieses Gerät wurde nicht bestätigt: Dein Konto hat keinen gespeicherten Signierschlüssel. Richte zuerst die Wiederherstellung in Element ein.</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="1095"/>
-        <location filename="src/MatrixApi.cpp" line="1130"/>
+        <location filename="src/MatrixApi.cpp" line="990"/>
+        <location filename="src/MatrixApi.cpp" line="1025"/>
         <source>This device was not verified: %1</source>
         <translation>Dieses Gerät wurde nicht bestätigt: %1</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="1110"/>
+        <location filename="src/MatrixApi.cpp" line="1005"/>
         <source>This device was not verified: your recovery key does not unlock your account's signing key.</source>
         <translation>Dieses Gerät wurde nicht bestätigt: Dein Wiederherstellungsschlüssel entsperrt nicht den Signierschlüssel deines Kontos.</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="1139"/>
+        <location filename="src/MatrixApi.cpp" line="1034"/>
         <source>This device was not verified: the saved signing key is out of date. Reset recovery in Element, then try again.</source>
         <translation>Dieses Gerät wurde nicht bestätigt: Der gespeicherte Signierschlüssel ist veraltet. Setze die Wiederherstellung in Element zurück und versuche es dann erneut.</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="1154"/>
+        <location filename="src/MatrixApi.cpp" line="1049"/>
         <source>This device was not verified: the server does not have this phone's keys. Please try again in a minute.</source>
         <translation>Dieses Gerät wurde nicht bestätigt: Der Server hat nicht die Schlüssel dieses Telefons. Bitte versuche es in einer Minute erneut.</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="1162"/>
+        <location filename="src/MatrixApi.cpp" line="1057"/>
         <source>This device was not verified: signing failed.</source>
         <translation>Dieses Gerät wurde nicht bestätigt: Signieren fehlgeschlagen.</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="1190"/>
+        <location filename="src/MatrixApi.cpp" line="1085"/>
         <source>This device was not verified: the server rejected the signature.</source>
         <translation>Dieses Gerät wurde nicht bestätigt: Der Server hat die Signatur abgelehnt.</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="1193"/>
-        <location filename="src/MatrixApi.cpp" line="1420"/>
+        <location filename="src/MatrixApi.cpp" line="1088"/>
+        <location filename="src/MatrixApi.cpp" line="1315"/>
         <source>This device is now verified.</source>
         <translation>Dieses Gerät ist jetzt bestätigt.</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="1211"/>
+        <location filename="src/MatrixApi.cpp" line="1106"/>
         <source>This device can't be verified, because its key was made by an older, less secure version of the app. Log out and log in again to get a new one.</source>
         <translation>Dieses Gerät kann nicht bestätigt werden, weil sein Schlüssel von einer älteren, weniger sicheren Version der App erstellt wurde. Melde dich ab und wieder an, um einen neuen zu erhalten.</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="1263"/>
+        <location filename="src/MatrixApi.cpp" line="1158"/>
         <source>Could not reach your other device: %1</source>
         <translation>Dein anderes Gerät konnte nicht erreicht werden: %1</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="1286"/>
+        <location filename="src/MatrixApi.cpp" line="1181"/>
         <source>Could not look up your devices: %1</source>
         <translation>Deine Geräte konnten nicht abgefragt werden: %1</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="1307"/>
-        <location filename="src/MatrixApi.cpp" line="1356"/>
+        <location filename="src/MatrixApi.cpp" line="1202"/>
+        <location filename="src/MatrixApi.cpp" line="1251"/>
         <source>this phone</source>
         <translation>dieses Telefon</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="1311"/>
+        <location filename="src/MatrixApi.cpp" line="1206"/>
         <source>a stand-in made by another app, not a real device</source>
         <translation>ein Platzhalter einer anderen App, kein echtes Gerät</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="1313"/>
+        <location filename="src/MatrixApi.cpp" line="1208"/>
         <source>its keys are incomplete</source>
         <translation>seine Schlüssel sind unvollständig</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="1315"/>
+        <location filename="src/MatrixApi.cpp" line="1210"/>
         <source>its keys name another device</source>
         <translation>seine Schlüssel nennen ein anderes Gerät</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="1317"/>
+        <location filename="src/MatrixApi.cpp" line="1212"/>
         <source>its keys have no valid signature</source>
         <translation>seine Schlüssel haben keine gültige Signatur</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="1353"/>
+        <location filename="src/MatrixApi.cpp" line="1248"/>
         <source>has not set up encryption</source>
         <translation>hat keine Verschlüsselung eingerichtet</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="1356"/>
+        <location filename="src/MatrixApi.cpp" line="1251"/>
         <source>this phone, but the server does not have its keys</source>
         <translation>dieses Telefon, aber der Server hat nicht seine Schlüssel</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="1359"/>
+        <location filename="src/MatrixApi.cpp" line="1254"/>
         <source>
 
 %1 (%2): %3</source>
@@ -2720,17 +2781,17 @@ Der Server kann weiterhin sehen, wer im Chat ist und wann Nachrichten gesendet w
 %1 (%2): %3</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="1359"/>
+        <location filename="src/MatrixApi.cpp" line="1254"/>
         <source>Unnamed device</source>
         <translation>Unbenanntes Gerät</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="1361"/>
+        <location filename="src/MatrixApi.cpp" line="1256"/>
         <source>None of your other devices can be used to verify this one. The server lists these for %1:%2</source>
         <translation>Keines deiner anderen Geräte kann zur Bestätigung dieses Geräts verwendet werden. Der Server listet diese für %1:%2</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="1362"/>
+        <location filename="src/MatrixApi.cpp" line="1257"/>
         <source>
 
 none</source>
@@ -2739,12 +2800,12 @@ none</source>
 keine</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="1422"/>
+        <location filename="src/MatrixApi.cpp" line="1317"/>
         <source>The devices match, but the other one did not sign this phone. Check that it is verified itself, and try again.</source>
         <translation>Die Geräte stimmen überein, aber das andere hat dieses Telefon nicht signiert. Prüfe, ob es selbst bestätigt ist, und versuche es erneut.</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="1424"/>
+        <location filename="src/MatrixApi.cpp" line="1319"/>
         <source>
 
 Your other device did not share a backup key, so older messages may stay locked.</source>
@@ -2753,7 +2814,7 @@ Your other device did not share a backup key, so older messages may stay locked.
 Dein anderes Gerät hat keinen Backup-Schlüssel geteilt, sodass ältere Nachrichten möglicherweise gesperrt bleiben.</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="1425"/>
+        <location filename="src/MatrixApi.cpp" line="1320"/>
         <source>
 
 Waiting for the key to your older messages...</source>
@@ -2762,458 +2823,459 @@ Waiting for the key to your older messages...</source>
 Warten auf den Schlüssel zu deinen älteren Nachrichten...</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="1517"/>
+        <location filename="src/MatrixApi.cpp" line="1412"/>
         <source>Your account has no key backup</source>
         <translation>Dein Konto hat kein Schlüssel-Backup</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="1517"/>
+        <location filename="src/MatrixApi.cpp" line="1412"/>
         <source>Waiting for the server</source>
         <translation>Warten auf den Server</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="1523"/>
+        <location filename="src/MatrixApi.cpp" line="1418"/>
         <source>Your account has no key backup. Turn it on in Element first.</source>
         <translation>Dein Konto hat kein Schlüssel-Backup. Aktiviere es zuerst in Element.</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="1524"/>
+        <location filename="src/MatrixApi.cpp" line="1419"/>
         <source>Could not check for a key backup: %1</source>
         <translation>Schlüssel-Backup konnte nicht geprüft werden: %1</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="1531"/>
+        <location filename="src/MatrixApi.cpp" line="1426"/>
         <source>The server sent an invalid reply. Please try again.</source>
         <translation>Der Server hat eine ungültige Antwort gesendet. Bitte versuche es erneut.</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="1537"/>
+        <location filename="src/MatrixApi.cpp" line="1432"/>
         <source>This key backup uses an unsupported format.</source>
         <translation>Dieses Schlüssel-Backup verwendet ein nicht unterstütztes Format.</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="1546"/>
+        <location filename="src/MatrixApi.cpp" line="1441"/>
         <source>The recovery key does not fit the key backup</source>
         <translation>Der Wiederherstellungsschlüssel passt nicht zum Schlüssel-Backup</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="1554"/>
+        <location filename="src/MatrixApi.cpp" line="1449"/>
         <source>The recovery key provided is invalid.</source>
         <translation>Der angegebene Wiederherstellungsschlüssel ist ungültig.</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="1581"/>
+        <location filename="src/MatrixApi.cpp" line="1476"/>
         <source>Could not reach secret storage. Please try again.</source>
         <translation>Secret Storage konnte nicht erreicht werden. Bitte versuche es erneut.</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="1608"/>
+        <location filename="src/MatrixApi.cpp" line="1503"/>
         <source>This recovery key does not match your account's key backup.</source>
         <translation>Dieser Wiederherstellungsschlüssel passt nicht zum Schlüssel-Backup deines Kontos.</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="1640"/>
+        <location filename="src/MatrixApi.cpp" line="1535"/>
         <source>Could not download the key backup. Please try again.</source>
         <translation>Das Schlüssel-Backup konnte nicht heruntergeladen werden. Bitte versuche es erneut.</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="1737"/>
+        <location filename="src/MatrixApi.cpp" line="1632"/>
         <source>Imported %1 keys from backup</source>
         <translation>%1 Schlüssel aus dem Backup importiert</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="1739"/>
+        <location filename="src/MatrixApi.cpp" line="1634"/>
         <source>Imported %1 keys from backup.</source>
         <translation>%1 Schlüssel aus dem Backup importiert.</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="1741"/>
+        <location filename="src/MatrixApi.cpp" line="1636"/>
         <source>No keys could be imported from the backup.</source>
         <translation>Es konnten keine Schlüssel aus dem Backup importiert werden.</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="1743"/>
+        <location filename="src/MatrixApi.cpp" line="1638"/>
         <source>All backed up keys are already on this device.</source>
         <translation>Alle gesicherten Schlüssel sind bereits auf diesem Gerät.</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="1744"/>
+        <location filename="src/MatrixApi.cpp" line="1639"/>
         <source>The key backup is empty.</source>
         <translation>Das Schlüssel-Backup ist leer.</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="1781"/>
+        <location filename="src/MatrixApi.cpp" line="1676"/>
         <source>New message keys are only on this phone. Enter your recovery key to back them up.</source>
         <translation>Neue Nachrichtenschlüssel sind nur auf diesem Telefon. Gib deinen Wiederherstellungsschlüssel ein, um sie zu sichern.</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="1782"/>
+        <location filename="src/MatrixApi.cpp" line="1677"/>
         <source>Key backup: %1</source>
         <translation>Schlüssel-Backup: %1</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="1783"/>
+        <location filename="src/MatrixApi.cpp" line="1678"/>
         <source>Key backup: checking...</source>
         <translation>Schlüssel-Backup: wird geprüft...</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="1785"/>
+        <location filename="src/MatrixApi.cpp" line="1680"/>
         <source>All message keys are backed up</source>
         <translation>Alle Nachrichtenschlüssel sind gesichert</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="1786"/>
+        <location filename="src/MatrixApi.cpp" line="1681"/>
         <source>%1 message key is waiting to be backed up</source>
         <translation>%1 Nachrichtenschlüssel wartet darauf, gesichert zu werden</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="1787"/>
+        <location filename="src/MatrixApi.cpp" line="1682"/>
         <source>%1 message keys are waiting to be backed up</source>
         <translation>%1 Nachrichtenschlüssel warten darauf, gesichert zu werden</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="1816"/>
+        <location filename="src/MatrixApi.cpp" line="1711"/>
         <source>Encrypting the keys failed</source>
         <translation>Verschlüsseln der Schlüssel fehlgeschlagen</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="1866"/>
+        <location filename="src/MatrixApi.cpp" line="1761"/>
         <source>The backup was replaced</source>
         <translation>Das Backup wurde ersetzt</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="1924"/>
+        <location filename="src/MatrixApi.cpp" line="1819"/>
         <source>Not logged in or encryption not initialized</source>
         <translation>Nicht angemeldet oder Verschlüsselung nicht initialisiert</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="1944"/>
+        <location filename="src/MatrixApi.cpp" line="1839"/>
         <source>Your account already has a key backup. Restore it with your recovery key instead.</source>
         <translation>Dein Konto hat bereits ein Schlüssel-Backup. Stelle es stattdessen mit deinem Wiederherstellungsschlüssel wieder her.</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="1948"/>
+        <location filename="src/MatrixApi.cpp" line="1843"/>
         <source>Could not check for an existing key backup: %1</source>
         <translation>Ein vorhandenes Schlüssel-Backup konnte nicht geprüft werden: %1</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="1954"/>
+        <location filename="src/MatrixApi.cpp" line="1849"/>
         <source>No secure random source available, cannot create a backup key.</source>
         <translation>Keine sichere Zufallsquelle verfügbar, ein Backup-Schlüssel kann nicht erstellt werden.</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="1959"/>
+        <location filename="src/MatrixApi.cpp" line="1854"/>
         <source>Failed to generate backup key</source>
         <translation>Backup-Schlüssel konnte nicht erzeugt werden</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="1991"/>
+        <location filename="src/MatrixApi.cpp" line="1886"/>
         <source>Failed to create key backup: %1</source>
         <translation>Schlüssel-Backup konnte nicht erstellt werden: %1</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="2033"/>
+        <location filename="src/MatrixApi.cpp" line="1928"/>
         <source>Key backup created with %1 keys</source>
         <translation>Schlüssel-Backup mit %1 Schlüsseln erstellt</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="2066"/>
+        <location filename="src/MatrixApi.cpp" line="1961"/>
         <source>The key backup was created, but not all keys could be uploaded: %1</source>
         <translation>Das Schlüssel-Backup wurde erstellt, aber nicht alle Schlüssel konnten hochgeladen werden: %1</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="2266"/>
+        <location filename="src/MatrixApi.cpp" line="2219"/>
         <source>%1 is logged out on this phone, but the server could not be told. Remove this session on another device.</source>
         <translation>%1 ist auf diesem Telefon abgemeldet, aber der Server konnte nicht informiert werden. Entferne diese Sitzung auf einem anderen Gerät.</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="2335"/>
-        <location filename="src/MatrixApi.cpp" line="2374"/>
+        <location filename="src/MatrixApi.cpp" line="2293"/>
+        <location filename="src/MatrixApi.cpp" line="2332"/>
         <source>Something is still being sent. Please try again in a moment.</source>
         <translation>Etwas wird noch gesendet. Bitte versuche es gleich erneut.</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="2417"/>
+        <location filename="src/MatrixApi.cpp" line="2375"/>
         <source>There is no Matrix server at %1. Please check the homeserver address.</source>
         <translation>Es gibt keinen Matrix-Server unter %1. Bitte prüfe die Homeserver-Adresse.</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="2428"/>
+        <location filename="src/MatrixApi.cpp" line="2386"/>
         <source>No access token in response</source>
         <translation>Kein Zugriffstoken in der Antwort</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="2440"/>
+        <location filename="src/MatrixApi.cpp" line="2398"/>
         <source>%1 is already logged in on this phone.</source>
         <translation>%1 ist auf diesem Telefon bereits angemeldet.</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="2856"/>
+        <location filename="src/MatrixApi.cpp" line="2845"/>
         <source>Online</source>
         <translation>Online</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="2858"/>
+        <location filename="src/MatrixApi.cpp" line="2847"/>
         <source>Away</source>
         <translation>Abwesend</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="2862"/>
+        <location filename="src/MatrixApi.cpp" line="2851"/>
         <source>just now</source>
         <translation>gerade eben</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="2863"/>
+        <location filename="src/MatrixApi.cpp" line="2852"/>
         <source>%1 min ago</source>
         <translation>vor %1 Min.</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="2864"/>
+        <location filename="src/MatrixApi.cpp" line="2853"/>
         <source>%1 h ago</source>
         <translation>vor %1 Std.</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="2865"/>
+        <location filename="src/MatrixApi.cpp" line="2854"/>
         <source>yesterday</source>
         <translation>gestern</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="2866"/>
+        <location filename="src/MatrixApi.cpp" line="2855"/>
         <source>%1 days ago</source>
         <translation>vor %1 Tagen</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="2867"/>
+        <location filename="src/MatrixApi.cpp" line="2856"/>
         <source>Last seen %1</source>
         <translation>Zuletzt gesehen %1</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="2868"/>
+        <location filename="src/MatrixApi.cpp" line="2857"/>
         <source>%1, last seen %2</source>
         <translation>%1, zuletzt gesehen %2</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="3068"/>
+        <location filename="src/MatrixApi.cpp" line="3057"/>
         <source>No connection. Your status is sent the next time the app starts.</source>
         <translation>Keine Verbindung. Dein Status wird beim nächsten Start der App gesendet.</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="3069"/>
+        <location filename="src/MatrixApi.cpp" line="3058"/>
         <source>Your server didn't accept the status. Some have this turned off.</source>
         <translation>Dein Server hat den Status nicht angenommen. Manche haben das deaktiviert.</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="3529"/>
+        <location filename="src/MatrixApi.cpp" line="3518"/>
         <source>Could not move the chat: %1</source>
         <translation>Der Chat konnte nicht verschoben werden: %1</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="3611"/>
+        <location filename="src/MatrixApi.cpp" line="3600"/>
         <source>Could not load who is blocked: %1</source>
         <translation>Blockierte Personen konnten nicht geladen werden: %1</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="3636"/>
+        <location filename="src/MatrixApi.cpp" line="3625"/>
         <source>Could not block them: %1</source>
         <translation>Die Person konnte nicht blockiert werden: %1</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="3636"/>
+        <location filename="src/MatrixApi.cpp" line="3625"/>
         <source>Could not unblock them: %1</source>
         <translation>Die Blockierung der Person konnte nicht aufgehoben werden: %1</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="3641"/>
+        <location filename="src/MatrixApi.cpp" line="3630"/>
         <source>Blocked %1.</source>
         <translation>%1 blockiert.</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="3641"/>
+        <location filename="src/MatrixApi.cpp" line="3630"/>
         <source>Unblocked %1.</source>
         <translation>Blockierung von %1 aufgehoben.</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="3664"/>
+        <location filename="src/MatrixApi.cpp" line="3653"/>
         <source>Sent to the admins of your server.</source>
         <translation>An die Admins deines Servers gesendet.</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="3667"/>
+        <location filename="src/MatrixApi.cpp" line="3656"/>
         <source>Your server doesn't take reports about whole rooms. You can report single messages.</source>
         <translation>Dein Server nimmt keine Meldungen über ganze Räume an. Du kannst einzelne Nachrichten melden.</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="3669"/>
+        <location filename="src/MatrixApi.cpp" line="3658"/>
         <source>Could not send the report: %1</source>
         <translation>Die Meldung konnte nicht gesendet werden: %1</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="3779"/>
+        <location filename="src/MatrixApi.cpp" line="3768"/>
         <source>Could not delete the message: %1</source>
         <translation>Die Nachricht konnte nicht gelöscht werden: %1</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="3860"/>
+        <location filename="src/MatrixApi.cpp" line="3849"/>
         <source>Could not react: %1</source>
         <translation>Die Reaktion konnte nicht gesendet werden: %1</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="3861"/>
+        <location filename="src/MatrixApi.cpp" line="3850"/>
         <source>Could not take back your reaction: %1</source>
         <translation>Deine Reaktion konnte nicht zurückgenommen werden: %1</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="4126"/>
-        <location filename="src/MatrixApi.cpp" line="4218"/>
-        <location filename="src/MatrixApi.cpp" line="4656"/>
-        <location filename="src/MatrixApi.cpp" line="4835"/>
-        <location filename="src/MatrixApi.cpp" line="8980"/>
-        <location filename="src/MatrixApi.cpp" line="143"/>
-        <location filename="src/MatrixApi.cpp" line="4590"/>
-        <source>Photo</source>
-        <translation>Foto</translation>
-    </message>
-    <message>
-        <location filename="src/MatrixApi.cpp" line="4127"/>
-        <location filename="src/MatrixApi.cpp" line="4219"/>
-        <location filename="src/MatrixApi.cpp" line="8981"/>
-        <source>Video</source>
-        <translation>Video</translation>
-    </message>
-    <message>
-        <location filename="src/MatrixApi.cpp" line="4128"/>
-        <location filename="src/MatrixApi.cpp" line="4220"/>
-        <location filename="src/MatrixApi.cpp" line="8982"/>
-        <source>File: %1</source>
-        <translation>Datei: %1</translation>
-    </message>
-    <message>
-        <location filename="src/MatrixApi.cpp" line="4129"/>
-        <location filename="src/MatrixApi.cpp" line="4221"/>
-        <location filename="src/MatrixApi.cpp" line="8983"/>
-        <source>Voice message</source>
-        <translation>Sprachnachricht</translation>
-    </message>
-    <message>
-        <location filename="src/MatrixApi.cpp" line="4131"/>
-        <source>You: %1</source>
-        <translation>Du: %1</translation>
-    </message>
-    <message>
-        <location filename="src/MatrixApi.cpp" line="4224"/>
-        <source>%1 mentioned you: %2</source>
-        <translation>%1 hat dich erwähnt: %2</translation>
-    </message>
-    <message>
-        <location filename="src/MatrixApi.cpp" line="4227"/>
-        <source> (+%1 more)</source>
-        <translation> (+%1 weitere)</translation>
-    </message>
-    <message>
-        <location filename="src/MatrixApi.cpp" line="4250"/>
-        <source>The session of %1 has expired. Please log in again.</source>
-        <translation>Die Sitzung von %1 ist abgelaufen. Bitte melde dich erneut an.</translation>
-    </message>
-    <message>
-        <location filename="src/MatrixApi.cpp" line="4556"/>
-        <location filename="src/MatrixApi.cpp" line="8979"/>
-        <location filename="src/MatrixApi.cpp" line="9107"/>
+        <location filename="src/MatrixApi.cpp" line="4160"/>
+        <location filename="src/MatrixApi.cpp" line="4853"/>
+        <location filename="src/MatrixApi.cpp" line="9336"/>
+        <location filename="src/MatrixApi.cpp" line="9464"/>
         <source>You</source>
         <translation>Du</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="4559"/>
+        <location filename="src/MatrixApi.cpp" line="4393"/>
+        <location filename="src/MatrixApi.cpp" line="4485"/>
+        <location filename="src/MatrixApi.cpp" line="4953"/>
+        <location filename="src/MatrixApi.cpp" line="5136"/>
+        <location filename="src/MatrixApi.cpp" line="9337"/>
+        <location filename="src/MatrixApi.cpp" line="91"/>
+        <location filename="src/MatrixApi.cpp" line="4887"/>
+        <source>Photo</source>
+        <translation>Foto</translation>
+    </message>
+    <message>
+        <location filename="src/MatrixApi.cpp" line="4394"/>
+        <location filename="src/MatrixApi.cpp" line="4486"/>
+        <location filename="src/MatrixApi.cpp" line="9338"/>
+        <source>Video</source>
+        <translation>Video</translation>
+    </message>
+    <message>
+        <location filename="src/MatrixApi.cpp" line="4395"/>
+        <location filename="src/MatrixApi.cpp" line="4487"/>
+        <location filename="src/MatrixApi.cpp" line="9339"/>
+        <source>File: %1</source>
+        <translation>Datei: %1</translation>
+    </message>
+    <message>
+        <location filename="src/MatrixApi.cpp" line="4396"/>
+        <location filename="src/MatrixApi.cpp" line="4488"/>
+        <location filename="src/MatrixApi.cpp" line="9340"/>
+        <source>Voice message</source>
+        <translation>Sprachnachricht</translation>
+    </message>
+    <message>
+        <location filename="src/MatrixApi.cpp" line="4398"/>
+        <source>You: %1</source>
+        <translation>Du: %1</translation>
+    </message>
+    <message>
+        <location filename="src/MatrixApi.cpp" line="4491"/>
+        <source>%1 mentioned you: %2</source>
+        <translation>%1 hat dich erwähnt: %2</translation>
+    </message>
+    <message>
+        <location filename="src/MatrixApi.cpp" line="4494"/>
+        <source> (+%1 more)</source>
+        <translation> (+%1 weitere)</translation>
+    </message>
+    <message>
+        <location filename="src/MatrixApi.cpp" line="4517"/>
+        <source>The session of %1 has expired. Please log in again.</source>
+        <translation>Die Sitzung von %1 ist abgelaufen. Bitte melde dich erneut an.</translation>
+    </message>
+    <message>
+        <location filename="src/MatrixApi.cpp" line="4856"/>
         <source>%1 joined</source>
         <translation>%1 ist beigetreten</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="4561"/>
+        <location filename="src/MatrixApi.cpp" line="4858"/>
         <source>%1 left</source>
         <translation>%1 hat den Raum verlassen</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="4562"/>
+        <location filename="src/MatrixApi.cpp" line="4859"/>
         <source>%1 were removed</source>
         <translation>%1 wurden entfernt</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="4563"/>
+        <location filename="src/MatrixApi.cpp" line="4860"/>
         <source>%1 was removed</source>
         <translation>%1 wurde entfernt</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="4565"/>
+        <location filename="src/MatrixApi.cpp" line="4862"/>
         <source>%1 were banned</source>
         <translation>%1 wurden gebannt</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="4566"/>
+        <location filename="src/MatrixApi.cpp" line="4863"/>
         <source>%1 was banned</source>
         <translation>%1 wurde gebannt</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="4617"/>
+        <location filename="src/MatrixApi.cpp" line="4914"/>
         <source>Message deleted</source>
         <translation>Nachricht gelöscht</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="4697"/>
-        <location filename="src/MatrixApi.cpp" line="4713"/>
+        <location filename="src/MatrixApi.cpp" line="4996"/>
+        <location filename="src/MatrixApi.cpp" line="5012"/>
         <source> Encrypted message (no key yet)</source>
         <translation> Verschlüsselte Nachricht (noch kein Schlüssel)</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="5522"/>
+        <location filename="src/MatrixApi.cpp" line="5828"/>
         <source>%1 and %2 other</source>
         <translation>%1 und %2 weitere</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="5523"/>
+        <location filename="src/MatrixApi.cpp" line="5829"/>
         <source>%1 and %2 others</source>
         <translation>%1 und %2 weitere</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="5734"/>
+        <location filename="src/MatrixApi.cpp" line="6052"/>
         <source>Not encrypted</source>
         <translation>Nicht verschlüsselt</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="5743"/>
+        <location filename="src/MatrixApi.cpp" line="6061"/>
         <source>Unverified device</source>
         <translation>Unbestätigtes Gerät</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="5744"/>
+        <location filename="src/MatrixApi.cpp" line="6062"/>
         <source>Unknown device</source>
         <translation>Unbekanntes Gerät</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="5796"/>
+        <location filename="src/MatrixApi.cpp" line="6114"/>
         <source>%1 (%2)</source>
         <translation>%1 (%2)</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="5798"/>
+        <location filename="src/MatrixApi.cpp" line="6116"/>
         <source>and %1 more</source>
         <translation>und %1 weitere</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="5801"/>
+        <location filename="src/MatrixApi.cpp" line="6119"/>
         <source> and %1 other</source>
         <translation> und %1 weitere</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="5802"/>
+        <location filename="src/MatrixApi.cpp" line="6120"/>
         <source> and %1 others</source>
         <translation> und %1 weitere</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="5805"/>
+        <location filename="src/MatrixApi.cpp" line="6123"/>
         <source>New signing key: %1</source>
         <translation>Neuer Signierschlüssel: %1</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="5806"/>
+        <location filename="src/MatrixApi.cpp" line="6124"/>
         <source>The key that proves who they are has changed. Most often they reset the encryption of their account. It could also be someone pretending to be them, so if it matters, ask them in another way, such as by phone. Your messages are still sent.
 
 %1</source>
@@ -3222,12 +3284,12 @@ Warten auf den Schlüssel zu deinen älteren Nachrichten...</translation>
 %1</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="5808"/>
+        <location filename="src/MatrixApi.cpp" line="6126"/>
         <source>%1 can't read new messages from you</source>
         <translation>%1 kann keine neuen Nachrichten von dir lesen</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="5809"/>
+        <location filename="src/MatrixApi.cpp" line="6127"/>
         <source>None of their devices are verified, so this phone doesn't give them the keys. They can verify a device in their app. In the settings, under Security, you can choose to send to unverified devices as well.
 
 %1</source>
@@ -3236,469 +3298,469 @@ Warten auf den Schlüssel zu deinen älteren Nachrichten...</translation>
 %1</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="5837"/>
+        <location filename="src/MatrixApi.cpp" line="6155"/>
         <source>%1 device. They haven't set up verification.</source>
         <translation>%1 Gerät. Die Bestätigung wurde nicht eingerichtet.</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="5838"/>
+        <location filename="src/MatrixApi.cpp" line="6156"/>
         <source>%1 devices. They haven't set up verification.</source>
         <translation>%1 Geräte. Die Bestätigung wurde nicht eingerichtet.</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="5839"/>
+        <location filename="src/MatrixApi.cpp" line="6157"/>
         <source>%1 verified device</source>
         <translation>%1 bestätigtes Gerät</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="5840"/>
+        <location filename="src/MatrixApi.cpp" line="6158"/>
         <source>%1 verified devices</source>
         <translation>%1 bestätigte Geräte</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="5842"/>
+        <location filename="src/MatrixApi.cpp" line="6160"/>
         <source>, %1 unverified without the keys to your new messages</source>
         <translation>, %1 unbestätigt ohne die Schlüssel zu deinen neuen Nachrichten</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="5843"/>
+        <location filename="src/MatrixApi.cpp" line="6161"/>
         <source>, %1 unverified</source>
         <translation>, %1 unbestätigt</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="6034"/>
+        <location filename="src/MatrixApi.cpp" line="6355"/>
         <source>Could not load your profile: %1</source>
         <translation>Dein Profil konnte nicht geladen werden: %1</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="6057"/>
+        <location filename="src/MatrixApi.cpp" line="6378"/>
         <source>Something is still being saved. Please try again in a moment.</source>
         <translation>Etwas wird noch gespeichert. Bitte versuche es gleich erneut.</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="6099"/>
+        <location filename="src/MatrixApi.cpp" line="6420"/>
         <source>This picture could not be used. Please try another one.</source>
         <translation>Dieses Bild konnte nicht verwendet werden. Bitte versuche ein anderes.</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="6124"/>
+        <location filename="src/MatrixApi.cpp" line="6445"/>
         <source>Could not upload the picture: %1</source>
         <translation>Das Bild konnte nicht hochgeladen werden: %1</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="6139"/>
+        <location filename="src/MatrixApi.cpp" line="6460"/>
         <source>Could not load your usual look: %1</source>
         <translation>Dein gewohntes Aussehen konnte nicht geladen werden: %1</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="6179"/>
+        <location filename="src/MatrixApi.cpp" line="6500"/>
         <source>Could not change your look here: %1</source>
         <translation>Dein Aussehen konnte hier nicht geändert werden: %1</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="6181"/>
+        <location filename="src/MatrixApi.cpp" line="6502"/>
         <source>you are not in this room.</source>
         <translation>du bist nicht in diesem Raum.</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="6201"/>
+        <location filename="src/MatrixApi.cpp" line="6522"/>
         <source>Could not save: %1</source>
         <translation>Es konnte nicht gespeichert werden: %1</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="6300"/>
+        <location filename="src/MatrixApi.cpp" line="6621"/>
         <source>Could not load the pinned messages: %1</source>
         <translation>Die angepinnten Nachrichten konnten nicht geladen werden: %1</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="6327"/>
+        <location filename="src/MatrixApi.cpp" line="6648"/>
         <source>Could not pin the message: %1</source>
         <translation>Die Nachricht konnte nicht angepinnt werden: %1</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="6328"/>
+        <location filename="src/MatrixApi.cpp" line="6649"/>
         <source>Could not unpin the message: %1</source>
         <translation>Die Anpinnung der Nachricht konnte nicht aufgehoben werden: %1</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="6329"/>
+        <location filename="src/MatrixApi.cpp" line="6650"/>
         <source>you are not allowed to in this room.</source>
         <translation>du darfst das in diesem Raum nicht.</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="6358"/>
+        <location filename="src/MatrixApi.cpp" line="6679"/>
         <source>This room was replaced by a newer one</source>
         <translation>Dieser Raum wurde durch einen neueren ersetzt</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="6548"/>
+        <location filename="src/MatrixApi.cpp" line="6869"/>
         <source>Could not load all rooms: %1</source>
         <translation>Die Räume konnten nicht geladen werden: %1</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="6557"/>
+        <location filename="src/MatrixApi.cpp" line="6878"/>
         <source>This space is very large, so only some of its rooms are shown.</source>
         <translation>Dieser Space ist sehr groß, daher werden nur einige seiner Räume angezeigt.</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="6593"/>
-        <location filename="src/MatrixApi.cpp" line="8290"/>
+        <location filename="src/MatrixApi.cpp" line="6914"/>
+        <location filename="src/MatrixApi.cpp" line="8647"/>
         <source>Unnamed room</source>
         <translation>Unbenannter Raum</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="6612"/>
+        <location filename="src/MatrixApi.cpp" line="6933"/>
         <source>There are no other rooms that you can see in this space.</source>
         <translation>Es gibt keine anderen Räume, die du in diesem Space sehen kannst.</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="6716"/>
+        <location filename="src/MatrixApi.cpp" line="7037"/>
         <source>The message could not be encrypted, so it was not sent.</source>
         <translation>Die Nachricht konnte nicht verschlüsselt werden, daher wurde sie nicht gesendet.</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="6768"/>
+        <location filename="src/MatrixApi.cpp" line="7090"/>
         <source>No connection. Please try again when you are online.</source>
         <translation>Keine Verbindung. Bitte versuche es erneut, wenn du online bist.</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="6934"/>
+        <location filename="src/MatrixApi.cpp" line="7256"/>
         <source>Could not check whether this room is encrypted, so nothing was sent: %1</source>
         <translation>Es konnte nicht geprüft werden, ob dieser Raum verschlüsselt ist, daher wurde nichts gesendet: %1</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="6947"/>
+        <location filename="src/MatrixApi.cpp" line="7269"/>
         <source>Encryption is not set up on this device, so the message was not sent.</source>
         <translation>Die Verschlüsselung ist auf diesem Gerät nicht eingerichtet, daher wurde die Nachricht nicht gesendet.</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="7035"/>
+        <location filename="src/MatrixApi.cpp" line="7357"/>
         <source>Could not load the room's members, so the message was not sent: %1</source>
         <translation>Die Mitglieder des Raums konnten nicht geladen werden, daher wurde die Nachricht nicht gesendet: %1</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="7066"/>
+        <location filename="src/MatrixApi.cpp" line="7388"/>
         <source>Could not load encryption keys, so the message was not sent: %1</source>
         <translation>Die Verschlüsselungsschlüssel konnten nicht geladen werden, daher wurde die Nachricht nicht gesendet: %1</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="7105"/>
+        <location filename="src/MatrixApi.cpp" line="7433"/>
         <source>Could not set up encryption, so the message was not sent: %1</source>
         <translation>Die Verschlüsselung konnte nicht eingerichtet werden, daher wurde die Nachricht nicht gesendet: %1</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="7143"/>
+        <location filename="src/MatrixApi.cpp" line="7509"/>
         <source>Could not create an encryption key, so the message was not sent.</source>
         <translation>Ein Verschlüsselungsschlüssel konnte nicht erstellt werden, daher wurde die Nachricht nicht gesendet.</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="7261"/>
+        <location filename="src/MatrixApi.cpp" line="7596"/>
         <source>Could not share the encryption key, so the message was not sent: %1</source>
         <translation>Der Verschlüsselungsschlüssel konnte nicht geteilt werden, daher wurde die Nachricht nicht gesendet: %1</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="7717"/>
+        <location filename="src/MatrixApi.cpp" line="8060"/>
         <source>This PIN has an account already. Go back and log in with it. If it isn't yours, ask whoever invited you.</source>
         <translation>Diese PIN hat bereits ein Konto. Gehe zurück und melde dich damit an. Wenn sie nicht deine ist, frage die Person, die dich eingeladen hat.</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="7719"/>
+        <location filename="src/MatrixApi.cpp" line="8062"/>
         <source>This invite code is not right, or it has been used up. Capitals matter.</source>
         <translation>Dieser Einladungscode ist falsch oder bereits aufgebraucht. Groß- und Kleinschreibung ist wichtig.</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="7721"/>
+        <location filename="src/MatrixApi.cpp" line="8064"/>
         <source>Too many tries. Please wait a few minutes.</source>
         <translation>Zu viele Versuche. Bitte warte ein paar Minuten.</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="7723"/>
+        <location filename="src/MatrixApi.cpp" line="8066"/>
         <source>New accounts are not possible at the moment.</source>
         <translation>Neue Konten sind momentan nicht möglich.</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="7725"/>
+        <location filename="src/MatrixApi.cpp" line="8068"/>
         <source>Could not reach pingberry.online. Check your connection and try again.</source>
         <translation>pingberry.online konnte nicht erreicht werden. Prüfe deine Verbindung und versuche es erneut.</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="7729"/>
+        <location filename="src/MatrixApi.cpp" line="8072"/>
         <source>Something went wrong at pingberry.online. Please try again later.</source>
         <translation>Bei pingberry.online ist etwas schiefgelaufen. Bitte versuche es später erneut.</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="7747"/>
+        <location filename="src/MatrixApi.cpp" line="8090"/>
         <source>Your address:</source>
         <translation>Deine Adresse:</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="7748"/>
+        <location filename="src/MatrixApi.cpp" line="8091"/>
         <source>Recovery key. It opens your encrypted messages on a new phone or in another app:</source>
         <translation>Wiederherstellungsschlüssel. Er öffnet deine verschlüsselten Nachrichten auf einem neuen Telefon oder in einer anderen App:</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="7750"/>
+        <location filename="src/MatrixApi.cpp" line="8093"/>
         <source>Keep this file somewhere other than your phone, and show it to nobody. Whoever has it can read your messages. Pingberry never asks for it in a chat.</source>
         <translation>Bewahre diese Datei nicht nur auf deinem Telefon auf und zeige sie niemandem. Wer sie hat, kann deine Nachrichten lesen. Pingberry fragt nie in einem Chat danach.</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="7768"/>
+        <location filename="src/MatrixApi.cpp" line="8111"/>
         <source>This is only possible for a new account.</source>
         <translation>Das ist nur für ein neues Konto möglich.</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="7817"/>
-        <location filename="src/MatrixApi.cpp" line="8002"/>
-        <location filename="src/MatrixApi.cpp" line="8102"/>
+        <location filename="src/MatrixApi.cpp" line="8160"/>
+        <location filename="src/MatrixApi.cpp" line="8345"/>
+        <location filename="src/MatrixApi.cpp" line="8459"/>
         <source>Could not reach the server: %1</source>
         <translation>Der Server konnte nicht erreicht werden: %1</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="7823"/>
+        <location filename="src/MatrixApi.cpp" line="8166"/>
         <source>Another app has set up recovery for this account already.</source>
         <translation>Eine andere App hat die Wiederherstellung für dieses Konto bereits eingerichtet.</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="7834"/>
+        <location filename="src/MatrixApi.cpp" line="8177"/>
         <source>No secure random source available, so no recovery key can be made.</source>
         <translation>Keine sichere Zufallsquelle verfügbar, daher kann kein Wiederherstellungsschlüssel erstellt werden.</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="7840"/>
-        <location filename="src/MatrixApi.cpp" line="7859"/>
+        <location filename="src/MatrixApi.cpp" line="8183"/>
+        <location filename="src/MatrixApi.cpp" line="8202"/>
         <source>The recovery key could not be made.</source>
         <translation>Der Wiederherstellungsschlüssel konnte nicht erstellt werden.</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="7940"/>
+        <location filename="src/MatrixApi.cpp" line="8283"/>
         <source>The server did not take the keys: %1</source>
         <translation>Der Server hat die Schlüssel nicht angenommen: %1</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="7977"/>
-        <location filename="src/MatrixApi.cpp" line="8063"/>
-        <location filename="src/MatrixApi.cpp" line="9342"/>
+        <location filename="src/MatrixApi.cpp" line="8320"/>
+        <location filename="src/MatrixApi.cpp" line="8420"/>
+        <location filename="src/MatrixApi.cpp" line="9699"/>
         <source>That is not a valid address. It should look like @name:example.org</source>
         <translation>Das ist keine gültige Adresse. Sie sollte wie @name:example.org aussehen</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="7981"/>
+        <location filename="src/MatrixApi.cpp" line="8324"/>
         <source>That is your own address. You are in the room anyway.</source>
         <translation>Das ist deine eigene Adresse. Du bist ohnehin im Raum.</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="7998"/>
-        <location filename="src/MatrixApi.cpp" line="8098"/>
+        <location filename="src/MatrixApi.cpp" line="8341"/>
+        <location filename="src/MatrixApi.cpp" line="8455"/>
         <source>There is no user %1.</source>
         <translation>Es gibt keinen Benutzer %1.</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="8013"/>
-        <location filename="src/MatrixApi.cpp" line="8056"/>
-        <location filename="src/MatrixApi.cpp" line="8189"/>
+        <location filename="src/MatrixApi.cpp" line="8356"/>
+        <location filename="src/MatrixApi.cpp" line="8413"/>
+        <location filename="src/MatrixApi.cpp" line="8546"/>
         <source>Still working on the last one. Please wait a moment.</source>
         <translation>Die letzte Aktion läuft noch. Bitte warte einen Moment.</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="8043"/>
+        <location filename="src/MatrixApi.cpp" line="8400"/>
         <source>Could not create the room: %1</source>
         <translation>Der Raum konnte nicht erstellt werden: %1</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="8067"/>
+        <location filename="src/MatrixApi.cpp" line="8424"/>
         <source>That is your own address.</source>
         <translation>Das ist deine eigene Adresse.</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="8133"/>
+        <location filename="src/MatrixApi.cpp" line="8490"/>
         <source>Could not start the chat: %1</source>
         <translation>Der Chat konnte nicht gestartet werden: %1</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="8199"/>
+        <location filename="src/MatrixApi.cpp" line="8556"/>
         <source>That is not a valid address. It should look like #room:example.org</source>
         <translation>Das ist keine gültige Adresse. Sie sollte wie #room:example.org aussehen</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="8228"/>
+        <location filename="src/MatrixApi.cpp" line="8585"/>
         <source>Could not join: %1</source>
         <translation>Der Beitritt ist fehlgeschlagen: %1</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="8290"/>
+        <location filename="src/MatrixApi.cpp" line="8647"/>
         <source>Unnamed space</source>
         <translation>Unbenannter Space</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="8295"/>
+        <location filename="src/MatrixApi.cpp" line="8652"/>
         <source>%1 invited you</source>
         <translation>%1 hat dich eingeladen</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="8371"/>
+        <location filename="src/MatrixApi.cpp" line="8728"/>
         <source>Could not accept the invite: %1</source>
         <translation>Die Einladung konnte nicht angenommen werden: %1</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="8416"/>
+        <location filename="src/MatrixApi.cpp" line="8773"/>
         <source>Could not decline the invite: %1</source>
         <translation>Die Einladung konnte nicht abgelehnt werden: %1</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="8445"/>
+        <location filename="src/MatrixApi.cpp" line="8802"/>
         <source>Could not leave the chat: %1</source>
         <translation>Der Chat konnte nicht verlassen werden: %1</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="8484"/>
+        <location filename="src/MatrixApi.cpp" line="8841"/>
         <source>The server says you are not in this chat.</source>
         <translation>Der Server sagt, dass du nicht in diesem Chat bist.</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="8543"/>
+        <location filename="src/MatrixApi.cpp" line="8900"/>
         <source>You were removed from %1.</source>
         <translation>Du wurdest aus %1 entfernt.</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="8658"/>
+        <location filename="src/MatrixApi.cpp" line="9015"/>
         <source>Search failed: %1</source>
         <translation>Suche fehlgeschlagen: %1</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="8684"/>
+        <location filename="src/MatrixApi.cpp" line="9041"/>
         <source>%1 members, %2</source>
         <translation>%1 Mitglieder, %2</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="8688"/>
+        <location filename="src/MatrixApi.cpp" line="9045"/>
         <source>Nothing found on your server.</source>
         <translation>Auf deinem Server wurde nichts gefunden.</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="8784"/>
-        <location filename="src/MatrixApi.cpp" line="9185"/>
+        <location filename="src/MatrixApi.cpp" line="9141"/>
+        <location filename="src/MatrixApi.cpp" line="9542"/>
         <source>Could not load older messages: %1</source>
         <translation>Ältere Nachrichten konnten nicht geladen werden: %1</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="8793"/>
-        <location filename="src/MatrixApi.cpp" line="9196"/>
+        <location filename="src/MatrixApi.cpp" line="9150"/>
+        <location filename="src/MatrixApi.cpp" line="9553"/>
         <source>Could not load older messages.</source>
         <translation>Ältere Nachrichten konnten nicht geladen werden.</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="8875"/>
+        <location filename="src/MatrixApi.cpp" line="9232"/>
         <source>Failed to fetch messages: %1</source>
         <translation>Nachrichten konnten nicht abgerufen werden: %1</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="8889"/>
+        <location filename="src/MatrixApi.cpp" line="9246"/>
         <source>Failed to parse messages response</source>
         <translation>Die Nachrichtenantwort konnte nicht verarbeitet werden</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="8967"/>
+        <location filename="src/MatrixApi.cpp" line="9324"/>
         <source>Message not available</source>
         <translation>Nachricht nicht verfügbar</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="8968"/>
+        <location filename="src/MatrixApi.cpp" line="9325"/>
         <source>Loading...</source>
         <translation>Laden...</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="8976"/>
+        <location filename="src/MatrixApi.cpp" line="9333"/>
         <source>Message from someone you blocked</source>
         <translation>Nachricht von jemandem, den du blockiert hast</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="9231"/>
+        <location filename="src/MatrixApi.cpp" line="9588"/>
         <source>Could not load the members: %1</source>
         <translation>Die Mitglieder konnten nicht geladen werden: %1</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="9247"/>
+        <location filename="src/MatrixApi.cpp" line="9604"/>
         <source>Admin</source>
         <translation>Admin</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="9247"/>
+        <location filename="src/MatrixApi.cpp" line="9604"/>
         <source>Moderator</source>
         <translation>Moderator</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="9330"/>
+        <location filename="src/MatrixApi.cpp" line="9687"/>
         <source>Could not change the notifications of this chat: %1</source>
         <translation>Die Benachrichtigungen dieses Chats konnten nicht geändert werden: %1</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="9363"/>
+        <location filename="src/MatrixApi.cpp" line="9720"/>
         <source>Could not invite %1: %2</source>
         <translation>%1 konnte nicht eingeladen werden: %2</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="9436"/>
+        <location filename="src/MatrixApi.cpp" line="9793"/>
         <source>%1 people are typing...</source>
         <translation>%1 Personen schreiben...</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="9438"/>
+        <location filename="src/MatrixApi.cpp" line="9795"/>
         <source>%1 and %2 are typing...</source>
         <translation>%1 und %2 schreiben...</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="9440"/>
+        <location filename="src/MatrixApi.cpp" line="9797"/>
         <source>%1 is typing...</source>
         <translation>%1 schreibt...</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="9586"/>
+        <location filename="src/MatrixApi.cpp" line="9943"/>
         <source>This file is too large. It has %1 MB, and up to %2 MB can be sent.</source>
         <translation>Diese Datei ist zu groß. Sie hat %1 MB, und es können bis zu %2 MB gesendet werden.</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="9630"/>
+        <location filename="src/MatrixApi.cpp" line="9987"/>
         <source>Could not read the file.</source>
         <translation>Die Datei konnte nicht gelesen werden.</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="9641"/>
+        <location filename="src/MatrixApi.cpp" line="9998"/>
         <source>The location and camera data could not be removed from this photo, so it was not sent. You can turn that off in Settings, Chats and privacy.</source>
         <translation>Die Orts- und Kameradaten konnten nicht aus diesem Foto entfernt werden, daher wurde es nicht gesendet. Du kannst das in den Einstellungen unter „Chats und Datenschutz“ ausschalten.</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="9664"/>
-        <location filename="src/MatrixApi.cpp" line="9786"/>
+        <location filename="src/MatrixApi.cpp" line="10021"/>
+        <location filename="src/MatrixApi.cpp" line="10143"/>
         <source>Could not encrypt the attachment, so it was not sent.</source>
         <translation>Der Anhang konnte nicht verschlüsselt werden, daher wurde er nicht gesendet.</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="9763"/>
+        <location filename="src/MatrixApi.cpp" line="10120"/>
         <source>Could not read the recording.</source>
         <translation>Die Aufnahme konnte nicht gelesen werden.</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="9976"/>
+        <location filename="src/MatrixApi.cpp" line="10333"/>
         <source>Your server does not accept files of this size.</source>
         <translation>Dein Server akzeptiert keine Dateien dieser Größe.</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="9977"/>
+        <location filename="src/MatrixApi.cpp" line="10334"/>
         <source>Could not upload the file: %1</source>
         <translation>Die Datei konnte nicht hochgeladen werden: %1</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="9986"/>
+        <location filename="src/MatrixApi.cpp" line="10343"/>
         <source>Could not upload the file: the server sent an invalid reply.</source>
         <translation>Die Datei konnte nicht hochgeladen werden: Der Server hat eine ungültige Antwort gesendet.</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="10123"/>
+        <location filename="src/MatrixApi.cpp" line="10480"/>
         <source>Failed to send message: %1</source>
         <translation>Die Nachricht konnte nicht gesendet werden: %1</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="10199"/>
+        <location filename="src/MatrixApi.cpp" line="10556"/>
         <source>The app could not confirm that it is really talking to %1, so it did not connect.
 
 Check that your phone's date is right, or try another network.
@@ -3711,12 +3773,12 @@ Prüfe, ob das Datum deines Telefons stimmt, oder versuche ein anderes Netzwerk.
 Grund: %2</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="10227"/>
+        <location filename="src/MatrixApi.cpp" line="10584"/>
         <source>Could not open backup file: %1</source>
         <translation>Die Backup-Datei konnte nicht geöffnet werden: %1</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="10247"/>
+        <location filename="src/MatrixApi.cpp" line="10604"/>
         <source>Manual backup file import is not yet supported. Please use the cloud backup restore with your recovery key instead.</source>
         <translation>Der manuelle Import von Backup-Dateien wird noch nicht unterstützt. Bitte verwende stattdessen die Wiederherstellung aus dem Cloud-Backup mit deinem Wiederherstellungsschlüssel.</translation>
     </message>
@@ -3724,100 +3786,100 @@ Grund: %2</translation>
 <context>
     <name>MatrixClient</name>
     <message>
-        <location filename="src/MatrixClient.cpp" line="182"/>
+        <location filename="src/MatrixClient.cpp" line="193"/>
         <source>This photo is on your phone already.</source>
         <translation>Dieses Foto ist bereits auf deinem Telefon.</translation>
     </message>
     <message>
-        <location filename="src/MatrixClient.cpp" line="197"/>
+        <location filename="src/MatrixClient.cpp" line="208"/>
         <source>The photo could not be saved. Is there enough space on the phone?</source>
         <translation>Das Foto konnte nicht gespeichert werden. Ist auf dem Telefon genug Speicherplatz frei?</translation>
     </message>
     <message>
-        <location filename="src/MatrixClient.cpp" line="199"/>
+        <location filename="src/MatrixClient.cpp" line="210"/>
         <source>Saved in Photos, Pingberry.</source>
         <translation>In Photos, Pingberry gespeichert.</translation>
     </message>
     <message>
-        <location filename="src/MatrixClient.cpp" line="211"/>
+        <location filename="src/MatrixClient.cpp" line="224"/>
         <source>Saved in Downloads, Pingberry, as pingberry-log.txt.</source>
         <translation>Gespeichert in Downloads, Pingberry, als pingberry-log.txt.</translation>
     </message>
     <message>
-        <location filename="src/MatrixClient.cpp" line="213"/>
+        <location filename="src/MatrixClient.cpp" line="226"/>
         <source>The log could not be saved: %1</source>
         <translation>Das Protokoll konnte nicht gespeichert werden: %1</translation>
     </message>
     <message>
-        <location filename="src/MatrixClient.cpp" line="237"/>
+        <location filename="src/MatrixClient.cpp" line="250"/>
         <source>The file could not be saved. Is there enough space on the phone?</source>
         <translation>Die Datei konnte nicht gespeichert werden. Ist genug Speicherplatz auf dem Telefon frei?</translation>
     </message>
     <message>
-        <location filename="src/MatrixClient.cpp" line="247"/>
-        <location filename="src/MatrixClient.cpp" line="263"/>
+        <location filename="src/MatrixClient.cpp" line="260"/>
+        <location filename="src/MatrixClient.cpp" line="276"/>
         <source>The file is saved in Downloads, Pingberry, but could not be opened.</source>
         <translation>Die Datei ist in Downloads, Pingberry, gespeichert, konnte aber nicht geöffnet werden.</translation>
     </message>
     <message>
-        <location filename="src/MatrixClient.cpp" line="262"/>
+        <location filename="src/MatrixClient.cpp" line="275"/>
         <source>No app on this phone can open this kind of file. It is saved in Downloads, Pingberry.</source>
         <translation>Keine App auf diesem Telefon kann diese Art von Datei öffnen. Sie ist in Downloads, Pingberry, gespeichert.</translation>
     </message>
     <message>
-        <location filename="src/MatrixClient.cpp" line="305"/>
+        <location filename="src/MatrixClient.cpp" line="318"/>
         <source>The licenses could not be read. The app's own is at gnu.org/licenses/gpl-3.0.html</source>
         <translation>Die Lizenzen konnten nicht gelesen werden. Die der App steht auf gnu.org/licenses/gpl-3.0.html</translation>
     </message>
     <message>
-        <location filename="src/MatrixClient.cpp" line="348"/>
+        <location filename="src/MatrixClient.cpp" line="361"/>
         <source>%1 (to %2)</source>
         <translation>%1 (an %2)</translation>
     </message>
     <message>
-        <location filename="src/MatrixClient.cpp" line="553"/>
+        <location filename="src/MatrixClient.cpp" line="571"/>
         <source>Incoming video call</source>
         <translation>Eingehender Videoanruf</translation>
     </message>
     <message>
-        <location filename="src/MatrixClient.cpp" line="553"/>
+        <location filename="src/MatrixClient.cpp" line="571"/>
         <source>Incoming call</source>
         <translation>Eingehender Anruf</translation>
     </message>
     <message>
-        <location filename="src/MatrixClient.cpp" line="555"/>
+        <location filename="src/MatrixClient.cpp" line="573"/>
         <source>Calling...</source>
         <translation>Klingelt...</translation>
     </message>
     <message>
-        <location filename="src/MatrixClient.cpp" line="557"/>
+        <location filename="src/MatrixClient.cpp" line="575"/>
         <source>Call</source>
         <translation>Anruf</translation>
     </message>
     <message>
-        <location filename="src/MatrixClient.cpp" line="560"/>
+        <location filename="src/MatrixClient.cpp" line="578"/>
         <source>Missed call from %1</source>
         <translation>Verpasster Anruf von %1</translation>
     </message>
     <message>
-        <location filename="src/MatrixClient.cpp" line="566"/>
+        <location filename="src/MatrixClient.cpp" line="584"/>
         <source>%1 unread
 %2 invites</source>
         <translation>%1 ungelesen
 %2 Einladungen</translation>
     </message>
     <message>
-        <location filename="src/MatrixClient.cpp" line="568"/>
+        <location filename="src/MatrixClient.cpp" line="586"/>
         <source>%1 unread</source>
         <translation>%1 ungelesen</translation>
     </message>
     <message>
-        <location filename="src/MatrixClient.cpp" line="570"/>
+        <location filename="src/MatrixClient.cpp" line="588"/>
         <source>%1 invites</source>
         <translation>%1 Einladungen</translation>
     </message>
     <message>
-        <location filename="src/MatrixClient.cpp" line="572"/>
+        <location filename="src/MatrixClient.cpp" line="590"/>
         <source>No new messages</source>
         <translation>Keine neuen Nachrichten</translation>
     </message>
@@ -3848,6 +3910,31 @@ Grund: %2</translation>
         <location filename="src/PhoneBook.cpp" line="144"/>
         <source>The contact could not be changed.</source>
         <translation>Der Kontakt konnte nicht geändert werden.</translation>
+    </message>
+</context>
+<context>
+    <name>RoomCall</name>
+    <message>
+        <location filename="src/RoomCall.cpp" line="99"/>
+        <location filename="src/RoomCall.cpp" line="176"/>
+        <location filename="src/RoomCall.cpp" line="216"/>
+        <source>The call could not be set up.</source>
+        <translation>Der Anruf konnte nicht aufgebaut werden.</translation>
+    </message>
+    <message>
+        <location filename="src/RoomCall.cpp" line="166"/>
+        <source>Your server has nothing for calls with several people.</source>
+        <translation>Dein Server unterstützt keine Anrufe mit mehreren Personen.</translation>
+    </message>
+    <message>
+        <location filename="src/RoomCall.cpp" line="192"/>
+        <source>The server for calls did not let us in.</source>
+        <translation>Der Server für Anrufe hat uns nicht hineingelassen.</translation>
+    </message>
+    <message>
+        <location filename="src/RoomCall.cpp" line="216"/>
+        <source>You are not allowed to join calls in this chat.</source>
+        <translation>Du darfst in diesem Chat nicht an Anrufen teilnehmen.</translation>
     </message>
 </context>
 <context>

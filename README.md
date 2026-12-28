@@ -4,6 +4,13 @@
 
 A [Matrix](https://matrix.org) client for BlackBerry 10. An independent app, not made by Matrix or BlackBerry. Free software, by Bigfoot Creations.
 
+![Platform](https://img.shields.io/badge/Platform-BlackBerry%2010-000000?logo=blackberry)
+![OS](https://img.shields.io/badge/OS-10.3.x-blue)
+[![Release](https://img.shields.io/github/v/release/tranquilbigfoot/pingberry)](https://github.com/tranquilbigfoot/pingberry/releases/latest)
+[![Downloads](https://img.shields.io/github/downloads/tranquilbigfoot/pingberry/total)](https://github.com/tranquilbigfoot/pingberry/releases)
+![License](https://img.shields.io/github/license/tranquilbigfoot/pingberry)
+![Status](https://img.shields.io/badge/Status-Experimental-yellow)
+
 >> This project is heavily AI-assisted, with usage of Claude and Mistral Vibe. This enabled end-to-end encrypted Matrix chats and voice/video calls to BlackBerry 10.
 
 <img src="branding/screenshots/classic-dark/04-direct-messages.png" width="240" alt="The list of direct messages on a Classic"> <img src="branding/screenshots/classic-dark/05-chat-cards.png" width="240" alt="A chat with messages on cards"> <img src="branding/screenshots/classic-dark/08-emoji.png" width="240" alt="Emoji below the message box">
@@ -12,43 +19,71 @@ A [Matrix](https://matrix.org) client for BlackBerry 10. An independent app, not
 
 The people in the pictures are made up.
 
+Written in C++ and QML with Cascades and Qt 4.8. Encryption is done by [libolm](https://gitlab.matrix.org/matrix-org/olm).
+
+## Encryption and privacy
+
 - Encrypted chats, with key backup in both directions and verification by comparing emoji
 - Messages only go to devices that their owners verified, for people who do that, and a note when someone's signing key changes
+- Photos are sent without the location and camera data in them, unless you turn that off
+
+## Chats and rooms
+
 - Direct messages, rooms and spaces, invites, search
 - New rooms, encrypted or not, with people invited from the start
-- On pingberry.online, a PIN such as 2BF1C34A is enough to find someone
-- Signing up there with the phone's PIN, with a recovery key that has to be saved as a file
-- Search in a chat, and jump to the message that a reply is about
 - Details of a room: its members, invites, and what it notifies about
 - A note in rooms that were replaced by a newer one, with the way there
-- Mentions: type @ and choose someone. Links can be tapped, and those to Matrix rooms and people open in the app
-- Formatted text: bold, italic, code, lists, quotes and headings, written with Markdown
+- Threads on pages of their own, with a note in the chat when something is new in one
 - Pinned messages, and marking chats as unread, in step with other apps
-- Your own name and picture, also different ones for single rooms
+
+## Messages
+
+- Formatted text: bold, italic, code, lists, quotes and headings, written with Markdown
+- Mentions: type @ and choose someone. Links can be tapped, and those to Matrix rooms and people open in the app
+- Replies, reactions, edits, voice messages, and photos, videos and files with their captions
+- Search in a chat, and jump to the message that a reply is about
+- Who has read your messages in groups: their faces in the Modern style, and a list when you tap those, or the ticks in the Native style
 - Several photos can be sent at once
-- Muting a chat for some hours, and clearing downloaded media
-- Photos are sent without the location and camera data in them, unless you turn that off
+
+## People and contacts
+
 - Contacts as a grid of pictures, with their status messages, and one of your own, with an emoji. It works together with Sable
 - The phone's own contacts: people with a Matrix address in them are among the contacts, and others can be saved there. Nothing in them is sent anywhere
 - Who is online or was last seen in direct chats, and a choice whether others see it of you
+- Your own name and picture, also different ones for single rooms
+- Profiles of other people: tap their picture or name, to write to them or block them
+- Favourites and low priority, blocking people, and reporting messages and rooms
+
+## Emoji
+
 - Emoji below the message box, so that you can type and add them in turn
 - Emoji by Google, or Twemoji
 - Your own choice of emoji for quick reactions
-- Profiles of other people: tap their picture or name, to write to them or block them
-- Favourites and low priority, blocking people, and reporting messages and rooms
-- Who has read your messages in groups: their faces in the Modern style, and a list when you tap those, or the ticks in the Native style
-- Threads on pages of their own, with a note in the chat when something is new in one
-- Replies, reactions, edits, voice messages, and photos, videos and files with their captions
-- Voice and video calls with one person, in the older way of Matrix that Element also knows. The camera is off when you answer, unless you choose otherwise. They can be turned off
+
+## Calls
+
+- Voice calls as Element Call, Element X and Sable make them, also with several people. They need a server that has LiveKit; sound and video are encrypted from device to device
+- Video in them, of one person at a time, if the other app sends H.264 as Sable does. Element's own apps send VP8, which can't be shown yet
+- Voice and video calls to older apps, with one person, in the older way of Matrix that Element also knows. The camera is off when you answer, unless you choose otherwise. They can be turned off
 - PING!!!, which makes the other phone buzz
+
+## Accounts
+
+- On pingberry.online, a PIN such as 2BF1C34A is enough to find someone
+- Signing up there with the phone's PIN, with a recovery key that has to be saved as a file
+- Several accounts, each with its own colors. One is in use, and the others can receive messages too. With two or more, the tab menu has a quick way to switch
+
+## Notifications and the Hub
+
+- Notifications while the app is minimised, a tab in the BlackBerry Hub, and a mark on the icon for unread chats
+- Muting a chat for some hours, and clearing downloaded media
+
+## Appearance and languages
+
 - Messages on cards with the picture of who wrote them (the Native style), or in modern bubbles
 - Tighter spacing on phones with a 720 x 720 screen, such as the Q10 and Q20
-- Several accounts, each with its own colors. One is in use, and the others can receive messages too. With two or more, the tab menu has a quick way to switch
-- Notifications while the app is minimised, a tab in the BlackBerry Hub, and a mark on the icon for unread chats
 - Welcome pages before the first login, also in Settings, Help and about
 - In English, German, French, Spanish (Mexico), Portuguese (Brazil) and Vietnamese, following the phone's language
-
-Written in C++ and QML with Cascades and Qt 4.8. Encryption is done by [libolm](https://gitlab.matrix.org/matrix-org/olm).
 
 ## Installing
 
@@ -145,6 +180,8 @@ With Docker, the core of the app (logging in, syncing, sending, encryption, draf
 ```bash
 bash tools/test-linux.sh            # everything, in under a minute; the first time takes some minutes
 bash tools/test-linux.sh drafts     # one test
+bash tools/test-room.sh             # sound and video through a real LiveKit server
+bash tools/test-element.sh          # whole calls with Element's library, Synapse and LiveKit
 ```
 
 The tests are in `tests/tests.cpp`, the server in `tests/server.js`. They use Qt 4.8 and libolm from Fedora, with stand-ins for the phone's key store and photo converter. The interface, the Hub, calls, and how BB10 reports a change of network still have to be tried on a phone.
@@ -181,13 +218,16 @@ The demo account is `matrixApi.login('http://192.168.80.1:8009', '@2c4e19f0:ping
 | `src/CallLink` | The connection of a voice call: finding a way (ICE), the handshake (DTLS) and encrypted sound (SRTP). Without Qt, so that it can be tested on a PC |
 | `src/VideoReceive`, `src/VideoWindow` | The other side's video in a call: decoding on a thread of its own, and showing it on a Screen window under the call page |
 | `src/VideoSend` | Our camera in a call: the front camera and its hardware encoder, H.264 of 640x480 |
+| `src/RoomCall` | Calls as Element Call makes them, the Matrix side: who is in them, the way into the server, and the keys |
+| `src/CallRoom` | The same, sound and video: the connection to a LiveKit server |
+| `src/FrameKeys`, `src/LockedPicture` | Encrypt the sound and the video for the others in such a call |
 | `src/CallKeys` | During a call: the green and red keys, a headset's button, the sensor at the ear, and normal phone calls |
 | `src/Call`, `src/CallSound.hpp` | A voice call with one person: setting it up through Matrix (`m.call.*`), the microphone and the speaker |
 | `tools/call-test` | A page that calls and answers in a browser, a test of `CallLink` against Edge, and a small TURN server for trying a relay on one PC |
 | `src/HubTab`, `src/Notifier` | The Hub and notifications |
 | `src/OtherAccounts` | Receiving for the accounts that are not in use |
 | `branding/make-welcome.js` | The pictures of the welcome pages |
-| `tests/` | Tests of the core, for `tools/test-linux.sh` |
+| `tests/` | Tests of the core, for `tools/test-linux.sh`. In `tests/room/`, those of calls through a server |
 | `tools/` | Scripts for the emoji font, for checking the QML, for the simulator and for extracting translations |
 | `translations/` | The `.ts` files per language and the Makefile that compiles them into `assets/translations/` |
 | `branding/` | Icon drawings and the scripts for the chat themes, message cards, small icons and the sound of a call |

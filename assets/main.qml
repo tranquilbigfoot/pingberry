@@ -396,6 +396,10 @@ TabbedPane {
             rootPane.pushRoomList(matrixApi.loadRooms());
         });
 
+        matrixApi.callMembersChanged.connect(function(roomId) {
+            if (openChat && openChat.roomId === roomId) openChat.inCall = matrixApi.callPeople(roomId);
+        });
+
         matrixApi.invitesChanged.connect(rootPane.showInvites);
         matrixApi.roomPreviewChanged.connect(function(roomId) { rootPane.updateTabCounts(); });
         matrixApi.roomRead.connect(function(roomId) { rootPane.updateTabCounts(); });
@@ -1590,6 +1594,24 @@ TabbedPane {
                                 checked: call.allowed
                                 verticalAlignment: VerticalAlignment.Center
                                 onCheckedChanged: { call.allowed = checked; }
+                            }
+                        }
+
+                        Container {
+                            visible: call.allowed
+                            horizontalAlignment: HorizontalAlignment.Fill
+                            layout: StackLayout { orientation: LayoutOrientation.LeftToRight }
+                            bottomMargin: 40
+                            Label {
+                                text: qsTr("Calls that also work with Element X and Sable. Turn this off to call people with older apps.")
+                                multiline: true
+                                verticalAlignment: VerticalAlignment.Center
+                                layoutProperties: StackLayoutProperties { spaceQuota: 1 }
+                            }
+                            ToggleButton {
+                                checked: call.newWay
+                                verticalAlignment: VerticalAlignment.Center
+                                onCheckedChanged: { call.newWay = checked; }
                             }
                         }
 
@@ -3010,7 +3032,9 @@ TabbedPane {
                 property string recordingRoom: ""   // where the voice message goes; the call may change
                 // With video in it the page looks like the phone's own video calls: their picture fills
                 // it, and ours and the buttons are small, on top
-                property bool videoLook: call.phase === "talking" && (call.video || call.camera !== "")
+                // In every shared call there can be video, so there it depends on whether there is
+                property bool videoLook: call.phase === "talking" && (call.video ||
+                                         (call.camera !== "" && (!call.shared || call.videoOffered || call.camera !== "off")))
                 // The picture steps back when the phase needs a tall stack below it
                 property int avatarSize: call.phase === "incoming" ? (rootPane.compact ? (call.plain ? 120 : 170) : 220) :
                                         call.phase === "unanswered" ? (rootPane.compact ? 180 : 240) :
@@ -3208,6 +3232,17 @@ TabbedPane {
                             bottomMargin: 16
                         }
                         Label {
+                            visible: call.shared && call.people !== "" && call.people !== call.name
+                            text: qsTr("With %1").arg(call.people)
+                            textFormat: TextFormat.Plain
+                            multiline: true
+                            textStyle.base: rootPane.emojiStyle
+                            textStyle.fontSize: FontSize.Small
+                            textStyle.color: Color.create("#C8CED6")
+                            horizontalAlignment: HorizontalAlignment.Left
+                            leftMargin: 20
+                        }
+                        Label {
                             visible: call.plain && call.active
                             text: qsTr("Not encrypted: the server could listen in")
                             textStyle.fontSize: FontSize.Small
@@ -3323,6 +3358,13 @@ TabbedPane {
                                 verticalAlignment: VerticalAlignment.Center
                                 translationX: answerSlider.knobX
                             }
+                        }
+                        Button {
+                            visible: call.phase === "talking" && call.camera !== "" // the video look has its own
+                            enabled: !call.atEar
+                            text: qsTr("Turn on the camera")
+                            horizontalAlignment: HorizontalAlignment.Fill
+                            onClicked: { call.setCamera(true); }
                         }
                         Container {
                             visible: call.active && call.phase !== "incoming"
@@ -5706,6 +5748,18 @@ TabbedPane {
             body: qsTr("Messages in this chat are end-to-end encrypted. Only the devices of the people in it can read them.\n\nMessages: Megolm (m.megolm.v1.aes-sha2), which uses AES-256 and HMAC-SHA-256, signed with Ed25519.\n\nSharing the keys: Olm, a Double Ratchet with Curve25519.\n\nThe server can still see who is in the chat and when messages are sent.")
             confirmButton.label: qsTr("OK")
         },
+        // One tap could otherwise disturb many people
+        SystemDialog {
+            id: groupCallDialog
+            title: qsTr("Start a call?")
+            body: qsTr("Everyone in this chat sees it and can join.")
+            confirmButton.label: qsTr("Start")
+            cancelButton.label: qsTr("Cancel")
+            onFinished: {
+                if (groupCallDialog.result === SystemUiResult.ConfirmButtonSelection && openChat)
+                    call.beginShared(openChat.roomId);
+            }
+        },
         SystemDialog {
             id: keyNoteDialog
             property string roomId: ""
@@ -6254,7 +6308,10 @@ TabbedPane {
                     }
                 }
                 onRoomsChanged: {
+                    var started = Date.now();
                     roomModel.clear();
+                    // Only read once: each use of the property converts the whole list again
+                    var all = rooms;
                     // The newest are first already
                     var rows = { favourite: [], usual: [], low: [] };
                     for (var i = 0; i < all.length; i++) {
@@ -6262,7 +6319,10 @@ TabbedPane {
                         rows[row.tag === "" ? "usual" : row.tag].push(row);
                     }
                     var sorted = rows.favourite.concat(rows.usual, rows.low);
+                    var read = Date.now();
                     for (var j = 0; j < sorted.length; j++) roomModel.append(sorted[j]);
+                    matrixApi.addToLog("Timing: " + sorted.length + " rows read in " + (read - started) + " ms, added in " +
+                                       (Date.now() - read) + " ms");
                     showOwnFace();
                 }
                 onCreationCompleted: {
@@ -6308,10 +6368,7 @@ TabbedPane {
                             if (item.roomId !== roomId) continue;
                             if (item.mark === "sent" && markFor(matrixApi.roomInfo(roomId)) === "read") {
                                 item.mark = "read";
-                    var started = Date.now();
                                 roomModel.replace(i, item);
-                    // Only read once: each use of the property converts the whole list again
-                    var all = rooms;
                             }
                             break;
                         }
@@ -6319,10 +6376,7 @@ TabbedPane {
 
                     matrixApi.presenceChanged.connect(function(roomId) {
                         for (var i = 0; i < roomModel.size(); i++) {
-                    var read = Date.now();
                             var item = roomModel.value(i);
-                    matrixApi.addToLog("Timing: " + sorted.length + " rows read in " + (read - started) + " ms, added in " +
-                                       (Date.now() - read) + " ms");
                             if (roomId !== "" && item.roomId !== roomId) continue;
                             var presence = matrixApi.presenceState(item.roomId);
                             if (item.presence === presence) continue;
@@ -6448,6 +6502,7 @@ TabbedPane {
                 property bool reactPinned: false
                 property int pinCount: 0        // pinned messages of the room
                 property bool canCall: false    // one other person
+                property string inCall: ""      // who is in the call of this chat now
 
                 function pickReaction(eventId) {
                     if (eventId === "") return; // not sent yet
@@ -7467,6 +7522,8 @@ TabbedPane {
                     showReplaced();
                     showKeyNote();
                     canCall = matrixApi.isDirectChat(roomId);
+                    inCall = matrixApi.callPeople(roomId);
+                    matrixApi.fetchCallMembers(roomId);
                     pinCount = matrixApi.pinnedCount(roomId);
                     matrixApi.fetchMessages(roomId);
                 }
@@ -7523,7 +7580,7 @@ TabbedPane {
                                     }
                                     Label {
                                         visible: text !== ""
-                                        text: chatPage.typing !== "" ? chatPage.typing : chatPage.presence
+                                        text: chatPage.inCall !== "" ? qsTr("In a call: %1").arg(chatPage.inCall) : chatPage.typing !== "" ? chatPage.typing : chatPage.presence
                                         textFormat: TextFormat.Plain
                                         textStyle.base: rootPane.emojiStyle
                                         textStyle.color: Color.White
@@ -7545,11 +7602,11 @@ TabbedPane {
                                     }
                                 }
                                 Container {
-                                    visible: chatPage.canCall && call.allowed
+                                    visible: call.allowed
                                     verticalAlignment: VerticalAlignment.Center
                                     leftPadding: 16; rightPadding: 4; topPadding: 16; bottomPadding: 16
                                     gestureHandlers: [
-                                        TapHandler { onTapped: { call.begin(chatPage.roomId, false); } }
+                                        TapHandler { onTapped: { if (chatPage.canCall || chatPage.inCall !== "") call.begin(chatPage.roomId, false); else groupCallDialog.show(); } }
                                     ]
                                     Label {
                                         text: "\uD83D\uDCDE"

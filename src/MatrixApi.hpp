@@ -454,6 +454,26 @@ public slots:
     Q_INVOKABLE void addToLog(const QString &text) { log(text); }
     // Part of setting up a call, see Call. callEventFailed() if it can't be sent.
     void sendCallEvent(const QString &roomId, const QString &type, const QVariantMap &content);
+    // For calls as Element Call makes them, see RoomCall. A request with our login, for a path
+    // on our server, or without it, for any https address. 0 if we are not logged in. The
+    // caller deletes the reply, and can read it with parseJson().
+    QNetworkReply *ask(const QString &method, const QString &path, const QVariantMap &body = QVariantMap());
+    QNetworkReply *askOutside(const QUrl &url, const QVariantMap &body = QVariantMap());
+    QVariantMap parseJson(const QByteArray &data);
+    QString deviceId() const { return mOlm.deviceId(); }
+    QString homeserver() const { return mHomeserver; }
+    // Who is in the call of a room now, the longest first: userId, deviceId, eventId, since,
+    // and service (where they get into the server for the sound). Known since the app was
+    // started, or after fetchCallMembers(). callMembersChanged() follows that in any case.
+    QVariantList callMembers(const QString &roomId) const;
+    // Everyone else who is in the room or invited, as far as we know
+    QStringList othersIn(const QString &roomId) const;
+    Q_INVOKABLE void fetchCallMembers(const QString &roomId);
+    // The same for the chat: the names of the others, or empty
+    Q_INVOKABLE QString callPeople(const QString &roomId);
+    // Encrypted for each of these devices ("userId deviceId"), if it may have our keys.
+    // deviceMessageSent() follows with those that it was sent to.
+    void sendToDevices(int id, const QString &type, const QVariantMap &content, const QStringList &devices);
     // Ask the server for a relay (TURN) for calls. turnServerReady() comes with the answer,
     // or with empty strings if there is none. The login is never written to the log.
     void fetchTurnServer();
@@ -473,6 +493,13 @@ signals:
     // encrypted ones count: the server could make up others, and listen to the call.
     void callEvent(const QString &roomId, const QString &sender, const QString &type, const QVariantMap &content, double age, bool encrypted);
     void callEventFailed(const QString &type);
+    void callEventSent(const QString &roomId, const QString &type, const QString &eventId);
+    // The same for calls as Element Call makes them: someone started one, or declines
+    void roomCallEvent(const QString &roomId, const QString &sender, const QString &type, const QVariantMap &content, double age, const QString &eventId);
+    void callMembersChanged(const QString &roomId);
+    // The sender and the device are proven. content has the key for the sound.
+    void callKeyReceived(const QString &sender, const QString &deviceId, const QVariantMap &content);
+    void deviceMessageSent(int id, const QStringList &devices);
     // The answer to fetchTurnServer(): the relay's address as "host:port", and its login.
     // All empty if the server has none or the question failed.
     void turnServerReady(const QString &server, const QString &user, const QString &password);
@@ -678,6 +705,8 @@ private slots:
     void onPushRulesReply();
     void onReadMarkerReply();
     void onCallEventSent();
+    void onCallMembersReply();
+    void onDeviceMessageReply();
     void onTurnServerReply();
     void onReceiptsReply();
     void sendNextPhoto();
@@ -833,7 +862,6 @@ private:
     void saveSession();
     void clearSession();
     QNetworkRequest buildRequest(const QString &endpoint);
-    QVariantMap parseJson(const QByteArray &data);
     QVariant parseJsonValue(const QByteArray &data); // any JSON value, not only an object
     QString stringifyJson(const QVariant &val);
     QString buildLoginJson(const QString &username, const QString &password);
@@ -997,6 +1025,28 @@ private:
     // Those that get the key to new messages. leftOut: those of other people that don't,
     // because their owner hasn't verified them.
     QVariantList roomDevices(const QString &roomId, bool leftOut = false);
+    QVariantList devicesOf(const QStringList &userIds, bool leftOut);
+    // For one of those, or empty if there is no way to encrypt it
+    QVariantMap encryptFor(const QVariantMap &device, const QString &type, const QVariantMap &content, const QVariantMap &oneTimeKeys);
+    QVariantMap keyClaims(const QVariantList &devices);
+    // On its way to other devices, see sendToDevices()
+    struct DeviceMessage {
+        QString type;
+        QVariantMap content;
+        QStringList devices;
+    };
+    QMap<int, DeviceMessage> mDeviceMessages;
+    QVariantList messageDevices(const DeviceMessage &message);
+    void claimForMessage(int id);
+    void finishDeviceMessage(int id, const QVariantMap &oneTimeKeys);
+    struct CallMember {
+        QString userId, deviceId, eventId, service;
+        double changed, since, until;   // ms. No deviceId: has left
+    };
+    QMap<QString, QMap<QString, CallMember> > mCallMembers; // by room and state key
+    void noteCallMember(const QString &roomId, const QVariantMap &event);
+    void noteCallKey(const QString &sender, const QString &senderKey, const QString &signingKey, const QVariantMap &content);
+    QVariantList mWaitingCallKeys;      // from devices that we have to ask the server about
     void tellLeftOut(const QString &roomId, const QString &sessionId);
     void wantDevices(const QString &userId);
     void putCallEvent(const OutgoingEvent &ev, const QString &type, const QVariantMap &content);

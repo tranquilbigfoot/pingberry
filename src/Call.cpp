@@ -3,8 +3,10 @@
 #include "Pin.hpp"
 #include "CallKeys.hpp"
 #include "CallLink.hpp"
+#include "CallRoom.hpp"
 #include "CallSound.hpp"
 #include "MatrixApi.hpp"
+#include "RoomCall.hpp"
 #include "VideoReceive.hpp"
 #include "VideoSend.hpp"
 #include "VideoWindow.hpp"
@@ -13,6 +15,7 @@
 
 #include <QCoreApplication>
 #include <QDateTime>
+#include <QEventLoop>
 #include <QMap>
 #include <QMutexLocker>
 #include <QSettings>
@@ -110,72 +113,100 @@ private:
 };
 
 // ---------------------------------------------------------------------------
-// Plays what the other side says
+// Plays what the other side says. In a shared call these are several people at once.
 // ---------------------------------------------------------------------------
 
 class Speaker : public QThread
 {
 public:
-    Speaker() : stop(false), loud(false), silent(false), played(0), missing(0), late(0), leftOut(0), waits(0), breaks(0), mNext(-1)
+    Speaker() : stop(false), loud(false), silent(false), played(0), missing(0), late(0), leftOut(0), waits(0), breaks(0), most(0)
     {
         setStackSize(1024 * 1024);
     }
 
-    void add(int number, const QByteArray &opus)
+    void add(int number, const QByteArray &opus, const QString &who = QString())
     {
         QMutexLocker lock(&mMutex);
-        if (mNext >= 0 && number < mNext) late++;
-        else if (mWaiting.size() < 200) mWaiting[number] = opus;
+        if (!mVoices.contains(who) && mVoices.size() >= 50) return;
+        Voice &voice = mVoices[who];
+        if (voice.next >= 0 && number < voice.next - 200) { // began to count anew
+            voice.waiting.clear();
+            voice.next = -1;
+        }
+        if (voice.next >= 0 && number < voice.next) late++;
+        else if (voice.waiting.size() < 200) voice.waiting[number] = opus;
+    }
+
+    // After the connection was made again, everything counts anew
+    void forget()
+    {
+        QMutexLocker lock(&mMutex);
+        mVoices.clear();
     }
 
     volatile bool stop, loud, silent;
-    int played, missing, late, leftOut, waits, breaks; // to be read when it has finished
+    int played, missing, late, leftOut, waits, breaks, most; // to be read when it has finished
     QString how, problems, ways;
 
 protected:
     void run()
     {
-        int error = 0;
-        OpusDecoder *decoder = opus_decoder_create(CALL_RATE, 1, &error);
-        if (!decoder) return;
         while (!stop) { // see Microphone
             CallSound sound;
             QString why;
             if (sound.open(false, why)) {
                 how = sound.how;
-                loop(sound, decoder);
+                loop(sound);
                 breaks += sound.breaks;
             }
             if (problems.size() < 500) problems += why;
             if (!stop) msleep(500);
         }
-        opus_decoder_destroy(decoder);
+        foreach (OpusDecoder *decoder, mDecoders) opus_decoder_destroy(decoder);
+        mDecoders.clear();
     }
 
 private:
+    struct Voice {
+        QMap<int, QByteArray> waiting; // by number
+        int next;                      // the one to play, or -1 before the first
+        Voice() : next(-1) {}
+    };
+
     // The next piece, empty if it is missing. False: wait for more first.
-    bool next(QByteArray &opus)
+    bool next(Voice &voice, QByteArray &opus)
     {
-        QMutexLocker lock(&mMutex);
-        if (mNext < 0) {
-            if (mWaiting.size() < BUFFERED) return false;
-            mNext = mWaiting.constBegin().key();
+        if (voice.next < 0) {
+            if (voice.waiting.size() < BUFFERED) return false;
+            voice.next = voice.waiting.constBegin().key();
         }
-        if (mWaiting.isEmpty()) {
-            mNext = -1; // ran out, so collect some again
+        if (voice.waiting.isEmpty()) {
+            voice.next = -1; // ran out, so collect some again
             waits++;
             return false;
         }
-        if (mWaiting.constBegin().key() - mNext > 50) mNext = mWaiting.constBegin().key(); // after a long gap
-        if (mWaiting.size() > TOO_MANY) {
-            mWaiting.remove(mNext++);
+        if (voice.waiting.constBegin().key() - voice.next > 50) voice.next = voice.waiting.constBegin().key(); // after a long gap
+        if (voice.waiting.size() > TOO_MANY) {
+            voice.waiting.remove(voice.next++);
             leftOut++;
         }
-        opus = mWaiting.take(mNext++);
+        opus = voice.waiting.take(voice.next++);
         return true;
     }
 
-    void loop(CallSound &sound, OpusDecoder *decoder)
+    // The next piece of everyone who speaks
+    QMap<QString, QByteArray> next()
+    {
+        QMutexLocker lock(&mMutex);
+        QMap<QString, QByteArray> pieces;
+        for (QMap<QString, Voice>::iterator it = mVoices.begin(); it != mVoices.end(); ++it) {
+            QByteArray opus;
+            if (next(it.value(), opus)) pieces[it.key()] = opus;
+        }
+        return pieces;
+    }
+
+    void loop(CallSound &sound)
     {
         QByteArray out;
         opus_int16 pcm[CALL_FRAME];
@@ -191,17 +222,25 @@ private:
             if (++sinceRoute == 100 && ways.size() < 500)
                 ways += QString(ways.isEmpty() ? "" : ", ") + (wasLoud ? "loudspeaker" : "earpiece") +
                         " asked, " + CallSound::wayOut() + " used";
-            QByteArray opus;
-            if (next(opus)) {
+            const QMap<QString, QByteArray> pieces = next();
+            int sum[CALL_FRAME];
+            memset(sum, 0, sizeof sum); // silence keeps the time
+            for (QMap<QString, QByteArray>::const_iterator it = pieces.constBegin(); it != pieces.constEnd(); ++it) {
+                const QByteArray &opus = it.value();
+                OpusDecoder *&decoder = mDecoders[it.key()];
+                int error = 0;
+                if (!decoder) decoder = opus_decoder_create(CALL_RATE, 1, &error);
+                if (!decoder) continue;
                 int samples = opus.isEmpty() ? opus_decode(decoder, 0, 0, pcm, CALL_FRAME, 0)
                             : opus_decode(decoder, reinterpret_cast<const unsigned char *>(opus.constData()),
                                           opus.size(), pcm, CALL_FRAME, 0);
                 if (opus.isEmpty()) missing++;
-                if (samples != CALL_FRAME || silent) memset(pcm, 0, sizeof pcm);
                 played++;
-            } else {
-                memset(pcm, 0, sizeof pcm); // silence keeps the time
+                if (samples != CALL_FRAME || silent) continue;
+                for (int i = 0; i < CALL_FRAME; i++) sum[i] += pcm[i];
             }
+            most = qMax(most, pieces.size());
+            for (int i = 0; i < CALL_FRAME; i++) pcm[i] = (opus_int16)qBound(-32768, sum[i], 32767);
             out.append(reinterpret_cast<const char *>(pcm), sizeof pcm);
             while (out.size() >= sound.fragment) {
                 int written = snd_pcm_plugin_write(sound.pcm, out.constData(), sound.fragment);
@@ -218,8 +257,8 @@ private:
     }
 
     QMutex mMutex;
-    QMap<int, QByteArray> mWaiting; // by number
-    int mNext;                      // the one to play, or -1 before the first
+    QMap<QString, Voice> mVoices;            // by who it is, and empty for the only one
+    QMap<QString, OpusDecoder *> mDecoders;  // only used while it runs
 };
 
 // ---------------------------------------------------------------------------
@@ -231,6 +270,10 @@ Call::Call(MatrixApi *api, QObject *parent)
     , mTold(false)
     , mSeconds(0)
     , mKeys(new CallKeys(this))
+    , mRoomCall(0)
+    , mAnswer(false)
+    , mOneToOne(false)
+    , mLostTimes(0)
     , mStop(false)
     , mMuted(false)
     , mLoud(false)
@@ -238,6 +281,13 @@ Call::Call(MatrixApi *api, QObject *parent)
     , mRingerMuted(false)
     , mVideoActive(false)
     , mVideoWanted(false)
+    , mCameraOn(false)
+    , mShared(false)
+    , mSpeak(false)
+    , mSpeaker(0)
+    , mSoundIn(false)
+    , mSoundOut(false)
+    , mServerEncrypted(true)
     , mTurnReady(false)
     , mMain(api)
     , mPlain(false)
@@ -265,6 +315,7 @@ Call::Call(MatrixApi *api, QObject *parent)
     connect(this, SIGNAL(described(QString)), this, SLOT(onDescribed(QString)), Qt::QueuedConnection);
     connect(this, SIGNAL(connected()), this, SLOT(onConnected()), Qt::QueuedConnection);
     connect(this, SIGNAL(broken(QString)), this, SLOT(onBroken(QString)), Qt::QueuedConnection);
+    connect(this, SIGNAL(soundLost()), this, SLOT(onSoundLost()), Qt::QueuedConnection);
     watch(api);
     // The video decoder works on its own thread; these come over to the main thread
     connect(mVideo, SIGNAL(message(QString)), this, SIGNAL(note(QString)), Qt::QueuedConnection);
@@ -282,6 +333,9 @@ void Call::watch(MatrixApi *api)
     // Later, as it comes in the middle of reading a sync
     connect(api, SIGNAL(callEvent(QString,QString,QString,QVariantMap,double,bool)),
             this, SLOT(onCallEvent(QString,QString,QString,QVariantMap,double,bool)), Qt::QueuedConnection);
+    connect(api, SIGNAL(roomCallEvent(QString,QString,QString,QVariantMap,double,QString)),
+            this, SLOT(onRoomCallEvent(QString,QString,QString,QVariantMap,double,QString)), Qt::QueuedConnection);
+    connect(api, SIGNAL(callMembersChanged(QString)), this, SLOT(onCallMembers(QString)), Qt::QueuedConnection);
     connect(api, SIGNAL(callEventFailed(QString)), this, SLOT(onEventFailed(QString)), Qt::QueuedConnection);
     connect(api, SIGNAL(turnServerReady(QString,QString,QString)),
             this, SLOT(onTurnServer(QString,QString,QString)), Qt::QueuedConnection);
@@ -314,6 +368,7 @@ void Call::onMediaDownloaded(const QString &mxcUrl, const QString &localPath)
 Call::~Call()
 {
     mStop = true;
+    if (mRoomCall) mRoomCall->leave();
     mVideoSend->finish();
     wait();
     mVideo->finish();
@@ -378,7 +433,9 @@ void Call::showCamera(const QString &camera)
 {
     if (camera == mCamera) return;
     mCamera = camera;
+    mCameraOn = camera == "on";
     emit cameraChanged();
+    if (mRoomCall) return; // the server tells the others, see runShared()
     if (camera == "on") tellCamera(true);
     else if (camera == "stopping" || camera == "failed" || camera == "off") tellCamera(false);
 }
@@ -410,16 +467,27 @@ void Call::noteTheirCamera(const QVariantMap &content)
         if (stream.value("purpose").toString() != "m.usermedia" || !stream.contains("video_muted")) continue;
         bool off = stream.value("video_muted").toBool();
         if (off == mTheirCameraOff) return;
-        mTheirCameraOff = off;
-        bool active = mVideoBegun && !off;
-        // Black at both ends: some pictures can still come in after they turned it off, and
-        // the last one would show for a moment when they turn it on again
-        if (mVideoBegun) mVideoWindow->clear();
-        if (active == mVideoActive) return;
-        mVideoActive = active;
-        emit videoChanged();
+        showTheirs(!off);
         return;
     }
+}
+
+void Call::showTheirs(bool on)
+{
+    mTheirCameraOff = !on;
+    const bool active = mVideoBegun && on;
+    // Black at both ends: some pictures can still come in after they turned it off, and
+    // the last one would show for a moment when they turn it on again
+    if (mVideoBegun) mVideoWindow->clear();
+    if (active == mVideoActive) return;
+    mVideoActive = active;
+    emit videoChanged();
+}
+
+// Also when it is someone else's from now on
+void Call::onTheirVideo(bool on)
+{
+    if (mRoomCall && active()) showTheirs(on);
 }
 
 // The other side takes video, so the button for the camera can be there
@@ -459,6 +527,18 @@ void Call::setAllowed(bool allow)
     emit allowedChanged();
 }
 
+bool Call::newWay() const
+{
+    return QSettings(APP_ID, "accounts").value("callsNewWay", true).toBool();
+}
+
+void Call::setNewWay(bool on)
+{
+    if (on == newWay()) return;
+    QSettings(APP_ID, "accounts").setValue("callsNewWay", on);
+    emit newWayChanged();
+}
+
 bool Call::cameraOnAnswer() const
 {
     return QSettings(APP_ID, "accounts").value("cameraOnAnswer", false).toBool();
@@ -474,6 +554,7 @@ void Call::setCameraOnAnswer(bool on)
 void Call::setCamera(bool on)
 {
     if (on && (mCamera == "off" || mCamera == "failed") && mPhase == "talking" && !mVideoSend->isRunning()) {
+        if (mRoomCall && !mVideoOffered) setLoud(true); // a voice call until now, see accept()
         showCamera("starting");
         mVideoSend->begin();
     } else if (!on && (mCamera == "starting" || mCamera == "on")) {
@@ -614,6 +695,13 @@ void Call::start(MatrixApi *api, const QString &roomId, const QString &callId)
     mTurnPassword.clear();
     mTurnReady = false;
     mStop = mTold = mVideoWanted = false;
+    mShared = mSpeak = mSoundIn = mSoundOut = mAnswer = mOneToOne = false;
+    mServerUrl.clear();
+    mServerToken.clear();
+    mRoomKeys.clear();
+    mRingEvent.clear();
+    mPeople.clear();
+    mLostTimes = 0;
     mVideoOffered = mCameraWished = false;
     mCameraTold = mVideoBegun = mTheirCameraOff = false;
     setPlain(false);
@@ -626,7 +714,16 @@ void Call::start(MatrixApi *api, const QString &roomId, const QString &callId)
 
 void Call::begin(const QString &roomId, bool video)
 {
-    if (!allowed() || active() || isRunning() || !mMain->isDirectChat(roomId)) return;
+    if (!allowed() || active() || isRunning()) return;
+    if (!mMain->isDirectChat(roomId) || newWay() || !mMain->callMembers(roomId).isEmpty()) {
+        beginShared(roomId, video);
+        return;
+    }
+    beginDirect(roomId, video);
+}
+
+void Call::beginDirect(const QString &roomId, bool video)
+{
     QString id = randomId("pingberry");
     if (id.isEmpty()) return;
     start(mMain, roomId, id);
@@ -644,12 +741,17 @@ void Call::accept()
     if (mPhase != "incoming" || isRunning()) return;
     mRingTimer.stop();
     emit ringing(false);
-    mTold = true;
     if (mVideoOffered) {
         // The phone is held in front of the face, not at the ear. A headset still goes first.
         setLoud(true);
         mCameraWished = cameraOnAnswer();
     }
+    if (!mRingEvent.isEmpty()) {
+        joinRoom(QString());
+        setPhase("connecting", tr("Connecting..."));
+        return;
+    }
+    mTold = true;
     setPhase("connecting", tr("Connecting..."));
     mApi->fetchTurnServer();
     QThread::start();
@@ -658,7 +760,15 @@ void Call::accept()
 void Call::decline()
 {
     if (mPhase != "incoming") return;
-    mApi->sendCallEvent(mRoom, "m.call.reject", event());
+    if (mRingEvent.isEmpty()) {
+        mApi->sendCallEvent(mRoom, "m.call.reject", event());
+    } else {
+        QVariantMap about, content;
+        about["rel_type"] = QString("m.reference");
+        about["event_id"] = mRingEvent;
+        content["m.relates_to"] = about;
+        mApi->sendCallEvent(mRoom, "org.matrix.msc4310.rtc.decline", content);
+    }
     end(tr("Declined"), false);
 }
 
@@ -679,6 +789,7 @@ void Call::end(const QString &state, bool tell, const QString &reason)
     mVideoWanted = false;
     mVideoSend->finish(); // at once, whatever the connection still does
     showCamera("");
+    leaveRoom();
     if (tell && mTold) {
         QVariantMap content = event();
         content["reason"] = reason;
@@ -803,6 +914,11 @@ void Call::onRingTimeout()
     if (mPhase == "incoming") {
         end(tr("Missed call"), false);
         emit noticed(mApi->accountNumber(), mRoom, name(), tr("Missed call"));
+    } else if (mPhase == "outgoing" && mRoomCall) {
+        leaveRoom();
+        mStop = true;
+        emit ringback(false, mLoud);
+        setPhase("unanswered", tr("No answer"));
     } else if (mPhase == "outgoing") {
         // Nobody picked up. Tell the other side that the call is over, but keep
         // the page open: the caller can leave a voice message or write one.
@@ -858,8 +974,352 @@ static QString endWords(CallLink::Trouble trouble)
     }
 }
 
+// ---------------------------------------------------------------------------
+// Shared calls, as Element Call makes them. Everyone in the chat can join. With two people it
+// looks like a normal call: it rings, and it is over when one of them leaves.
+// ---------------------------------------------------------------------------
+
+void Call::beginShared(const QString &roomId, bool video)
+{
+    if (!allowed() || active() || isRunning()) return;
+    start(mMain, roomId, randomId("shared"));
+    mCalled   = false;
+    mOneToOne = mMain->isDirectChat(roomId);
+    mVideoOffered = mCameraWished = video;
+    if (video) setLoud(true); // see accept()
+    joinRoom(mOneToOne ? "ring" : "notification");
+    setPhase("outgoing", tr("Preparing..."));
+}
+
+void Call::joinRoom(const QString &kind)
+{
+    mShared = true;
+    mRoomCall = new RoomCall(mApi, mRoom, this);
+    connect(mRoomCall, SIGNAL(ready(QString,QString,bool)), this, SLOT(onRoomReady(QString,QString,bool)));
+    connect(mRoomCall, SIGNAL(key(QString,int,QByteArray)), this, SLOT(onRoomKey(QString,int,QByteArray)));
+    connect(mRoomCall, SIGNAL(entered(bool)), this, SLOT(onRoomEntered(bool)));
+    connect(mRoomCall, SIGNAL(declined(QString)), this, SLOT(onRoomDeclined(QString)));
+    connect(mRoomCall, SIGNAL(failed(QString,bool)), this, SLOT(onRoomFailed(QString,bool)), Qt::QueuedConnection);
+    connect(mRoomCall, SIGNAL(note(QString)), this, SLOT(onRoomNote(QString)));
+    mRoomCall->join(kind, mVideoOffered);
+    emit whoChanged();
+}
+
+void Call::leaveRoom()
+{
+    if (!mRoomCall) return;
+    mRoomCall->leave();
+    mRoomCall->disconnect(this);
+    mRoomCall->deleteLater();
+    mRoomCall = 0;
+    mTold = false; // so no event of the older way
+}
+
+void Call::onRoomNote(const QString &text)
+{
+    emit note("Call: " + text);
+}
+
+void Call::onRoomReady(const QString &url, const QString &token, bool encrypted)
+{
+    if (sender() != mRoomCall || !active()) return;
+    setPlain(!encrypted);
+    {
+        QMutexLocker lock(&mMutex);
+        mServerUrl       = url;
+        mServerToken     = token;
+        mServerEncrypted = encrypted;
+    }
+    if (!isRunning()) QThread::start();
+}
+
+void Call::onRoomKey(const QString &identity, int index, const QByteArray &key)
+{
+    if (sender() != mRoomCall) return;
+    QMutexLocker lock(&mMutex);
+    if (mRoomKeys.size() >= 2000) return;
+    RoomKey one = { identity, index, key };
+    mRoomKeys << one;
+}
+
+void Call::onRoomEntered(bool alone)
+{
+    if (sender() != mRoomCall || !active()) return;
+    mTold = true;
+    if (!mOneToOne) {
+        mSpeak = true; // whoever comes is heard at once
+        setPhase("connecting", tr("Connecting..."));
+    } else if (alone && mPhase == "outgoing") {
+        mRingTimer.start(RING_MS);
+        setPhase("outgoing", tr("Calling..."));
+        emit ringback(true, mLoud);
+    }
+    onCallMembers(mRoom);
+}
+
+// Who is in the call has changed, or was asked for
+void Call::onCallMembers(const QString &roomId)
+{
+    if (roomId != mRoom || !active() || (sender() != mApi && sender() != mRoomCall)) return;
+    if (!mRoomCall && mRingEvent.isEmpty()) return; // one in the older way
+    QStringList others, names;
+    bool here = false; // another device of ours
+    foreach (const QVariant &v, mApi->callMembers(mRoom)) {
+        const QString user = v.toMap().value("userId").toString(), device = v.toMap().value("deviceId").toString();
+        if (user == mApi->userId() && device == mApi->deviceId()) continue;
+        if (user == mApi->userId()) here = true;
+        others << user + " " + device;
+        const QString name = mApi->memberName(mRoom, user);
+        if (!names.contains(name)) names << name;
+    }
+    if (mPeople != names.join(", ")) {
+        mPeople = names.join(", ");
+        emit whoChanged();
+    }
+    if (mPhase == "incoming") {
+        if (here) {
+            end(tr("Answered on another device"), false);
+        } else if (others.isEmpty()) {
+            end(tr("Missed call"), false);
+            emit noticed(mApi->accountNumber(), mRoom, name(), tr("Missed call"));
+        }
+        return;
+    }
+    if (!mTold || !mOneToOne) return;
+    if (!others.isEmpty() && !mAnswer) {
+        mAnswer = mSpeak = true;
+        mRingTimer.stop();
+        emit ringback(false, mLoud);
+        if (mPhase == "outgoing") setPhase("connecting", tr("Connecting..."));
+    } else if (others.isEmpty() && (mAnswer || mCalled)) {
+        end(tr("Call ended"), false);
+    }
+}
+
+void Call::onRoomDeclined(const QString &userId)
+{
+    Q_UNUSED(userId);
+    if (sender() == mRoomCall && mOneToOne && mPhase == "outgoing") end(tr("Declined"), false);
+}
+
+void Call::onRoomFailed(const QString &message, bool noServer)
+{
+    if (sender() != mRoomCall || !active()) return;
+    const QString roomId = mRoom;
+    const bool video = mVideoOffered;
+    const bool older = noServer && mOneToOne && !mCalled && mPhase == "outgoing" && !isRunning();
+    end(message, false);
+    if (!older) return;
+    emit note("Call: in the older way instead");
+    beginDirect(roomId, video);
+}
+
+void Call::onRoomCallEvent(const QString &roomId, const QString &sender, const QString &type,
+                           const QVariantMap &content, double age, const QString &eventId)
+{
+    MatrixApi *api = qobject_cast<MatrixApi*>(QObject::sender());
+    if (!api) return; // the account was closed meanwhile
+    if (type == "org.matrix.msc4310.rtc.decline") {
+        // By another device of ours
+        if (api == mApi && sender == api->userId() && mPhase == "incoming" && !mRingEvent.isEmpty() &&
+            content.value("m.relates_to").toMap().value("event_id").toString() == mRingEvent)
+            end(tr("Declined on another device"), false);
+        return;
+    }
+    const double left = qMin(content.value("lifetime", RING_MS).toDouble(), 120000.0) - age;
+    if (sender == api->userId() || left < NOT_LATE || eventId.isEmpty()) return;
+    if (!allowed()) {
+        emit note("Someone called, but calls are turned off");
+        return;
+    }
+    if (active() && api == mApi && roomId == mRoom) return; // we are in it already
+    const bool direct = api->isDirectChat(roomId);
+    if (content.value("notification_type").toString() != "ring" || !direct) {
+        // For whoever wants to. A whole group doesn't make the phone ring.
+        emit noticed(api->accountNumber(), roomId, api->roomInfo(roomId).value("displayName").toString(),
+                     tr("%1 started a call").arg(api->memberName(roomId, sender)));
+        return;
+    }
+    if (active() || isRunning()) {
+        emit note("Someone called during another call");
+        return;
+    }
+    start(api, roomId, randomId("shared"));
+    if (api != mMain) emit note("Call: for account " + QString::number(api->accountNumber()));
+    mCalled    = true;
+    mOneToOne  = true;
+    mRingEvent = eventId;
+    mVideoOffered = content.value("m.call.intent").toString() == "video";
+    setPhase("incoming", tr("is calling"));
+    mRingTimer.start((int)left);
+    if (!CallKeys::phoneInUse()) emit ringing(true);
+    emit noticed(mApi->accountNumber(), mRoom, name(), tr("Calling you"));
+    // They may have given up already. onCallMembers() ends it then.
+    mApi->fetchCallMembers(mRoom);
+}
+
+// The way to the server broke, as when the phone goes from Wi-Fi to mobile data
+void Call::onSoundLost()
+{
+    if (!active() || !mRoomCall) return;
+    if (++mLostTimes > 5) {
+        onBroken(tr("The connection was lost"));
+        return;
+    }
+    emit note("Call: connecting again");
+    mRoomCall->again();
+}
+
+// The next ones are called in the thread of run()
+void Call::onRoomJoined(const QString &identity)
+{
+    Q_UNUSED(identity);
+    mSoundIn = true;
+}
+
+void Call::onRoomLeft(const QString &reason)
+{
+    if (!reason.isEmpty()) emit note("Call: " + reason);
+    mSoundOut = true;
+}
+
+void Call::onRoomSound(const QString &identity, int number, const QByteArray &opus)
+{
+    if (mSpeaker) mSpeaker->add(number, opus, identity);
+}
+
+void Call::onRoomPicture(const QByteArray &unit)
+{
+    mVideo->give(unit);
+}
+
+void Call::onRoomVideoFrom(const QString &identity)
+{
+    QMetaObject::invokeMethod(this, "onTheirVideo", Qt::QueuedConnection, Q_ARG(bool, !identity.isEmpty()));
+}
+
+void Call::runShared()
+{
+    Microphone microphone;
+    Speaker speaker;
+    mSpeaker = &speaker;
+    QEventLoop events;
+    QTime talked, waited;
+    waited.start();
+    int connections = 0;
+    while (!mStop) {
+        QString url, token;
+        bool encrypted;
+        {
+            QMutexLocker lock(&mMutex);
+            url       = mServerUrl;
+            token     = mServerToken;
+            encrypted = mServerEncrypted;
+            mServerUrl.clear();
+            mServerToken.clear();
+        }
+        if (url.isEmpty()) { // after it was lost, until there is a new login
+            if (waited.elapsed() > 40000) {
+                emit broken(endWords(CallLink::Lost));
+                break;
+            }
+            microphone.take(); // not for later
+            msleep(50);
+            continue;
+        }
+        mSoundIn = mSoundOut = false;
+        speaker.forget();
+        CallRoom room;
+        // They have to stay in this thread, and this object belongs to another
+        connect(&room, SIGNAL(joined(QString)), this, SLOT(onRoomJoined(QString)), Qt::DirectConnection);
+        connect(&room, SIGNAL(left(QString)), this, SLOT(onRoomLeft(QString)), Qt::DirectConnection);
+        connect(&room, SIGNAL(sound(QString,int,QByteArray)), this, SLOT(onRoomSound(QString,int,QByteArray)), Qt::DirectConnection);
+        connect(&room, SIGNAL(note(QString)), this, SLOT(onRoomNote(QString)), Qt::DirectConnection);
+        connect(&room, SIGNAL(picture(QByteArray)), this, SLOT(onRoomPicture(QByteArray)), Qt::DirectConnection);
+        connect(&room, SIGNAL(videoFrom(QString)), this, SLOT(onRoomVideoFrom(QString)), Qt::DirectConnection);
+        bool camera = false, wasHeld = false;
+        bool muted = mMuted || mHeld;
+        room.setMuted(muted);
+        room.join(url, token, encrypted);
+        connections++;
+        int keys = 0;
+        QTime begun;
+        begun.start();
+        while (!mStop && !mSoundOut) {
+            events.processEvents(QEventLoop::AllEvents | QEventLoop::WaitForMoreEvents); // CallRoom has a timer of 10 ms
+            {
+                QMutexLocker lock(&mMutex);
+                for (; keys < mRoomKeys.size(); keys++) {
+                    const RoomKey &one = mRoomKeys.at(keys);
+                    if (one.identity.isEmpty()) room.setOurKey(one.index, one.key);
+                    else room.setKey(one.identity, one.index, one.key);
+                }
+            }
+            if (!mSoundIn && begun.elapsed() > 20000) {
+                emit note("Call: the server for the sound can't be reached");
+                break;
+            }
+            microphone.muted = muted;
+            speaker.silent = mHeld;
+            speaker.loud = mLoud;
+            if (muted != (mMuted || mHeld)) {
+                muted = mMuted || mHeld;
+                room.setMuted(muted);
+            }
+            if (!mSoundIn || !mSpeak) continue;
+            if (talked.isNull()) {
+                talked.start();
+                microphone.start();
+                speaker.start();
+                mVideo->start();
+                emit connected();
+                mVideoWanted = true; // the server takes it, whether someone looks or not
+                QMetaObject::invokeMethod(this, "onVideoWanted", Qt::QueuedConnection);
+            }
+            foreach (const QByteArray &piece, microphone.take()) room.send(piece);
+            // Our camera. During a phone call the others see it as turned off.
+            if (camera != (mCameraOn && !mHeld)) {
+                camera = mCameraOn && !mHeld;
+                room.setCamera(camera);
+            }
+            if (room.takeKeyFrameWish() || (wasHeld && !mHeld)) mVideoSend->wantKeyFrame();
+            wasHeld = mHeld;
+            mVideoSend->setRate(room.videoRate());
+            foreach (const VideoSend::Picture &picture, mVideoSend->take())
+                if (camera) room.sendPicture(picture.unit, picture.ms);
+            if (mVideo->takeTrouble()) room.askKeyFrame();
+        }
+        room.leave();
+        if (!room.aboutVideo().isEmpty()) emit note("Call: " + room.aboutVideo());
+        onRoomVideoFrom(QString()); // until it is connected again
+        if (mStop) break;
+        waited.start();
+        emit soundLost();
+    }
+    microphone.stop = true;
+    speaker.stop = true;
+    mVideo->finish();
+    microphone.wait();
+    speaker.wait();
+    mVideo->wait(3000);
+    QMetaObject::invokeMethod(this, "onVideoOver", Qt::QueuedConnection); // see run()
+    mSpeaker = 0;
+    {
+        QMutexLocker lock(&mMutex);
+        mRoomKeys.clear();
+    }
+    if (talked.isNull()) return;
+    emit note("Call: " + QString::number(talked.elapsed() / 1000) + " s through a server, connected " +
+              QString::number(connections) + " times, " + QString::number(speaker.most) + " voices at once");
+    noteEnd(microphone, speaker);
+}
+
 void Call::run()
 {
+    if (mShared) {
+        runShared();
+        return;
+    }
     // Wait briefly for the relay's login; without it the call tries to go directly
     for (int i = 0; i < 30; i++) {
         {
@@ -958,6 +1418,11 @@ void Call::run()
                   QString::number(link.videoLost()) + ", asked " + QString::number(link.keyFramesAsked()) +
                   " times; limits at the end " + QString::number(link.videoRate() / 1000) + " and " +
                   QString::number(link.theirMost() / 1000) + " kbit/s");
+    noteEnd(microphone, speaker);
+}
+
+void Call::noteEnd(Microphone &microphone, Speaker &speaker)
+{
     emit note("Call: microphone: " + microphone.how + ", loudest " + QString::number(microphone.loudest * 100 / 32768) +
               "%, breaks " + QString::number(microphone.breaks));
     emit note("Call: speaker: " + speaker.how + ", played " + QString::number(speaker.played) + ", missing " +

@@ -199,8 +199,7 @@ CallLink::CallLink()
     : mState(Idle), mTrouble(None), mSocket(-1), mServerAsked(0), mWayKnown(false), mWayProven(false),
       mCalled(false), mHidden(0), mStarted(0),
       mChecked(0), mHeard(0), mContext(0), mSsl(0), mActive(false), mSecure(false), mSource(0),
-      mTime(0), mRound(0), mTheirRound(0), mTheirSource(0), mNumber(0), mPayload(111),
-      mTheirNumber(-1), mSeen(0), mSent(0), mReceived(0), mRefused(0),
+      mTime(0), mRound(0), mNumber(0), mPayload(111), mRoom(false), mOffers(0), mSent(0), mReceived(0), mRefused(0),
       mVideoPayload(-1), mVideoSource(0), mVideoRound(0), mVideoNumber(-1), mVideoSeen(0),
       mVideoFragAt(0), mVideoFrag(false), mVideoPackets(0), mVideoFrames(0),
       mVideoWanted(false), mVideoComes(false), mVideoOutSource(0), mVideoOutRound(0), mVideoOutTime(0), mVideoOutNumber(0),
@@ -300,8 +299,7 @@ void CallLink::sendThrough(const Address &to, const std::string &data)
                              attribute(DATA_ATTR, data);
     sendTo(mTurn.server, number(SEND, 2) + number(body.size(), 2) + COOKIE + id + body);
 }
-bool CallLink::open(const std::string &server, const std::string &turnServer,
-                    const std::string &turnUser, const std::string &turnPassword)
+bool CallLink::begin()
 {
     SSL_library_init();
     SSL_load_error_strings();
@@ -323,7 +321,11 @@ bool CallLink::open(const std::string &server, const std::string &turnServer,
     mVideoOutSource = read(numbers, 12, 4);
     mVideoOutTime   = read(numbers, 16, 4);
     if (mVideoOutSource == mSource) mVideoOutSource++; // the encryption needs them to differ
+    return true;
+}
 
+bool CallLink::findServer(const std::string &server)
+{
     size_t colon = server.rfind(':');
     addrinfo hints, *found = 0;
     memset(&hints, 0, sizeof hints);
@@ -337,31 +339,11 @@ bool CallLink::open(const std::string &server, const std::string &turnServer,
     mServer.ip   = reinterpret_cast<sockaddr_in *>(found->ai_addr)->sin_addr.s_addr;
     mServer.port = reinterpret_cast<sockaddr_in *>(found->ai_addr)->sin_port;
     freeaddrinfo(found);
+    return true;
+}
 
-    // The relay, if there is one. Its address is taken like the one of the server above.
-    // "turn:host:port?transport=udp" and "host:port" both work; turns: and TCP are not tried.
-    if (!turnServer.empty() && !turnUser.empty()) {
-        std::string host = turnServer;
-        size_t scheme = host.find("://");
-        if (scheme != std::string::npos) host = host.substr(scheme + 3);
-        else if (host.compare(0, 5, "turn:") == 0) host = host.substr(5);
-        size_t query = host.find('?');
-        if (query != std::string::npos) host = host.substr(0, query);
-        colon = host.rfind(':');
-        found = 0;
-        if (colon != std::string::npos &&
-            getaddrinfo(host.substr(0, colon).c_str(), host.substr(colon + 1).c_str(), &hints, &found) == 0 && found) {
-            mTurn.server.ip   = reinterpret_cast<sockaddr_in *>(found->ai_addr)->sin_addr.s_addr;
-            mTurn.server.port = reinterpret_cast<sockaddr_in *>(found->ai_addr)->sin_port;
-            freeaddrinfo(found);
-            mTurn.user     = turnUser;
-            mTurn.password = turnPassword;
-        } else {
-            if (found) freeaddrinfo(found);
-            note("The relay's address was not found, trying without it");
-        }
-    }
-
+bool CallLink::openSocket()
+{
     // Which of our addresses is used for the internet. This doesn't send anything.
     int probe = socket(AF_INET, SOCK_DGRAM, 0);
     sockaddr_in address = native(mServer);
@@ -383,6 +365,48 @@ bool CallLink::open(const std::string &server, const std::string &turnServer,
     dontWait(mSocket);
 
     mState = Waiting;
+    return true;
+}
+
+bool CallLink::openRoom(const std::string &server)
+{
+    mRoom = true;
+    return begin() && findServer(server) && openSocket();
+}
+
+bool CallLink::open(const std::string &server, const std::string &turnServer,
+                    const std::string &turnUser, const std::string &turnPassword)
+{
+    if (!begin() || !findServer(server)) return false;
+
+    // The relay, if there is one. Its address is taken like the one of the server above.
+    // "turn:host:port?transport=udp" and "host:port" both work; turns: and TCP are not tried.
+    if (!turnServer.empty() && !turnUser.empty()) {
+        std::string host = turnServer;
+        size_t scheme = host.find("://");
+        if (scheme != std::string::npos) host = host.substr(scheme + 3);
+        else if (host.compare(0, 5, "turn:") == 0) host = host.substr(5);
+        size_t query = host.find('?');
+        if (query != std::string::npos) host = host.substr(0, query);
+        size_t colon = host.rfind(':');
+        addrinfo hints, *found = 0;
+        memset(&hints, 0, sizeof hints);
+        hints.ai_family = AF_INET;
+        hints.ai_socktype = SOCK_DGRAM;
+        if (colon != std::string::npos &&
+            getaddrinfo(host.substr(0, colon).c_str(), host.substr(colon + 1).c_str(), &hints, &found) == 0 && found) {
+            mTurn.server.ip   = reinterpret_cast<sockaddr_in *>(found->ai_addr)->sin_addr.s_addr;
+            mTurn.server.port = reinterpret_cast<sockaddr_in *>(found->ai_addr)->sin_port;
+            freeaddrinfo(found);
+            mTurn.user     = turnUser;
+            mTurn.password = turnPassword;
+        } else {
+            if (found) freeaddrinfo(found);
+            note("The relay's address was not found, trying without it");
+        }
+    }
+
+    if (!openSocket()) return false;
     for (double start = seconds(); mOutside.ip == 0 && seconds() - start < 2; ) {
         if (seconds() - mServerAsked > 0.4) askServer();
         step(50);
@@ -589,6 +613,92 @@ bool CallLink::setAnswer(const std::string &sdp)
     return true;
 }
 
+// What the phone's camera makes and our decoder reads
+static const char *H264 =
+    "a=rtpmap:102 H264/90000\r\na=rtcp-fb:102 nack pli\r\na=rtcp-fb:102 ccm fir\r\n"
+    "a=rtcp-fb:102 goog-remb\r\na=rtcp-fb:102 nack\r\n"
+    "a=fmtp:102 level-asymmetry-allowed=1;packetization-mode=1;profile-level-id=42e01f\r\n";
+
+std::string CallLink::roomOffer(int others, int videos, bool camera)
+{
+    // Each keeps its place for ever, so more are only added at the end
+    while (std::count(mPlaces.begin(), mPlaces.end(), 'a') < others) mPlaces += 'a';
+    while (std::count(mPlaces.begin(), mPlaces.end(), 'v') < videos) mPlaces += 'v';
+    if (camera && mPlaces.find('c') == std::string::npos) mPlaces += 'c';
+
+    std::string ours = ourPart();
+    ours.replace(ours.find("a=sendrecv"), 10, "a=sendonly");
+    const std::string opus = str(mPayload), source = str(mVideoOutSource);
+    std::string bundle = "0", places;
+    for (size_t i = 0; i < mPlaces.size(); i++) {
+        const bool sound = mPlaces[i] == 'a';
+        bundle += " " + str((int)i + 1);
+        places += "m=" + (sound ? "audio 9 UDP/TLS/RTP/SAVPF " + opus : std::string("video 9 UDP/TLS/RTP/SAVPF 102")) +
+                  "\r\nc=IN IP4 0.0.0.0\r\na=mid:" + str((int)i + 1) + "\r\na=setup:actpass\r\n"
+                  "a=ice-ufrag:" + mUser + "\r\na=ice-pwd:" + mPassword + "\r\na=fingerprint:sha-256 " + mPrint + "\r\n"
+                  "a=rtcp-mux\r\n";
+        if (sound) places += "a=recvonly\r\na=rtpmap:" + opus + " opus/48000/2\r\na=fmtp:" + opus + " minptime=10;useinbandfec=1\r\n";
+        else if (mPlaces[i] == 'v') places += std::string("a=recvonly\r\n") + H264;
+        else places += std::string("a=sendonly\r\na=msid:voice video0\r\n") + H264 +
+                       "a=ssrc:" + source + " cname:voice\r\na=ssrc:" + source + " msid:voice video0\r\n";
+    }
+    return "v=0\r\no=- " + str(mSource) + " " + str(++mOffers + 1) + " IN IP4 127.0.0.1\r\ns=-\r\nt=0 0\r\n"
+           "a=group:BUNDLE " + bundle + "\r\na=msid-semantic: WMS voice\r\n"
+           "m=audio " + str(ntohs(mHost.port)) + " UDP/TLS/RTP/SAVPF " + opus + "\r\n"
+           "c=IN IP4 " + ipText(mHost.ip) + "\r\na=rtcp:9 IN IP4 0.0.0.0\r\na=mid:0\r\na=setup:actpass\r\n" + ours + places;
+}
+
+bool CallLink::setRoomAnswer(const std::string &sdp)
+{
+    // The connection stays the same when it is offered again
+    if (mState == Waiting && !setAnswer(sdp)) return false;
+    mTracks.clear();
+    const size_t ours = mPlaces.find('c');
+    const std::string camera = ours == std::string::npos ? std::string() : str((int)ours + 1);
+    mVideoPayload = mPlaces.find_first_of("vc") == std::string::npos ? -1 : 102; // the server keeps our number
+    mVideoWanted = false;
+    for (size_t at = sdp.find("\nm="); at != std::string::npos; ) {
+        size_t next = sdp.find("\nm=", at + 1);
+        const std::string part = sdp.substr(at + 1, next == std::string::npos ? next : next - at);
+        // "a=msid:<stream> <track>", and "a=ssrc:<source> cname:..."
+        std::istringstream msid(line(part, "a=msid:"));
+        std::string stream, track;
+        msid >> stream >> track;
+        const std::string source = line(part, "a=ssrc:");
+        if (!track.empty() && !source.empty()) mTracks[strtoul(source.c_str(), 0, 10)] = track;
+        if (!camera.empty() && line(part, "a=mid:") == camera)
+            mVideoWanted = part.compare(0, 10, "m=video 0 ") != 0 && part.find("a=rtpmap:102 ") != std::string::npos;
+        at = next;
+    }
+    return true;
+}
+
+std::string CallLink::trackOf(unsigned int source) const
+{
+    std::map<unsigned int, std::string>::const_iterator track = mTracks.find(source);
+    return track == mTracks.end() ? std::string() : track->second;
+}
+
+void CallLink::forgetVideo()
+{
+    if (mVideoNumber >= 0) mVideoBefore[mVideoSource] = std::make_pair(mVideoNumber, mVideoRound);
+    mVideoNumber = -1;
+    mVideoHeld.clear();
+    mMissing.clear();
+    mVideoNext = -1;        // so no reports about it
+    mVideoUnit.clear();
+    mVideoUnits.clear();
+    mVideoFrag = mVideoKey = mVideoSkip = mAskKey = false;
+    mTheirClock = 0;
+}
+
+void CallLink::setVideoFrom(const std::string &track)
+{
+    if (track == mVideoTrack) return;
+    mVideoTrack = track;
+    forgetVideo();
+}
+
 bool CallLink::setOffer(const std::string &sdp)
 {
     if (!readOther(sdp)) return false;
@@ -782,7 +892,9 @@ void CallLink::handle(const Address &from, const std::string &data)
         int kind = (Byte)data[1];
         if (kind < 192 || kind > 223) {
             // Bundled, so the payload type says which part it is
-            if (mVideoPayload >= 0 && (kind & 127) == mVideoPayload) handleVideo(data);
+            if (mVideoPayload >= 0 && (kind & 127) == mVideoPayload) {
+                if (!mRoom || (!mVideoTrack.empty() && trackOf(read(data, 8, 4)) == mVideoTrack)) handleVideo(data);
+            }
             else handleSound(data);
         } else {
             handleReport(data);
@@ -1044,6 +1156,8 @@ static const SSL_METHOD *newestDtls()
 {
 #ifdef _WIN32
     return DTLS_method();
+#elif OPENSSL_VERSION_NUMBER >= 0x10100000L // for the tests on Linux
+    return DTLS_method();
 #else
     typedef const SSL_METHOD *(*Method)();
     Method newest = reinterpret_cast<Method>(dlsym(RTLD_DEFAULT, "DTLS_method"));
@@ -1069,7 +1183,7 @@ bool CallLink::prepareHandshake()
         X509_gmtime_adj(X509_get_notBefore(cert), -86400);
         X509_gmtime_adj(X509_get_notAfter(cert), 30 * 86400);
         X509_set_pubkey(cert, key);
-        X509_NAME *name = X509_get_subject_name(cert);
+        X509_NAME *name = const_cast<X509_NAME *>(X509_get_subject_name(cert)); // newer ones say const
         X509_NAME_add_entry_by_txt(name, "CN", MBSTRING_ASC, reinterpret_cast<const Byte *>("call"), -1, -1, 0);
         X509_set_issuer_name(cert, name);
         ok = X509_sign(cert, key, EVP_sha256()) > 0 && SSL_CTX_use_certificate(mContext, cert) == 1 &&
@@ -1239,35 +1353,39 @@ void CallLink::handleSound(const std::string &data)
     unsigned int source = read(packet, 8, 4);
 
     // Which round the number is from: the one that makes it closest to the last
-    bool fresh = mTheirNumber < 0 || source != mTheirSource;
-    unsigned int round = fresh ? 0 : mTheirRound;
+    std::map<unsigned int, Heard>::const_iterator known = mHeardFrom.find(source);
+    bool fresh = known == mHeardFrom.end();
+    Heard heard = { value, 0, 1 };
+    if (!fresh) heard = known->second;
+    unsigned int round = heard.round;
     int ahead = 1;
     if (!fresh) {
-        if (mTheirNumber < 0x8000 && value - mTheirNumber > 0x8000) {
+        if (heard.number < 0x8000 && value - heard.number > 0x8000) {
             if (round == 0) return;
             round--;
-        } else if (mTheirNumber >= 0x8000 && mTheirNumber - 0x8000 > value) {
+        } else if (heard.number >= 0x8000 && heard.number - 0x8000 > value) {
             round++;
         }
-        ahead = (int)(round - mTheirRound) * 0x10000 + value - mTheirNumber;
-        if (ahead <= 0 && (ahead <= -64 || (mSeen >> -ahead & 1))) return; // too old, or had it already
+        ahead = (int)(round - heard.round) * 0x10000 + value - heard.number;
+        if (ahead <= 0 && (ahead <= -64 || (heard.seen >> -ahead & 1))) return; // too old, or had it already
     }
     if (!same(tag(mTheirs, packet, round), data.substr(data.size() - 10))) {
         mRefused++;
         return;
     }
     if (fresh) {
-        mTheirSource = source;
-        mSeen = 1;
+        if (!mRoom) mHeardFrom.clear(); // a new source replaces the one before
+        if (mHeardFrom.size() >= 200) return;
     } else if (ahead > 0) {
-        mSeen = ahead >= 64 ? 1 : mSeen << ahead | 1;
+        heard.seen = ahead >= 64 ? 1 : heard.seen << ahead | 1;
     } else {
-        mSeen |= 1ULL << -ahead;
+        heard.seen |= 1ULL << -ahead;
     }
     if (fresh || ahead > 0) {
-        mTheirNumber = value;
-        mTheirRound  = round;
+        heard.number = value;
+        heard.round  = round;
     }
+    mHeardFrom[source] = heard;
     mHeard = seconds();
 
     // Behind the fixed part there can be others that spoke, and additions
@@ -1288,13 +1406,14 @@ void CallLink::handleSound(const std::string &data)
     if (mPieces.size() >= 500) return; // nobody takes them
     Piece piece;
     piece.number = (int)(round * 0x10000 + value);
+    piece.source = source;
     piece.opus   = packet.substr(header, end - header);
     if (!piece.opus.empty()) mPieces.push_back(piece);
 }
 
 // One picture, cut into packets as RFC 6184 says: a NAL unit that fits goes as it is, a larger
 // one in pieces (FU-A). The marker bit is on the last packet of the picture.
-void CallLink::sendVideo(const std::string &unit, double ms)
+void CallLink::sendVideo(const std::string &unit, double ms, bool whole)
 {
     if (mState != Talking || !mVideoWanted) return;
     static const size_t ROOM = 1100; // with the encryption, and perhaps a relay, below what every network takes
@@ -1308,7 +1427,7 @@ void CallLink::sendVideo(const std::string &unit, double ms)
         const size_t begin = at + 3;
         at = unit.find(START, begin);
         size_t end = at == none ? unit.size() : at;
-        while (end > begin && unit[end - 1] == 0) end--;
+        while (end > begin && unit[end - 1] == 0 && !(whole && at == none)) end--;
         if (end > begin) units.push_back(std::make_pair(begin, end - begin));
     }
     for (size_t i = 0; i < units.size(); i++) {
@@ -1445,6 +1564,10 @@ void CallLink::handleVideo(const std::string &data)
     bool fresh = mVideoNumber < 0 || source != mVideoSource;
     unsigned int round = fresh ? 0 : mVideoRound;
     int ahead = 1;
+    if (fresh && mVideoBefore.count(source)) { // it went on counting, or stopped, while we had another one
+        const std::pair<int, unsigned int> before = mVideoBefore[source];
+        round = before.second + (before.first >= 0x8000 && before.first - 0x8000 > value ? 1 : 0);
+    }
     if (!fresh) {
         if (mVideoNumber < 0x8000 && value - mVideoNumber > 0x8000) {
             if (round == 0) return;

@@ -36,6 +36,7 @@ public:
     };
     struct Piece {
         int number;             // goes on after 65535
+        unsigned int source;    // who it is from, see trackOf()
         std::string opus;
     };
 
@@ -54,6 +55,17 @@ public:
     // The other way around, when we are called: what it sent, and our answer to that
     bool setOffer(const std::string &sdp);
     std::string answer() const { return mAnswer; }
+    // A call through a server (LiveKit) instead, which passes on the sound of several people.
+    // server is only for finding out our own address: nothing is sent to it. We always offer:
+    // our sound, and places for the sound and the video of that many others. With more it is
+    // offered again. camera: our video too, from then on.
+    bool openRoom(const std::string &server);
+    std::string roomOffer(int others, int videos = 0, bool camera = false);
+    bool setRoomAnswer(const std::string &sdp);
+    // The server's name for the sound with this source, or empty
+    std::string trackOf(unsigned int source) const;
+    // Whose video is taken, by that name. The server may still send the last one for a while.
+    void setVideoFrom(const std::string &track);
     // Another address of the other side, as "candidate:...". They may come later than the rest.
     void addWay(const std::string &candidate);
     // Do what there is to do, and wait up to ms for packets
@@ -72,7 +84,8 @@ public:
     // Video to the other side: whether it takes any, and one picture as an H.264 access
     // unit with start codes. ms: when it was taken, by any clock that goes on evenly.
     bool videoWanted() const { return mVideoWanted; }
-    void sendVideo(const std::string &unit, double ms);
+    // whole: also the zeros at its end, which mean something if it is locked
+    void sendVideo(const std::string &unit, double ms, bool whole = false);
     // Whether an offer has video that we can show, to tell before answering
     static bool offersVideo(const std::string &sdp);
     // Whether the other side asked for a whole picture (a key frame) since the last time,
@@ -121,6 +134,9 @@ private:
     void sendCheck(const Address &to);
     void useWay(const Address &way);
     bool readOther(const std::string &sdp);
+    bool begin();
+    bool findServer(const std::string &server);
+    bool openSocket();
     std::string ourWays() const;
     std::string offerVideo() const;
     std::string ourPart() const;
@@ -162,6 +178,7 @@ private:
 
     void handleSound(const std::string &data);
     void readVideo(const std::string &sdp);
+    void forgetVideo();
     void handleVideo(const std::string &data);
     void depacketize(const std::string &nal, bool marker);
     void handleReport(const std::string &data);
@@ -212,9 +229,20 @@ private:
 
     // SRTP
     SrtpKeys mOurs, mTheirs;
-    unsigned int mSource, mTime, mRound, mTheirRound, mTheirSource;
-    int mNumber, mPayload, mTheirNumber;        // the highest number we have seen, or -1
-    unsigned long long mSeen;                   // which of the last 64 have arrived
+    unsigned int mSource, mTime, mRound;
+    int mNumber, mPayload;
+    struct Heard {
+        int number;                             // the highest we have seen
+        unsigned int round;
+        unsigned long long seen;                // which of the last 64 have arrived
+    };
+    std::map<unsigned int, Heard> mHeardFrom;   // by source; only one, unless it is a room
+    bool mRoom;
+    int mOffers;
+    std::map<unsigned int, std::string> mTracks;
+    std::string mPlaces;                        // what is offered after our sound: a, v, or c for our camera
+    std::string mVideoTrack;
+    std::map<unsigned int, std::pair<int, unsigned int> > mVideoBefore; // number and round of videos we left
     std::vector<Piece> mPieces;
     int mSent, mReceived, mRefused;
 

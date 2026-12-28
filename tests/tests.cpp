@@ -1,6 +1,9 @@
 // Tests of the core of the app, against tests/server.js. Run them with tools/test-linux.sh,
 // which gives each a server and a home folder of its own.
+#include "CallLink.hpp"
 #include "Database.hpp"
+#include "FrameKeys.hpp"
+#include "LockedPicture.hpp"
 #include "LogFile.hpp"
 #include "MatrixApi.hpp"
 #include "MediaFile.hpp"
@@ -345,9 +348,6 @@ private slots:
         QCOMPARE(db.loadSyncState("name"), QString(""));
     }
 
-    // Nothing in the log says that a signal or slot doesn't exist
-    void connections()
-    {
     // The list of rooms has the same as asking for each
     void roomStates()
     {
@@ -373,6 +373,9 @@ private slots:
         QCOMPARE(db.loadMessage(PLAIN, "$locked")["body"].toString(), QString(""));
     }
 
+    // Nothing in the log says that a signal or slot doesn't exist
+    void connections()
+    {
         api->onNetworkChanged(true);
         QTest::qWait(300);
         QVERIFY(!LogFile::read().contains("Object::connect"));
@@ -587,6 +590,97 @@ private slots:
         secret[5] = secret[5] + 1; // changed on the way
         QVERIFY(!MediaFile::saveDownload(file, secret, path));
         QVERIFY(!QFile::exists(path) && !QFile::exists(path + ".part"));
+    }
+
+    // A call in the older way, from phone to phone
+    void directCall()
+    {
+        CallLink a, b;
+        QVERIFY(a.open("192.168.80.1:9") && b.open("192.168.80.1:9")); // no answer there, so 2 s each
+        QVERIFY(b.setOffer(a.offer(true)) && a.setAnswer(b.answer()));
+        QElapsedTimer time;
+        time.start();
+        while (time.elapsed() < 5000 && (a.state() != CallLink::Talking || b.state() != CallLink::Talking)) { a.step(5); b.step(5); }
+        QCOMPARE((int)a.state(), (int)CallLink::Talking);
+        QCOMPARE((int)b.state(), (int)CallLink::Talking);
+        QStringList atA, atB;
+        for (int i = 0; i < 300; i++) { // more than the 64 that are remembered
+            a.send("a" + QString::number(i).toStdString());
+            b.send("b" + QString::number(i).toStdString());
+            a.step(1); b.step(1);
+            std::vector<CallLink::Piece> pieces = a.take();
+            for (size_t j = 0; j < pieces.size(); j++) atA << QString::fromStdString(pieces[j].opus);
+            pieces = b.take();
+            for (size_t j = 0; j < pieces.size(); j++) atB << QString::fromStdString(pieces[j].opus);
+        }
+        QVERIFY(atA.size() > 290 && atB.size() > 290);
+        QCOMPARE(atA.at(5), QString("b5"));
+        QCOMPARE(atB.at(200), QString("a200"));
+        QCOMPARE(a.refused() + b.refused(), 0);
+    }
+
+    // Against what a browser makes of it (WebCrypto), and what may arrive
+    void frameKeys()
+    {
+        QProcess node;
+        node.start("node", QStringList() << "/src/tests/frame.mjs");
+        QVERIFY(node.waitForFinished(10000));
+        QByteArray hex = QByteArray::fromHex(node.readAllStandardOutput().trimmed());
+        const std::string frame(hex.constData(), hex.size()), raw("0123456789abcdef");
+        FrameKeys keys;
+        QVERIFY(keys.open(frame).empty()); // no key yet
+        QVERIFY(keys.set(7, raw) && !keys.set(256, raw) && !keys.set(1, "short"));
+        QCOMPARE(QString::fromStdString(keys.open(frame)), QString("xhello"));
+        for (size_t i = 0; i < frame.size(); i++) { // every byte counts, also the readable one
+            std::string changed = frame;
+            changed[i] ^= 1;
+            QVERIFY(keys.open(changed).empty());
+            QVERIFY(keys.open(frame.substr(0, i)).empty());
+        }
+        const std::string one = keys.lock("xhello", 7), two = keys.lock("xhello", 7);
+        QVERIFY(one != two && one.size() == 36 && keys.lock("x", 3).empty() && keys.lock("", 7).empty());
+        QCOMPARE(QString::fromStdString(keys.open(one)), QString("xhello"));
+        QCOMPARE(QString::fromStdString(keys.open(keys.lock("x", 7))), QString("x"));
+    }
+
+    // As a call's pictures go to LiveKit's apps. Against its own library: tools/test-room.sh
+    void lockedPictures()
+    {
+        const std::string start("\0\0\0\1", 4), small("\0\0\1", 3), raw("0123456789abcdef");
+        // Baseline, 640x480, without anything after the size; and settings that promise already
+        const std::string bare("\x67\x42\xc0\x1e\xda\x02\x80\xf6\x40", 9);
+        const std::string good("\x67\x42\xc0\x16\x8c\x68\x0a\x03\xd3\x01\x01\xe1\x10\x8d\x40", 15);
+        const std::string more = LockedPicture::promise(bare);
+        QVERIFY(more.size() > bare.size() && more.substr(0, 8) == bare.substr(0, 8));
+        QVERIFY(LockedPicture::promise(more) == more && LockedPicture::promise(good) == good);
+        QVERIFY(LockedPicture::promise(bare.substr(0, 6)) == bare.substr(0, 6)); // cut off
+
+        std::string slice("\x65\xb8", 2);
+        for (int i = 0; i < 3000; i++) slice += (char)(i % 7 ? i | 4 : 0); // never like a start code
+        slice += '\x80';
+        const std::string pps("\x68\xce\x3c\x80", 4);
+        const std::string unit = LockedPicture::tidy(small + "\x09\x10" + small + good + small + pps + small + slice + '\0');
+        QVERIFY(unit == start + good + start + pps + start + slice);
+        QVERIFY(LockedPicture::whole(unit) && !LockedPicture::whole(start + "\x61\xe0rest") && !LockedPicture::whole(start + pps));
+
+        FrameKeys keys, wrong;
+        QVERIFY(LockedPicture::lock(keys, unit, 0).empty());
+        QVERIFY(keys.set(0, raw) && wrong.set(0, "another key 0123"));
+        QVERIFY(LockedPicture::lock(keys, start + pps, 0).empty());
+        const size_t clear = unit.size() - slice.size() + 2;
+        for (int i = 0; i < 300; i++) {
+            const std::string locked = LockedPicture::lock(keys, unit, 0);
+            QVERIFY(locked.substr(0, clear) == unit.substr(0, clear) && locked.find(slice.substr(2, 50)) == std::string::npos);
+            // Nothing in it looks like a start code, and the number at the end has no zeros
+            QVERIFY(locked.find(small, clear) == std::string::npos && locked.find(std::string(3, 0), clear) == std::string::npos);
+            QVERIFY(locked.substr(locked.size() - 14, 12).find('\0') == std::string::npos);
+            QVERIFY(LockedPicture::open(keys, locked) == unit);
+            if (i) continue;
+            QVERIFY(LockedPicture::open(wrong, locked).empty() && LockedPicture::open(keys, locked.substr(0, locked.size() - 1)).empty());
+            std::string changed = locked;
+            changed[6] ^= 1; // readable, but protected
+            QVERIFY(LockedPicture::open(keys, changed).empty());
+        }
     }
 
     // It is kept in a file and easily shared

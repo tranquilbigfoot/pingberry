@@ -1,11 +1,12 @@
 #include "VideoReceive.hpp"
+#include "LockedPicture.hpp"
 #include "VideoFrame.hpp"
 #include "VideoWindow.hpp"
 
 #include <string.h>
 
 VideoReceive::VideoReceive(QObject *parent)
-    : QThread(parent), mFinish(false), mDropped(0), mWindow(0), mRendered(0),
+    : QThread(parent), mFinish(false), mDropped(0), mWaiting(true), mWindow(0), mRendered(0),
       mPending(0), mSkipped(0),
       mCount(0), mFrames(0), mErrMBs(0), mBytes(0), mRefused(0), mHaveInfo(false)
 {
@@ -23,11 +24,19 @@ VideoReceive::~VideoReceive()
 void VideoReceive::give(const QByteArray &unit)
 {
     QMutexLocker lock(&mMutex);
-    if (mQueue.size() >= 300) {
+    if (mQueue.size() >= 45) {
+        // The decoder is slower than the network. Go on with a new picture, as what waits here
+        // would be shown later and later.
+        mDropped += mQueue.size();
+        mQueue.clear();
+        mWaiting = true;
+    }
+    if (mWaiting && !LockedPicture::whole(std::string(unit.constData(), unit.size()))) {
         mTrouble.fetchAndStoreRelaxed(1);
-        mDropped++; // the decoder is slower than the network; do not grow without end
+        mDropped++;
         return;
     }
+    mWaiting = false;
     mQueue.push_back(unit);
 }
 
@@ -82,6 +91,7 @@ void VideoReceive::run()
         mFinish = false; // the same object serves the next call
         mQueue.clear();
         mDropped = 0;
+        mWaiting = true;
     }
     mCount = mFrames = mErrMBs = mBytes = mRefused = 0;
     mHaveInfo = false;

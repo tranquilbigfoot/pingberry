@@ -2145,6 +2145,9 @@ void MatrixApi::resetState()
     mSyncFailing = false;
     mTypingRoom.clear();
     mTypingTimer->stop();
+    mCallMembers.clear();
+    mDeviceMessages.clear();
+    mWaitingCallKeys.clear();
     mKeyRequests.clear();
     mDevicesKnown.clear();
     mDevicesAsked.clear();
@@ -4028,18 +4031,26 @@ void MatrixApi::putCallEvent(const OutgoingEvent &ev, const QString &type, const
     QNetworkReply *reply = mNam->put(buildRequest("/_matrix/client/v3/rooms/" + encodeRoomId(ev.roomId) + "/send/" +
                                                   type + "/" + ev.txnId), stringifyJson(content).toUtf8());
     reply->setProperty("type", ev.type);
+    reply->setProperty("roomId", ev.roomId);
     connect(reply, SIGNAL(finished()), this, SLOT(onCallEventSent()));
 }
 
 void MatrixApi::noteCallEvent(const QScriptValue &ev, const QString &roomId, const QString &type, const QVariantMap &content)
 {
-    if (!mLive || (!type.startsWith("m.call.") && !type.startsWith("org.matrix.call.sdp_"))) return;
+    const bool room = type == "org.matrix.msc4075.rtc.notification" || type == "org.matrix.msc4310.rtc.decline";
+    if (!mLive || (!room && !type.startsWith("m.call.") && !type.startsWith("org.matrix.call.sdp_"))) return;
     QString sender = ev.property("sender").toString();
     if (mBlocked.contains(sender)) return;
     QScriptValue known = ev.property("unsigned").property("age");
     double age = known.isNumber() ? known.toNumber()
                : QDateTime::currentMSecsSinceEpoch() - ev.property("origin_server_ts").toNumber();
     log("Call: " + type + (sender == mUserId ? " from another device of ours" : "") + ", " + QString::number((int)(age / 1000)) + " s old");
+    if (room) {
+        QVariantMap whole = content; // what it is about stays outside of the encrypted part
+        if (!whole.contains("m.relates_to")) whole["m.relates_to"] = ev.property("content").property("m.relates_to").toVariant();
+        emit roomCallEvent(roomId, sender, type, whole, qMax(0.0, age), ev.property("event_id").toString());
+        return;
+    }
     emit callEvent(roomId, sender, type, content, qMax(0.0, age), ev.property("type").toString() == "m.room.encrypted");
 }
 
@@ -4048,9 +4059,279 @@ void MatrixApi::onCallEventSent()
     QNetworkReply *reply = qobject_cast<QNetworkReply*>(sender());
     if (!reply) return;
     reply->deleteLater();
-    if (reply->error() == QNetworkReply::NoError) return;
+    if (reply->error() == QNetworkReply::NoError) {
+        emit callEventSent(reply->property("roomId").toString(), reply->property("type").toString(),
+                           parseJson(reply->readAll())["event_id"].toString());
+        return;
+    }
     log("Could not send " + reply->property("type").toString() + ": " + reply->errorString());
     emit callEventFailed(reply->property("type").toString());
+}
+
+// ---------------------------------------------------------------------------
+// Calls as Element Call makes them, see RoomCall
+// ---------------------------------------------------------------------------
+
+QNetworkReply *MatrixApi::ask(const QString &method, const QString &path, const QVariantMap &body)
+{
+    if (mAccessToken.isEmpty()) return 0;
+    const QByteArray data = stringifyJson(body).toUtf8();
+    QNetworkReply *reply = method == "GET" ? mNam->get(buildRequest(path)) :
+                           method == "PUT" ? mNam->put(buildRequest(path), data) : mNam->post(buildRequest(path), data);
+    abortAfter(reply, 15000);
+    return reply;
+}
+
+QNetworkReply *MatrixApi::askOutside(const QUrl &url, const QVariantMap &body)
+{
+    bool secure = url.scheme() == "https";
+#ifdef PINGBERRY_DRIVER
+    secure = true; // the servers of the tests have no certificates
+#endif
+    if (mAccessToken.isEmpty() || !secure || url.host().isEmpty()) return 0;
+    QNetworkRequest request(url);
+    request.setHeader(QNetworkRequest::ContentTypeHeader, "application/json");
+    QNetworkReply *reply = body.isEmpty() ? mNam->get(request) : mNam->post(request, stringifyJson(body).toUtf8());
+    abortAfter(reply, 15000);
+    return reply;
+}
+
+// Each device in a call has a state event of its own (MSC3401), which is empty after it left
+void MatrixApi::noteCallMember(const QString &roomId, const QVariantMap &event)
+{
+    const QVariantMap content = event.value("content").toMap();
+    const QString key = event.value("state_key").toString(), sender = event.value("sender").toString();
+    if (sender.isEmpty() || (!key.startsWith("_" + sender + "_") && !key.startsWith(sender + "_"))) return;
+    CallMember member;
+    member.userId  = sender;
+    member.eventId = event.value("event_id").toString();
+    member.changed = event.value("origin_server_ts").toDouble();
+    member.since   = content.value("created_ts", member.changed).toDouble();
+    member.until   = member.since + content.value("expires", 14400000).toDouble();
+    if (content.value("application").toString() == "m.call" && content.value("call_id").toString().isEmpty() &&
+        content.value("scope", "m.room").toString() == "m.room")
+        member.deviceId = content.value("device_id").toString();
+    foreach (const QVariant &v, content.value("foci_preferred").toList()) {
+        const QVariantMap focus = v.toMap();
+        if (member.service.isEmpty() && focus.value("type").toString() == "livekit")
+            member.service = focus.value("livekit_service_url").toString();
+    }
+    QMap<QString, CallMember> &members = mCallMembers[roomId];
+    if (members.contains(key) && members.value(key).changed > member.changed) return; // we had a newer one
+    if (!members.contains(key) && members.size() >= 500) return;
+    members[key] = member;
+}
+
+static bool earlier(const QVariant &a, const QVariant &b)
+{
+    return a.toMap().value("since").toDouble() < b.toMap().value("since").toDouble();
+}
+
+QVariantList MatrixApi::callMembers(const QString &roomId) const
+{
+    QVariantList found;
+    const double now = QDateTime::currentMSecsSinceEpoch();
+    foreach (const CallMember &member, mCallMembers.value(roomId)) {
+        if (member.deviceId.isEmpty() || member.until < now || mBlocked.contains(member.userId)) continue;
+        QVariantMap m;
+        m["userId"]   = member.userId;
+        m["deviceId"] = member.deviceId;
+        m["eventId"]  = member.eventId;
+        m["service"]  = member.service;
+        m["since"]    = member.since;
+        found << m;
+    }
+    qSort(found.begin(), found.end(), earlier);
+    return found;
+}
+
+QStringList MatrixApi::othersIn(const QString &roomId) const
+{
+    QStringList found = mRoomMembers.value(roomId).toList();
+    found.removeAll(mUserId);
+    return found;
+}
+
+QString MatrixApi::callPeople(const QString &roomId)
+{
+    QStringList names;
+    foreach (const QVariant &v, callMembers(roomId)) {
+        const QString userId = v.toMap().value("userId").toString();
+        const QString name = userId == mUserId ? tr("You") : memberName(roomId, userId);
+        if (!names.contains(name)) names << name;
+    }
+    return names.join(", ");
+}
+
+// Like fetchReceipts(): only this from only this room, without a part in the normal sync
+void MatrixApi::fetchCallMembers(const QString &roomId)
+{
+    QVariantMap none, state, room, filter;
+    none["types"]        = QVariantList();
+    state["types"]       = QVariantList() << "org.matrix.msc3401.call.member";
+    room["rooms"]        = QVariantList() << roomId;
+    room["state"]        = state;
+    room["timeline"]     = none;
+    room["ephemeral"]    = none;
+    room["account_data"] = none;
+    filter["room"]         = room;
+    filter["presence"]     = none;
+    filter["account_data"] = none;
+    QNetworkReply *reply = ask("GET", "/_matrix/client/v3/sync?timeout=0&set_presence=" + ownPresence() + "&filter=" +
+        QString::fromLatin1(QUrl::toPercentEncoding(stringifyJson(filter))));
+    if (!reply) return;
+    reply->setProperty("roomId", roomId);
+    connect(reply, SIGNAL(finished()), this, SLOT(onCallMembersReply()));
+}
+
+void MatrixApi::onCallMembersReply()
+{
+    QNetworkReply *reply = qobject_cast<QNetworkReply*>(sender());
+    if (!reply) return;
+    reply->deleteLater();
+    if (mAccessToken.isEmpty()) return;
+    const QString roomId = reply->property("roomId").toString();
+    if (reply->error() != QNetworkReply::NoError) log("Could not ask who is in the call: " + reply->errorString());
+    const QVariantMap room = parseJson(reply->readAll())["rooms"].toMap()["join"].toMap()[roomId].toMap();
+    foreach (const QVariant &v, room.value("state").toMap().value("events").toList())
+        if (v.toMap().value("type").toString() == "org.matrix.msc3401.call.member") noteCallMember(roomId, v.toMap());
+    emit callMembersChanged(roomId);
+}
+
+// Whoever knows the key can listen, and send as this person, so it has to be from the device
+// that it says
+void MatrixApi::noteCallKey(const QString &sender, const QString &senderKey, const QString &signingKey, const QVariantMap &content)
+{
+    const QString claimed = content.value("member").toMap().value("claimed_device_id").toString();
+    foreach (const QVariant &v, mDb.loadDeviceKeys(sender)) {
+        const QVariantMap d = v.toMap();
+        if (d.value("curve25519Key").toString() != senderKey) continue;
+        if (d.value("ed25519Key").toString() != signingKey || (!claimed.isEmpty() && d.value("deviceId").toString() != claimed))
+            log("Call: ignoring a key that names another device");
+        else
+            emit callKeyReceived(sender, d.value("deviceId").toString(), content);
+        return;
+    }
+    if (mWaitingCallKeys.size() >= 50) return;
+    QVariantMap waiting;
+    waiting["sender"]     = sender;
+    waiting["senderKey"]  = senderKey;
+    waiting["signingKey"] = signingKey;
+    waiting["content"]    = content;
+    mWaitingCallKeys << waiting;
+    queryDeviceKeys(QStringList() << sender); // onDeviceKeysReply() goes on
+}
+
+QVariantList MatrixApi::messageDevices(const DeviceMessage &message)
+{
+    QStringList userIds;
+    foreach (const QString &device, message.devices) {
+        const QString userId = device.section(' ', 0, 0);
+        if (!userIds.contains(userId)) userIds << userId;
+    }
+    QVariantList found;
+    foreach (const QVariant &v, devicesOf(userIds, false)) {
+        const QVariantMap d = v.toMap();
+        if (message.devices.contains(d.value("userId").toString() + " " + d.value("deviceId").toString())) found << d;
+    }
+    return found;
+}
+
+void MatrixApi::sendToDevices(int id, const QString &type, const QVariantMap &content, const QStringList &devices)
+{
+    DeviceMessage message;
+    message.type    = type;
+    message.content = content;
+    message.devices = devices;
+    mDeviceMessages[id] = message;
+    if (messageDevices(message).size() == devices.size()) {
+        claimForMessage(id);
+        return;
+    }
+    // Some are new to us
+    QVariantMap users, body;
+    foreach (const QString &device, devices) users[device.section(' ', 0, 0)] = QVariantList();
+    body["device_keys"] = users;
+    QNetworkReply *reply = ask("POST", "/_matrix/client/v3/keys/query", body);
+    if (!reply) return;
+    reply->setProperty("id", id);
+    reply->setProperty("step", "query");
+    connect(reply, SIGNAL(finished()), this, SLOT(onDeviceMessageReply()));
+}
+
+void MatrixApi::claimForMessage(int id)
+{
+    const QVariantMap claims = keyClaims(messageDevices(mDeviceMessages.value(id)));
+    if (claims.isEmpty()) {
+        finishDeviceMessage(id, QVariantMap());
+        return;
+    }
+    QVariantMap body;
+    body["one_time_keys"] = claims;
+    QNetworkReply *reply = ask("POST", "/_matrix/client/v3/keys/claim", body);
+    if (!reply) return;
+    reply->setProperty("id", id);
+    reply->setProperty("step", "claim");
+    connect(reply, SIGNAL(finished()), this, SLOT(onDeviceMessageReply()));
+}
+
+void MatrixApi::finishDeviceMessage(int id, const QVariantMap &oneTimeKeys)
+{
+    const DeviceMessage message = mDeviceMessages.value(id);
+    QVariantMap messages;
+    QStringList reached;
+    mDb.beginTransaction();
+    foreach (const QVariant &v, messageDevices(message)) {
+        const QVariantMap d = v.toMap();
+        const QVariantMap encrypted = encryptFor(d, message.type, message.content, oneTimeKeys);
+        if (encrypted.isEmpty()) continue;
+        const QString userId = d.value("userId").toString(), deviceId = d.value("deviceId").toString();
+        QVariantMap forUser = messages[userId].toMap();
+        forUser[deviceId] = encrypted;
+        messages[userId] = forUser;
+        reached << userId + " " + deviceId;
+    }
+    mDb.commitTransaction();
+    log("Sending " + message.type + " to " + QString::number(reached.size()) + " of " + QString::number(message.devices.size()) + " devices");
+    if (reached.isEmpty()) {
+        mDeviceMessages.remove(id);
+        emit deviceMessageSent(id, reached);
+        return;
+    }
+    mDeviceMessages[id].devices = reached;
+    QVariantMap body;
+    body["messages"] = messages;
+    QNetworkReply *reply = ask("PUT", "/_matrix/client/v3/sendToDevice/m.room.encrypted/call" +
+        QString::number(QDateTime::currentMSecsSinceEpoch()) + "." + QString::number(++mToDeviceCounter), body);
+    if (!reply) return;
+    reply->setProperty("id", id);
+    reply->setProperty("step", "send");
+    connect(reply, SIGNAL(finished()), this, SLOT(onDeviceMessageReply()));
+}
+
+void MatrixApi::onDeviceMessageReply()
+{
+    QNetworkReply *reply = qobject_cast<QNetworkReply*>(sender());
+    if (!reply) return;
+    reply->deleteLater();
+    const int id = reply->property("id").toInt();
+    const QString step = reply->property("step").toString();
+    if (mAccessToken.isEmpty() || !mDeviceMessages.contains(id)) return;
+    if (reply->error() != QNetworkReply::NoError) {
+        log("Could not send " + mDeviceMessages.value(id).type + " (" + step + "): " + reply->errorString());
+        mDeviceMessages.remove(id);
+        emit deviceMessageSent(id, QStringList());
+        return;
+    }
+    if (step == "query") {
+        storeDeviceKeys(parseJson(reply->readAll()));
+        claimForMessage(id);
+    } else if (step == "claim") {
+        finishDeviceMessage(id, parseJson(reply->readAll())["one_time_keys"].toMap());
+    } else {
+        const QStringList reached = mDeviceMessages.take(id).devices;
+        emit deviceMessageSent(id, reached);
+    }
 }
 
 void MatrixApi::fetchTurnServer()
@@ -4983,6 +5264,9 @@ void MatrixApi::processToDeviceEvents(const QScriptValue &toDevice)
                 receiveSecret(payload, evMap["content"].toMap()["sender_key"].toString());
             } else if (innerType.startsWith("m.key.verification.")) {
                 handleVerification(innerType.mid(19), payload["sender"].toString(), innerContent);
+            } else if (innerType == "io.element.call.encryption_keys" || innerType == "m.rtc.encryption_key") {
+                noteCallKey(payload["sender"].toString(), evMap["content"].toMap()["sender_key"].toString(),
+                            payload["keys"].toMap()["ed25519"].toString(), innerContent);
             }
 
             // Passed on by another device. The app never asks for these, and nothing proves
@@ -5699,6 +5983,18 @@ void MatrixApi::onDeviceKeysReply()
     storeDeviceKeys(parseJson(reply->readAll()));
     if (reply->property("userIds").toStringList().contains(mUserId))
         mKeyRequests.clear(); // in case we were missing from the list
+    const QVariantList waiting = mWaitingCallKeys;
+    mWaitingCallKeys.clear();
+    foreach (const QVariant &v, waiting) {
+        const QVariantMap w = v.toMap();
+        const QString from = w.value("sender").toString();
+        bool known = false;
+        foreach (const QVariant &d, mDb.loadDeviceKeys(from))
+            if (d.toMap().value("curve25519Key") == w.value("senderKey")) known = true;
+        if (known) noteCallKey(from, w.value("senderKey").toString(), w.value("signingKey").toString(), w.value("content").toMap());
+        else if (!reply->property("userIds").toStringList().contains(from)) mWaitingCallKeys << w;
+        else log("Call: ignoring a key from an unknown device");
+    }
 }
 
 // ---------------------------------------------------------------------------
@@ -6019,6 +6315,9 @@ bool MatrixApi::handleRoomStateEvent(const QString &roomId, const QScriptValue &
                         ev.property("content").toVariant().toMap(), !mInitialSync);
     } else if (type == "m.room.pinned_events" && ev.property("state_key").toString().isEmpty()) {
         savePins(roomId, ev.property("content").toVariant().toMap());
+    } else if (type == "org.matrix.msc3401.call.member") {
+        noteCallMember(roomId, ev.toVariant().toMap());
+        emit callMembersChanged(roomId);
     }
     return membersChanged;
 }
@@ -7094,14 +7393,7 @@ void MatrixApi::onRoomDevicesReply()
     storeDeviceKeys(parseJson(reply->readAll()));
 
     // Claim one-time keys for devices we have never talked to
-    QVariantMap claims;
-    foreach (const QVariant &v, roomDevices(roomId)) {
-        QVariantMap d = v.toMap();
-        if (!mDb.loadOlmSessions(d["curve25519Key"].toString()).isEmpty()) continue;
-        QVariantMap userClaim = claims[d["userId"].toString()].toMap();
-        userClaim[d["deviceId"].toString()] = QString("signed_curve25519");
-        claims[d["userId"].toString()] = userClaim;
-    }
+    QVariantMap claims = keyClaims(roomDevices(roomId));
     if (claims.isEmpty()) {
         shareRoomKey(roomId, QVariantMap());
         return;
@@ -7113,6 +7405,19 @@ void MatrixApi::onRoomDevicesReply()
                                       stringifyJson(payload).toUtf8());
     claim->setProperty("roomId", roomId);
     connect(claim, SIGNAL(finished()), this, SLOT(onRoomKeyClaimReply()));
+}
+
+QVariantMap MatrixApi::keyClaims(const QVariantList &devices)
+{
+    QVariantMap claims;
+    foreach (const QVariant &v, devices) {
+        QVariantMap d = v.toMap();
+        if (!mDb.loadOlmSessions(d["curve25519Key"].toString()).isEmpty()) continue;
+        QVariantMap userClaim = claims[d["userId"].toString()].toMap();
+        userClaim[d["deviceId"].toString()] = QString("signed_curve25519");
+        claims[d["userId"].toString()] = userClaim;
+    }
+    return claims;
 }
 
 void MatrixApi::onRoomKeyClaimReply()
@@ -7138,12 +7443,17 @@ void MatrixApi::onRoomKeyClaimReply()
 // can't tell, and leaving out all of them would lock the user out.
 QVariantList MatrixApi::roomDevices(const QString &roomId, bool leftOut)
 {
+    return devicesOf(mRoomMembers.value(roomId).toList(), leftOut);
+}
+
+QVariantList MatrixApi::devicesOf(const QStringList &userIds, bool leftOut)
+{
     QVariantList devices;
     bool onlyTrusted = mDb.hasTrustedKeys();
     // Those who never set up verification have nothing but unverified devices
     QSet<QString> verifying;
     if (leaveOutUnverified()) verifying = mDb.loadIdentityUsers().toSet();
-    foreach (const QString &userId, mRoomMembers.value(roomId)) {
+    foreach (const QString &userId, userIds) {
         foreach (const QVariant &v, mDb.loadDeviceKeys(userId)) {
             QVariantMap d = v.toMap();
             if (d["curve25519Key"].toString() == mOlm.curve25519Key()) continue;
@@ -7156,6 +7466,39 @@ QVariantList MatrixApi::roomDevices(const QString &roomId, bool leftOut)
         }
     }
     return devices;
+}
+
+QVariantMap MatrixApi::encryptFor(const QVariantMap &device, const QString &type, const QVariantMap &content, const QVariantMap &oneTimeKeys)
+{
+    const QString userId = device["userId"].toString(), deviceId = device["deviceId"].toString();
+    const QString ed25519 = device["ed25519Key"].toString(), curve25519 = device["curve25519Key"].toString();
+    QString otk;
+    if (mDb.loadOlmSessions(curve25519).isEmpty()) {
+        // { "signed_curve25519:AAAA": { key, signatures } }
+        const QVariantMap claimed = oneTimeKeys[userId].toMap()[deviceId].toMap();
+        foreach (const QVariant &k, claimed) {
+            QVariantMap signedKey = k.toMap();
+            if (mOlm.verifySignedJson(signedKey, userId, deviceId, ed25519))
+                otk = signedKey["key"].toString();
+        }
+        if (otk.isEmpty()) {
+            log("No one-time key for " + userId + " " + deviceId);
+            return QVariantMap();
+        }
+    }
+
+    // Receivers reject it unless the payload names both ends
+    QVariantMap recipientKeys, ourKeys, payload;
+    recipientKeys["ed25519"]  = ed25519;
+    ourKeys["ed25519"]        = mOlm.ed25519Key();
+    payload["type"]           = type;
+    payload["content"]        = content;
+    payload["sender"]         = mUserId;
+    payload["sender_device"]  = mOlm.deviceId();
+    payload["keys"]           = ourKeys;
+    payload["recipient"]      = userId;
+    payload["recipient_keys"] = recipientKeys;
+    return mOlm.encryptOlmMessage(curve25519, otk, stringifyJson(payload));
 }
 
 void MatrixApi::shareRoomKey(const QString &roomId, const QVariantMap &oneTimeKeys)
@@ -7180,38 +7523,7 @@ void MatrixApi::shareRoomKey(const QString &roomId, const QVariantMap &oneTimeKe
         QVariantMap d      = v.toMap();
         QString userId     = d["userId"].toString();
         QString deviceId   = d["deviceId"].toString();
-        QString ed25519    = d["ed25519Key"].toString();
-        QString curve25519 = d["curve25519Key"].toString();
-
-        QString otk;
-        if (mDb.loadOlmSessions(curve25519).isEmpty()) {
-            // { "signed_curve25519:AAAA": { key, signatures } }
-            QVariantMap claimed = oneTimeKeys[userId].toMap()[deviceId].toMap();
-            foreach (const QVariant &k, claimed) {
-                QVariantMap signedKey = k.toMap();
-                if (mOlm.verifySignedJson(signedKey, userId, deviceId, ed25519))
-                    otk = signedKey["key"].toString();
-            }
-            if (otk.isEmpty()) {
-                log("No one-time key for " + userId + " " + deviceId);
-                skipped++;
-                continue;
-            }
-        }
-
-        // Receivers reject the key unless the payload names both ends
-        QVariantMap recipientKeys, ourKeys, payload;
-        recipientKeys["ed25519"]  = ed25519;
-        ourKeys["ed25519"]        = mOlm.ed25519Key();
-        payload["type"]           = QString("m.room_key");
-        payload["content"]        = content;
-        payload["sender"]         = mUserId;
-        payload["sender_device"]  = mOlm.deviceId();
-        payload["keys"]           = ourKeys;
-        payload["recipient"]      = userId;
-        payload["recipient_keys"] = recipientKeys;
-
-        QVariantMap encrypted = mOlm.encryptOlmMessage(curve25519, otk, stringifyJson(payload));
+        QVariantMap encrypted = encryptFor(d, "m.room_key", content, oneTimeKeys);
         if (encrypted.isEmpty()) {
             skipped++;
             continue;
@@ -7299,11 +7611,19 @@ QVariantList MatrixApi::loadRooms()
 {
     QVariantList rooms;
     QMap<QString, QString> drafts = mDb.loadSyncStates("draft:");
+    // What the list shows of each room, as asking for every room takes long
+    QMap<QString, QString> unread = mDb.loadSyncStates("unread:"), marked = mDb.loadSyncStates("marked:"),
+                           tags = mDb.loadSyncStates("tag:"), mutes = mDb.loadSyncStates("mute:");
+    const qint64 now = QDateTime::currentMSecsSinceEpoch();
     foreach (const QVariant &v, mDb.loadRooms()) {
         QVariantMap room = v.toMap();
         QString roomId = room["roomId"].toString();
         if (isSpace(roomId)) continue;
         if (drafts.contains(roomId)) room["draft"] = draftText(drafts[roomId]);
+        room["unread"] = unread.value(roomId).toInt();
+        room["marked"] = marked.value(roomId) == "1";
+        room["tag"]    = tags.value(roomId, QString(""));
+        room["muted"]  = mutes.value(roomId).toLongLong() > now || notificationMode(roomId) == "none";
         rooms.append(room);
     }
     return rooms;
@@ -7611,19 +7931,11 @@ QString MatrixApi::personAddress(const QString &text) const
     }
     return userId;
 }
-    // What the list shows of each room, as asking for every room takes long
-    QMap<QString, QString> unread = mDb.loadSyncStates("unread:"), marked = mDb.loadSyncStates("marked:"),
-                           tags = mDb.loadSyncStates("tag:"), mutes = mDb.loadSyncStates("mute:");
-    const qint64 now = QDateTime::currentMSecsSinceEpoch();
 
 QString MatrixApi::pinAddress(const QString &pin) const
 {
     QString name = Pin::toName(pin);
     return name.isEmpty() ? QString() : "@" + name + ":" + Pin::server();
-        room["unread"] = unread.value(roomId).toInt();
-        room["marked"] = marked.value(roomId) == "1";
-        room["tag"]    = tags.value(roomId, QString(""));
-        room["muted"]  = mutes.value(roomId).toLongLong() > now || notificationMode(roomId) == "none";
 }
 
 // Which steps a server wants for a new account, if we can do all of them. Empty if not.
@@ -8051,6 +8363,20 @@ void MatrixApi::createRoom(const QString &name, const QVariantList &people, bool
     body["name"]   = name.simplified();
     body["invite"] = people;
     if (encrypted) body["initial_state"] = QVariantList() << encryptionEvent();
+    // Everyone may join calls, which only admins could otherwise. The rest are the usual
+    // levels, as the server takes these instead of its own.
+    QVariantMap events, levels;
+    events["m.room.name"]               = 50;
+    events["m.room.avatar"]             = 50;
+    events["m.room.canonical_alias"]    = 50;
+    events["m.room.power_levels"]       = 100;
+    events["m.room.history_visibility"] = 100;
+    events["m.room.encryption"]         = 100;
+    events["m.room.server_acl"]         = 100;
+    events["m.room.tombstone"]          = 100;
+    events["org.matrix.msc3401.call.member"] = 0;
+    levels["events"] = events;
+    body["power_level_content_override"] = levels;
 
     log("Creating a room with " + QString::number(people.size()) + " invites");
     QNetworkReply *reply = mNam->post(buildRequest("/_matrix/client/v3/createRoom"),
