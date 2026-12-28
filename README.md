@@ -70,7 +70,7 @@ Good to know:
 
 ## Building
 
-You need the BlackBerry 10 Native SDK 10.3.1 for Windows, Java, and Git Bash. These steps expect the SDK in `C:/bbndk`. Momentics, the IDE, is not needed.
+On Windows (for Linux, see below), you need the BlackBerry 10 Native SDK 10.3.1, Java, and Git Bash. These steps expect the SDK in `C:/bbndk`. Momentics, the IDE, is not needed.
 
 ```bash
 export QNX_HOST=C:/bbndk/ndk/host_10_3_1_12/win32/x86
@@ -102,6 +102,24 @@ Raise `buildId` in `bar-descriptor.xml` for every build. New source files go in 
 If the compiler stops with `mingw32_gt_pch_use_address`, the precompiled header is the problem, not the code. Put `#include "../../../precompiled.h"` in `arm/o.le-v7/.obj/MatrixClient`, empty the files `c` and `c++` in `arm/o.le-v7/.obj/MatrixClient.gch/`, and run make again.
 
 After changing the colors in `branding/make-themes.js`, run it with Node.js 22.2 or later: `node branding/make-themes.js`.
+
+### On Linux
+
+The SDK comes in a Docker image from Docker Hub, `yamsergey/bb10-ndk:0.6` (a download of 4 GB, 11 GB on the disk). It is an unofficial copy of BlackBerry's SDK 10.3.1. You need Docker and Node.js:
+
+```bash
+bash tools/build-linux.sh        # or with another buildId: bash tools/build-linux.sh 220
+```
+
+This compiles the translations and the app, checks the QML, and packages `arm/o.le-v7/Pingberry.bar`. The first run downloads the image. To use another image, set `BB10_NDK_IMAGE`. If `arm/` is left from a build on Windows, delete it first.
+
+To install the package on a phone and open it, turn on Development Mode in the phone's Settings, under Security and Privacy, and connect it with USB:
+
+```bash
+bash tools/push-linux.sh         # or over Wi-Fi: bash tools/push-linux.sh <address of the phone>
+```
+
+It asks for the phone's password and tries it once. **Too many wrong passwords erase a BlackBerry**, so don't repeat it without being sure.
 
 ## Translations
 
