@@ -192,6 +192,9 @@ public:
 
     void saveSyncState(const QString &key, const QString &value);
     QString loadSyncState(const QString &key);
+    void removeSyncState(const QString &key);
+    // Those whose key starts with prefix, by the rest of the key
+    QMap<QString, QString> loadSyncStates(const QString &prefix);
     QStringList loadEncryptedRooms();
 
     // E2EE - Own device keys

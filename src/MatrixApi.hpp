@@ -278,6 +278,12 @@ public slots:
     // Messages of a chat that could not be sent, the oldest first, as in messagesReceived()
     // and with a txnId. They are only kept while the app is open.
     Q_INVOKABLE QVariantList failedMessages(const QString &roomId) const;
+    // What was typed in a chat or in one of its threads, but not sent: text, replyTo and
+    // mentions as in setMentions(). Empty if there is nothing. The one of a chat is also in
+    // roomInfo() and loadRooms(), as "draft"; draftChanged() says when to look.
+    Q_INVOKABLE QVariantMap loadDraft(const QString &roomId, const QString &threadRoot);
+    Q_INVOKABLE void saveDraft(const QString &roomId, const QString &threadRoot, const QString &text,
+                               const QString &replyTo, const QVariantList &mentions);
     // Send it again. It has the same transaction ID, so if the server did get it the first
     // time, it doesn't appear twice. Returns false if there is no such message.
     Q_INVOKABLE bool sendAgain(const QString &txnId);
@@ -559,6 +565,9 @@ signals:
     void accountChanged();
     // There is a newer last message; see roomInfo()
     void roomPreviewChanged(const QString &roomId);
+    void draftChanged(const QString &roomId);
+    // The app was minimised, or the screen went off. It may be closed after that.
+    void wentToBackground();
     void newChatReady(const QString &roomId);
     void newChatFailed(const QString &message);
     // state is "open", "closed" or "unreachable"
@@ -961,6 +970,9 @@ private:
     void putEvent(const OutgoingEvent &ev, const QString &type, const QVariantMap &content);
     void failEvent(const OutgoingEvent &ev, const QString &msg);
     void keepFailed(const OutgoingEvent &ev);
+    // What to say if there is no connection, or empty if something else is wrong
+    QString offlineError(QNetworkReply *reply);
+    QString draftText(const QString &value);
     void flushWaiting(const QString &roomId);
     void failWaiting(const QString &roomId, const QString &msg);
     void prepareRoomKey(const QString &roomId);

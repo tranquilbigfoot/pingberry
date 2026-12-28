@@ -96,6 +96,7 @@ TabbedPane {
 
     // The second line of a room in the list, e.g. "You: Photo"
     function previewText(room) {
+        if (room.draft) return qsTr("Draft: %1").arg(room.draft.replace(/\s+/g, " ").substring(0, 120));
         if (!room.lastTime) return "";
         var text = room.lastType === "m.image" ? qsTr("Photo")
                  : room.lastType === "m.video" ? qsTr("Video")
@@ -5883,6 +5884,7 @@ TabbedPane {
                         presence: matrixApi.presenceState(room.roomId),
                         tag: matrixApi.roomTag(room.roomId),
                         muted: isMuted(room.roomId),
+                        isDraft: room.draft ? true : false,
                         mark: markFor(room),
                         unread: marked ? 1 : unread,
                         badge: marked ? "\u2022" : unread > 99 ? qsTr("99+") : "" + unread
@@ -5914,7 +5916,7 @@ TabbedPane {
 
                 // In front of the last message: how far ours got, or a dot
                 function markFor(room) {
-                    if (room.lastSender !== matrixApi.userId) return "dot";
+                    if (room.draft || room.lastSender !== matrixApi.userId) return "dot";
                     return room.lastRead ? "read" : "sent";
                 }
 
@@ -6183,7 +6185,7 @@ TabbedPane {
                                                     textFormat: TextFormat.Plain
                                                     textStyle.base: roomItemRoot.ListItem.view.emojiBase
                                                     textStyle.fontSize: FontSize.Small
-                                                    textStyle.color: Color.create("#888888")
+                                                    textStyle.color: ListItemData.isDraft ? Color.create(roomItemRoot.ListItem.view.accent) : Color.create("#888888")
                                                     verticalAlignment: VerticalAlignment.Center
                                                     layoutProperties: StackLayoutProperties { spaceQuota: 1 }
                                                 }
@@ -6266,6 +6268,14 @@ TabbedPane {
                             var j = 0;
                             while (j < roomModel.size() && goesBefore(roomModel.value(j), row)) j++;
                             roomModel.insert(j, row);
+                            break;
+                        }
+                    });
+                    // It stays where it is
+                    matrixApi.draftChanged.connect(function(roomId) {
+                        for (var i = 0; i < roomModel.size(); i++) {
+                            if (roomModel.value(i).roomId !== roomId) continue;
+                            roomModel.replace(i, rowFor(matrixApi.roomInfo(roomId)));
                             break;
                         }
                     });
@@ -6513,6 +6523,34 @@ TabbedPane {
                     typedAt = cursor;
                 }
 
+                // What was typed but not sent is kept for the next time
+                property string owner: ""           // the account that this page belongs to
+                property bool draftLoaded: false    // from here on, until the page is closed
+                property string draftShown: ""      // as it was loaded
+
+                function loadDraft() {
+                    draftLoaded = true;
+                    var saved = matrixApi.loadDraft(roomId, threadId);
+                    if (!saved.text) return;
+                    draftShown = saved.text;
+                    setDraft(saved.text, saved.text.length);
+                    mentions = saved.mentions || [];
+                    var answered = saved.replyTo ? matrixApi.message(roomId, saved.replyTo) : {};
+                    if (!answered.eventId || answered.msgType === "m.deleted") return;
+                    var quote = matrixApi.quote(roomId, answered.eventId);
+                    replyName = answered.sender === owner ? qsTr("yourself") : quote.name;
+                    replyText = quote.text;
+                    replyThread = answered.threadRoot || "";
+                    replyingTo = answered.eventId;
+                }
+
+                function saveDraft() {
+                    // Another account may be in use already
+                    if (!draftLoaded || owner === "" || owner !== matrixApi.userId) return;
+                    if (editing !== "") matrixApi.saveDraft(roomId, threadId, draftBefore, "", []);
+                    else matrixApi.saveDraft(roomId, threadId, draft, replyingTo, mentions);
+                }
+
                 // The first message, if this page shows a thread and not the whole chat
                 property string threadId: ""
                 property variant parentPage: null
@@ -6746,6 +6784,7 @@ TabbedPane {
 
                 function showThread() {
                     isPopulated = true;
+                    loadDraft();
                     encryption = matrixApi.roomEncryption(roomId);
                     typing = matrixApi.typingText(roomId);
                     addBubbles(matrixApi.threadMessages(roomId, threadId), false);
@@ -6809,6 +6848,8 @@ TabbedPane {
                 property double lastTime: 0
 
                 function goBack() {
+                    saveDraft();
+                    draftLoaded = false;
                     if (videoWaiting) sendVideo(""); // it would be lost with this page
                     if (recording) {
                         recording = false;
@@ -7078,6 +7119,7 @@ TabbedPane {
                     typedAt = 0;
                     if (photos.length > 1) sendPhotos(photos, caption);
                     else sendFile(path, heldKind, caption);
+                    saveDraft(); // there is none now
                 }
 
                 function sendDraft() {
@@ -7101,6 +7143,7 @@ TabbedPane {
                     draft = "";
                     typedAt = 0;
                     sendText(body, true);
+                    saveDraft(); // there is none now
                 }
 
                 // written: it comes from the message box
@@ -7406,6 +7449,7 @@ TabbedPane {
                     console.log("QML: onShouldPopulateChanged roomId=" + roomId + " shouldPopulate=" + shouldPopulate + " isPopulated=" + isPopulated);
                     if (!shouldPopulate || roomId === "" || isPopulated) return;
                     shouldPopulate = false;
+                    loadDraft();
                     encryption = matrixApi.roomEncryption(roomId);
                     typing = matrixApi.typingText(roomId);
                     presence = matrixApi.presenceText(roomId);
@@ -8614,6 +8658,13 @@ TabbedPane {
                         quick.place = i;
                         quickRow.add(quick);
                     }
+                    owner = matrixApi.userId;
+                    matrixApi.wentToBackground.connect(function() {
+                        if (roomId) saveDraft();
+                    });
+                    matrixApi.accountClosing.connect(function() {
+                        if (roomId) saveDraft();
+                    });
                     matrixApi.quickReactionsChanged.connect(function() {
                         if (!roomId) return; // this page is gone
                         var keys = matrixApi.quickReactions;
@@ -9537,7 +9588,7 @@ TabbedPane {
                                 // The text property lags behind while typing, so track both signals
                                 onTextChanging: {
                                     chatPage.draft = text;
-                                    if (text !== "") matrixApi.noteTyping(chatPage.roomId);
+                                    if (text !== "" && text !== chatPage.draftShown) matrixApi.noteTyping(chatPage.roomId);
                                     chatPage.findMentions();
                                 }
                                 onTextChanged: { chatPage.draft = text; }

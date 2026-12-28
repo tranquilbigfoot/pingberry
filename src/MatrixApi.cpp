@@ -2744,6 +2744,7 @@ void MatrixApi::setInBackground(bool inBackground)
     // The other way around it is soon enough with the next sync
     if (changed && !inBackground && showPresence()) restartSync();
     if (changed && !inBackground) onPresenceTick();
+    if (changed && inBackground) emit wentToBackground();
 }
 
 void MatrixApi::restartSync()
@@ -6753,6 +6754,23 @@ void MatrixApi::putEvent(const OutgoingEvent &ev, const QString &type, const QVa
     log("Sending " + type + " to " + ev.roomId + " tid: " + ev.txnId);
 }
 
+// The names of these problems, such as "Host not found", say little to most people
+QString MatrixApi::offlineError(QNetworkReply *reply)
+{
+    if (httpStatus(reply) > 0) return QString(); // the server did answer
+    switch (reply->error()) {
+    case QNetworkReply::HostNotFoundError:
+    case QNetworkReply::TimeoutError:
+    case QNetworkReply::RemoteHostClosedError:
+    case QNetworkReply::TemporaryNetworkFailureError:
+    case QNetworkReply::UnknownNetworkError:
+        log("No connection: " + reply->errorString());
+        return tr("No connection. Please try again when you are online.");
+    default:
+        return QString();
+    }
+}
+
 void MatrixApi::failEvent(const OutgoingEvent &ev, const QString &msg)
 {
     log("Not sent, tid " + ev.txnId + ": " + msg);
@@ -6912,7 +6930,8 @@ void MatrixApi::onRoomEncryptionReply()
             mPlainRooms.insert(roomId);
         emit roomEncryptionChanged(roomId);
     } else if (!mEncryptedRooms.contains(roomId)) {
-        failWaiting(roomId, tr("Could not check whether this room is encrypted, so nothing was sent: %1")
+        QString offline = offlineError(reply);
+        failWaiting(roomId, !offline.isEmpty() ? offline : tr("Could not check whether this room is encrypted, so nothing was sent: %1")
                             .arg(reply->errorString()));
         return;
     }
@@ -7012,7 +7031,8 @@ void MatrixApi::onRoomMembersReply()
     QByteArray data = reply->readAll();
     QStringList members = parseRoomMembers(data).keys();
     if (reply->error() != QNetworkReply::NoError || members.isEmpty()) {
-        failWaiting(roomId, tr("Could not load the room's members, so the message was not sent: %1")
+        QString offline = offlineError(reply);
+        failWaiting(roomId, !offline.isEmpty() ? offline : tr("Could not load the room's members, so the message was not sent: %1")
                             .arg(roomError(reply, data)));
         return;
     }
@@ -7042,7 +7062,8 @@ void MatrixApi::onRoomDevicesReply()
     if (!mPreparingRooms.contains(roomId)) return;
 
     if (reply->error() != QNetworkReply::NoError) {
-        failWaiting(roomId, tr("Could not load encryption keys, so the message was not sent: %1")
+        QString offline = offlineError(reply);
+        failWaiting(roomId, !offline.isEmpty() ? offline : tr("Could not load encryption keys, so the message was not sent: %1")
                             .arg(reply->errorString()));
         return;
     }
@@ -7080,7 +7101,8 @@ void MatrixApi::onRoomKeyClaimReply()
     if (!mPreparingRooms.contains(roomId)) return;
 
     if (reply->error() != QNetworkReply::NoError) {
-        failWaiting(roomId, tr("Could not set up encryption, so the message was not sent: %1")
+        QString offline = offlineError(reply);
+        failWaiting(roomId, !offline.isEmpty() ? offline : tr("Could not set up encryption, so the message was not sent: %1")
                             .arg(reply->errorString()));
         return;
     }
@@ -7235,7 +7257,8 @@ void MatrixApi::onRoomKeySharedReply()
 
     if (reply->error() != QNetworkReply::NoError) {
         mDb.clearOutboundMegolmSession(roomId);
-        failWaiting(roomId, tr("Could not share the encryption key, so the message was not sent: %1")
+        QString offline = offlineError(reply);
+        failWaiting(roomId, !offline.isEmpty() ? offline : tr("Could not share the encryption key, so the message was not sent: %1")
                             .arg(reply->errorString()));
         return;
     }
@@ -7252,11 +7275,53 @@ void MatrixApi::onRoomKeySharedReply()
 QVariantList MatrixApi::loadRooms()
 {
     QVariantList rooms;
+    QMap<QString, QString> drafts = mDb.loadSyncStates("draft:");
     foreach (const QVariant &v, mDb.loadRooms()) {
-        if (!isSpace(v.toMap()["roomId"].toString()))
-            rooms.append(v);
+        QVariantMap room = v.toMap();
+        QString roomId = room["roomId"].toString();
+        if (isSpace(roomId)) continue;
+        if (drafts.contains(roomId)) room["draft"] = draftText(drafts[roomId]);
+        rooms.append(room);
     }
     return rooms;
+}
+
+QString MatrixApi::draftText(const QString &value)
+{
+    return value.isEmpty() ? QString() : parseJson(value.toUtf8())["text"].toString();
+}
+
+// Next to the chats, a thread has a draft of its own
+static QString draftKey(const QString &roomId, const QString &threadRoot)
+{
+    return "draft:" + roomId + (threadRoot.isEmpty() ? QString() : " " + threadRoot);
+}
+
+QVariantMap MatrixApi::loadDraft(const QString &roomId, const QString &threadRoot)
+{
+    QString value = mDb.loadSyncState(draftKey(roomId, threadRoot));
+    return value.isEmpty() ? QVariantMap() : parseJson(value.toUtf8());
+}
+
+void MatrixApi::saveDraft(const QString &roomId, const QString &threadRoot, const QString &text,
+                          const QString &replyTo, const QVariantList &mentions)
+{
+    if (mAccessToken.isEmpty() || roomId.isEmpty()) return;
+    QString key = draftKey(roomId, threadRoot), before = mDb.loadSyncState(key);
+    if (text.trimmed().isEmpty()) {
+        if (before.isEmpty()) return;
+        mDb.removeSyncState(key);
+    } else {
+        if (mDb.loadRoom(roomId).isEmpty()) return; // left meanwhile
+        QVariantMap draft;
+        draft["text"] = text;
+        if (!replyTo.isEmpty())  draft["replyTo"]  = replyTo;
+        if (!mentions.isEmpty()) draft["mentions"] = mentions;
+        QString value = stringifyJson(draft);
+        if (value == before) return;
+        mDb.saveSyncState(key, value);
+    }
+    if (threadRoot.isEmpty()) emit draftChanged(roomId);
 }
 
 QVariantList MatrixApi::getMessages(const QString &roomId)
@@ -8497,7 +8562,10 @@ void MatrixApi::addNewRoom(const QString &roomId, const QString &name, const QSt
 
 QVariantMap MatrixApi::roomInfo(const QString &roomId)
 {
-    return mDb.loadRoom(roomId);
+    QVariantMap room = mDb.loadRoom(roomId);
+    QString draft = draftText(mDb.loadSyncState(draftKey(roomId, QString())));
+    if (!room.isEmpty() && !draft.isEmpty()) room["draft"] = draft;
+    return room;
 }
 
 // ---------------------------------------------------------------------------
@@ -9903,7 +9971,8 @@ void MatrixApi::onUploadReply()
 
     if (reply->error() != QNetworkReply::NoError) {
         log("Upload failed error: " + reply->errorString());
-        failUpload(roomId, txnId, statusCode == 413
+        QString offline = offlineError(reply);
+        failUpload(roomId, txnId, !offline.isEmpty() ? offline : statusCode == 413
                    ? tr("Your server does not accept files of this size.")
                    : tr("Could not upload the file: %1").arg(reply->errorString()));
         return;
@@ -10050,7 +10119,8 @@ void MatrixApi::onSendReply()
             return;
         }
         keepFailed(ev);
-        QString msg = tr("Failed to send message: %1").arg(roomError(reply, errorData));
+        QString msg = offlineError(reply);
+        if (msg.isEmpty()) msg = tr("Failed to send message: %1").arg(roomError(reply, errorData));
         setError(msg);
         emit messageFailed(roomId, txnId, msg);
     } else {

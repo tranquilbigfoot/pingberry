@@ -641,13 +641,15 @@ bool Database::deleteRoom(const QString &roomId)
     // So that everything is loaded again after joining again
     QStringList flags;
     flags << "history:" << "preview:" << "unread:" << "latest_event:" << "read_event:"
-          << "history_from:" << "older_token:" << "members:" << "replaced:" << "pinned:" << "marked:" << "tag:" << "receipts:" << "mute:";
+          << "history_from:" << "older_token:" << "members:" << "replaced:" << "pinned:" << "marked:" << "tag:" << "receipts:" << "mute:" << "draft:";
     foreach (const QString &flag, flags) {
         QSqlQuery q(mDb);
         q.prepare("DELETE FROM sync_state WHERE key=:key");
         q.bindValue(":key", flag + roomId);
         q.exec();
     }
+    foreach (const QString &thread, loadSyncStates("draft:" + roomId + " ").keys())
+        removeSyncState("draft:" + roomId + " " + thread);
     commitTransaction();
     return deleted > 0; // the row in rooms
 }
@@ -1700,6 +1702,28 @@ QString Database::loadSyncState(const QString &key)
     if (q.next())
         return q.value(0).toString();
     return QString();
+}
+
+void Database::removeSyncState(const QString &key)
+{
+    QSqlQuery q(mDb);
+    q.prepare("DELETE FROM sync_state WHERE key=:key");
+    q.bindValue(":key", key);
+    if (!q.exec())
+        log("removeSyncState error: " + q.lastError().text());
+}
+
+QMap<QString, QString> Database::loadSyncStates(const QString &prefix)
+{
+    QMap<QString, QString> found;
+    QSqlQuery q(mDb);
+    q.prepare("SELECT key, value FROM sync_state WHERE key>=:from AND key<:to");
+    q.bindValue(":from", prefix);
+    q.bindValue(":to",   prefix + QChar(0xFFFF));
+    q.exec();
+    while (q.next())
+        found[q.value(0).toString().mid(prefix.size())] = q.value(1).toString();
+    return found;
 }
 
 static std::string toBytes(const QByteArray &b)
