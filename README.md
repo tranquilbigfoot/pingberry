@@ -138,6 +138,17 @@ The `.ts` files are edited in Qt Linguist or directly as XML. `translations/Matr
 
 Two things are deliberately not translated: text that goes over the wire to other devices (verification reasons, `PING!!!`), and text stored in the database (room names, member-event notes) — already-stored text keeps the language it was written in until it is regenerated.
 
+## Tests on Linux
+
+With Docker, the core of the app (logging in, syncing, sending, encryption, drafts, the database and the log) can be tested without a phone, against a made-up server that also fails on purpose:
+
+```bash
+bash tools/test-linux.sh            # everything, in under a minute; the first time takes some minutes
+bash tools/test-linux.sh drafts     # one test
+```
+
+The tests are in `tests/tests.cpp`, the server in `tests/server.js`. They use Qt 4.8 and libolm from Fedora, with stand-ins for the phone's key store and photo converter. The interface, the Hub, calls, and how BB10 reports a change of network still have to be tried on a phone.
+
 ## Trying it in the simulator
 
 The BlackBerry 10.3.1 simulator runs in VMware Player, also as a Classic with 720 x 720 or a full touch phone. With the environment from above:
@@ -176,6 +187,7 @@ The demo account is `matrixApi.login('http://192.168.80.1:8009', '@2c4e19f0:ping
 | `src/HubTab`, `src/Notifier` | The Hub and notifications |
 | `src/OtherAccounts` | Receiving for the accounts that are not in use |
 | `branding/make-welcome.js` | The pictures of the welcome pages |
+| `tests/` | Tests of the core, for `tools/test-linux.sh` |
 | `tools/` | Scripts for the emoji font, for checking the QML, for the simulator and for extracting translations |
 | `translations/` | The `.ts` files per language and the Makefile that compiles them into `assets/translations/` |
 | `branding/` | Icon drawings and the scripts for the chat themes, message cards, small icons and the sound of a call |

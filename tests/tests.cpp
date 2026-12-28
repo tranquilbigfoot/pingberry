@@ -1,0 +1,393 @@
+// Tests of the core of the app, against tests/server.js. Run them with tools/test-linux.sh,
+// which gives each a server and a home folder of its own.
+#include "Database.hpp"
+#include "LogFile.hpp"
+#include "MatrixApi.hpp"
+
+#include <QtTest/QtTest>
+#include <QNetworkAccessManager>
+#include <QNetworkReply>
+#include <QSettings>
+
+static const QString SERVER = "http://192.168.80.1:8009";
+static const QString PLAIN = "!plain:x", OTHER = "!other:x", SECRET = "!secret:x";
+static const QString PHOTO = "/src/tools/demo/photo.png";
+
+#define WAIT(condition, ms) \
+    do { QElapsedTimer t_; t_.start(); while (!(condition) && t_.elapsed() < (ms)) QTest::qWait(20); QVERIFY(condition); } while (0)
+
+class Tests : public QObject
+{
+    Q_OBJECT
+
+    MatrixApi *api;
+    QNetworkAccessManager control;
+
+    QVariant ask(const QString &path, const QString &json = QString())
+    {
+        QNetworkRequest request(QUrl(SERVER + "/test/" + path));
+        request.setHeader(QNetworkRequest::ContentTypeHeader, "application/json");
+        QNetworkReply *reply = json.isEmpty() ? control.get(request) : control.post(request, json.toUtf8());
+        QEventLoop loop;
+        connect(reply, SIGNAL(finished()), &loop, SLOT(quit()));
+        loop.exec();
+        QScriptEngine engine;
+        QVariant answer = engine.evaluate("(" + QString::fromUtf8(reply->readAll()) + ")").toVariant();
+        reply->deleteLater();
+        return answer;
+    }
+    void fault(const QString &match, const QString &mode, int times = 100, const QString &more = QString())
+    {
+        ask("fault", "{\"match\":\"" + match + "\",\"mode\":\"" + mode + "\",\"times\":" + QString::number(times) + more + "}");
+    }
+    void clearFaults() { ask("clear", "{}"); }
+    QVariantList sent() { return ask("state").toMap()["sent"].toList(); }
+    // When the app asked for this, in ms
+    QList<double> times(const QString &path)
+    {
+        QList<double> found;
+        foreach (const QVariant &v, ask("state").toMap()["requests"].toList())
+            if (v.toMap()["path"].toString().contains(path)) found << v.toMap()["at"].toDouble();
+        return found;
+    }
+    void restart()
+    {
+        delete api;
+        api = new MatrixApi;
+        api->restoreSession();
+    }
+    QString draftInList(const QString &roomId)
+    {
+        foreach (const QVariant &v, api->loadRooms())
+            if (v.toMap()["roomId"].toString() == roomId) return v.toMap()["draft"].toString();
+        return "no such room";
+    }
+    // The chat from its end to its beginning, page by page, as someone scrolls up
+    QStringList scrollUp(const QString &roomId)
+    {
+        QSignalSpy first(api, SIGNAL(messagesReceived(QString,QVariantList)));
+        api->fetchMessages(roomId);
+        for (int i = 0; i < 250 && first.isEmpty(); i++) QTest::qWait(20);
+        if (first.isEmpty()) return QStringList("nothing came");
+        QVariantList all = first.at(0).at(1).toList();
+        for (int page = 0; page < 20; page++) {
+            QSignalSpy older(api, SIGNAL(olderMessages(QString,QVariantList,bool)));
+            QVariantMap top = all.first().toMap();
+            api->loadOlderMessages(roomId, top["timestamp"].toDouble(), top["eventId"].toString());
+            for (int i = 0; i < 250 && older.isEmpty(); i++) QTest::qWait(20);
+            if (older.isEmpty()) return QStringList("an older page did not come");
+            all = older.at(0).at(1).toList() + all;
+            if (!older.at(0).at(2).toBool()) break;
+        }
+        QStringList texts;
+        foreach (const QVariant &v, all) texts << v.toMap()["body"].toString();
+        return texts;
+    }
+
+private slots:
+    void init()
+    {
+        QByteArray home = "/tmp/home-" + QByteArray::number(qrand()) + "-" + QByteArray::number(QCoreApplication::applicationPid());
+        QDir().mkpath(home);
+        qputenv("HOME", home);
+        QSettings::setPath(QSettings::NativeFormat, QSettings::UserScope, home + "/settings");
+        LogFile::start();
+        api = new MatrixApi;
+        api->login(SERVER, "2c4e19f0", "password");
+        WAIT(api->loadRooms().size() == 3 && times("/sync").size() >= 2, 8000);
+        QVERIFY(api->keysReady());
+    }
+    void cleanup()
+    {
+        if (QTest::currentTestFailed()) printf("The end of the app's log:\n%s\n", LogFile::read().right(1800).constData());
+        fflush(stdout);
+        delete api;
+        api = 0;
+    }
+
+    void sending()
+    {
+        QSignalSpy done(api, SIGNAL(messageSent(QString,QString,QString)));
+        api->sendMessage(PLAIN, "hello", "t1");
+        WAIT(done.size() == 1, 5000);
+        QCOMPARE(sent().size(), 1);
+        QCOMPARE(sent().at(0).toMap()["body"].toMap()["body"].toString(), QString("hello"));
+    }
+
+    void receiving()
+    {
+        QSignalSpy news(api, SIGNAL(newMessages(QString,QVariantList)));
+        api->setCurrentRoom(OTHER);
+        ask("message", "{\"room\":\"!other:x\",\"body\":\"news\"}");
+        WAIT(api->roomInfo(OTHER)["lastMessage"].toString().contains("news") || news.size() > 0, 5000);
+    }
+
+    void failedThenAgain()
+    {
+        fault("/send/", "drop");
+        QSignalSpy failed(api, SIGNAL(messageFailed(QString,QString,QString)));
+        QSignalSpy done(api, SIGNAL(messageSent(QString,QString,QString)));
+        api->sendMessage(PLAIN, "hello", "t1");
+        WAIT(failed.size() == 1, 8000);
+        QCOMPARE(failed.at(0).at(2).toString(), QString("No connection. Please try again when you are online."));
+        QCOMPARE(api->failedMessages(PLAIN).size(), 1);
+        QCOMPARE(api->failedMessages(PLAIN).at(0).toMap()["body"].toString(), QString("hello"));
+        QCOMPARE(api->failedMessages(OTHER).size(), 0);
+        clearFaults();
+        QVERIFY(api->sendAgain("t1"));
+        QVERIFY(!api->sendAgain("t1")); // tapped twice
+        WAIT(done.size() == 1, 5000);
+        QCOMPARE(sent().size(), 1);
+        QCOMPARE(api->failedMessages(PLAIN).size(), 0);
+    }
+
+    // It arrived, but the answer did not
+    void lostAnswer()
+    {
+        fault("/send/", "lost");
+        QSignalSpy done(api, SIGNAL(messageSent(QString,QString,QString)));
+        QSignalSpy failed(api, SIGNAL(messageFailed(QString,QString,QString)));
+        api->sendMessage(PLAIN, "hello", "t1");
+        WAIT(done.size() + failed.size() > 0, 8000);
+        clearFaults();
+        if (api->failedMessages(PLAIN).size()) api->sendAgain("t1");
+        WAIT(done.size() > 0, 5000);
+        QTest::qWait(500);
+        QCOMPARE(sent().size(), 1);
+        QCOMPARE(api->failedMessages(PLAIN).size(), 0);
+    }
+
+    void serverBusy()
+    {
+        fault("/send/", "status", 1, ",\"status\":429,\"body\":{\"errcode\":\"M_LIMIT_EXCEEDED\",\"error\":\"Too many\",\"retry_after_ms\":1500}");
+        QSignalSpy failed(api, SIGNAL(messageFailed(QString,QString,QString)));
+        QSignalSpy done(api, SIGNAL(messageSent(QString,QString,QString)));
+        api->sendMessage(PLAIN, "hello", "t1");
+        WAIT(done.size() == 1, 8000);
+        QCOMPARE(failed.size(), 0);
+        QList<double> tries = times("/send/");
+        QCOMPARE(tries.size(), 2);
+        QVERIFY(tries.at(1) - tries.at(0) >= 1450);
+    }
+
+    // The words of the server are shown for what is not about the connection
+    void refused()
+    {
+        fault("/send/", "status", 1, ",\"status\":403,\"body\":{\"errcode\":\"M_FORBIDDEN\",\"error\":\"Not here\"}");
+        QSignalSpy failed(api, SIGNAL(messageFailed(QString,QString,QString)));
+        api->sendMessage(PLAIN, "hello", "t1");
+        WAIT(failed.size() == 1, 5000);
+        QVERIFY(!failed.at(0).at(2).toString().contains("No connection"));
+    }
+
+    void encryptedThenAgain()
+    {
+        fault("/send/", "drop");
+        QSignalSpy failed(api, SIGNAL(messageFailed(QString,QString,QString)));
+        QSignalSpy done(api, SIGNAL(messageSent(QString,QString,QString)));
+        api->sendMessage(SECRET, "whisper", "t1");
+        WAIT(failed.size() == 1, 10000);
+        clearFaults();
+        QVERIFY(api->sendAgain("t1"));
+        WAIT(done.size() == 1, 8000);
+        QCOMPARE(sent().size(), 1);
+        QVariantMap message = sent().at(0).toMap();
+        QCOMPARE(message["type"].toString(), QString("m.room.encrypted"));
+        QVERIFY(!message["body"].toMap().contains("body"));
+        QVERIFY(!message["body"].toMap()["ciphertext"].toString().isEmpty());
+    }
+
+    void photoThenAgain()
+    {
+        fault("media/v3/upload", "drop");
+        QSignalSpy failed(api, SIGNAL(messageFailed(QString,QString,QString)));
+        QSignalSpy done(api, SIGNAL(messageSent(QString,QString,QString)));
+        api->uploadFile(PLAIN, PHOTO, "p1");
+        WAIT(failed.size() == 1, 10000);
+        QCOMPARE(api->failedMessages(PLAIN).size(), 1);
+        clearFaults();
+        QVERIFY(api->sendAgain("p1"));
+        WAIT(done.size() == 1, 8000);
+        QCOMPARE(sent().size(), 1);
+        QCOMPARE(sent().at(0).toMap()["body"].toMap()["msgtype"].toString(), QString("m.image"));
+    }
+
+    void drafts()
+    {
+        QSignalSpy changed(api, SIGNAL(draftChanged(QString)));
+        QVariantMap person;
+        person["userId"] = "@friend:pingberry.online";
+        person["text"]   = "Friend";
+        api->saveDraft(PLAIN, "", QString::fromUtf8("half a \"thought\" 😀\nsecond line"), "$e00130", QVariantList() << person);
+        api->saveDraft(PLAIN, "$e00001", "in the thread", "", QVariantList());
+        QCOMPARE(changed.size(), 1); // the one of a thread is not in the list
+        restart();
+        QVariantMap draft = api->loadDraft(PLAIN, "");
+        QCOMPARE(draft["text"].toString(), QString::fromUtf8("half a \"thought\" 😀\nsecond line"));
+        QCOMPARE(draft["replyTo"].toString(), QString("$e00130"));
+        QCOMPARE(draft["mentions"].toList().at(0).toMap()["userId"].toString(), person["userId"].toString());
+        QCOMPARE(api->loadDraft(PLAIN, "$e00001")["text"].toString(), QString("in the thread"));
+        QVERIFY(draftInList(PLAIN).startsWith("half a"));
+        QCOMPARE(draftInList(OTHER), QString());
+        QVERIFY(api->roomInfo(PLAIN)["draft"].toString().startsWith("half a"));
+        api->saveDraft(PLAIN, "", "  \n", "", QVariantList());
+        QVERIFY(api->loadDraft(PLAIN, "").isEmpty());
+        QCOMPARE(draftInList(PLAIN), QString());
+        QCOMPARE(api->loadDraft(PLAIN, "$e00001")["text"].toString(), QString("in the thread"));
+    }
+
+    void draftsGoWithTheRoom()
+    {
+        api->saveDraft("!elsewhere:x", "", "text", "", QVariantList());
+        QVERIFY(api->loadDraft("!elsewhere:x", "").isEmpty()); // we are not in that room
+        api->saveDraft(PLAIN, "", "one", "", QVariantList());
+        api->saveDraft(PLAIN, "$e00001", "two", "", QVariantList());
+        api->saveDraft(OTHER, "", "three", "", QVariantList());
+        QSignalSpy left(api, SIGNAL(roomLeft(QString)));
+        QVERIFY(QMetaObject::invokeMethod(api, "leaveRoom", Q_ARG(QString, PLAIN)));
+        WAIT(left.size() == 1, 5000);
+        QVERIFY(api->loadDraft(PLAIN, "").isEmpty());
+        QVERIFY(api->loadDraft(PLAIN, "$e00001").isEmpty());
+        QCOMPARE(api->loadDraft(OTHER, "")["text"].toString(), QString("three"));
+    }
+
+    void olderMessages()
+    {
+        QStringList expected;
+        for (int i = 0; i < 130; i++) expected << "old " + QString::number(i);
+        QCOMPARE(scrollUp(PLAIN).join("|"), expected.join("|"));
+        restart(); // now they come from the phone
+        QCOMPARE(scrollUp(PLAIN).join("|"), expected.join("|"));
+    }
+
+    void networkChange()
+    {
+        // Let the running request end, and the next one lead nowhere
+        fault("/sync", "hang", 1);
+        ask("message", "{\"room\":\"!other:x\",\"body\":\"first\"}");
+        QTest::qWait(700);
+        ask("message", "{\"room\":\"!other:x\",\"body\":\"second\"}");
+        QTest::qWait(1500);
+        int before = times("/sync").size();
+        api->onNetworkChanged(true);
+        WAIT(times("/sync").size() >= before + 2, 3000); // it got an answer and asked for more
+    }
+
+    void retryPauses()
+    {
+        fault("/sync", "status", 100, ",\"status\":502");
+        int before = times("/sync").size();
+        ask("message", "{\"room\":\"!other:x\",\"body\":\"news\"}");
+        WAIT(times("/sync").size() >= before + 3, 25000);
+        QList<double> t = times("/sync").mid(before);
+        double first = t.at(1) - t.at(0), second = t.at(2) - t.at(1);
+        QVERIFY2(first > 4500 && first < 6500, qPrintable(QString::number(first)));
+        QVERIFY2(second > 9500 && second < 11500, qPrintable(QString::number(second)));
+        // Opening the app doesn't wait for the next try
+        api->setInBackground(true);
+        clearFaults();
+        before = times("/sync").size();
+        api->setInBackground(false);
+        WAIT(times("/sync").size() > before, 2000);
+    }
+
+    // A message that was on its way when the network changed. Takes half a minute.
+    void stuckMessage()
+    {
+        fault("/send/", "hang", 1);
+        QSignalSpy failed(api, SIGNAL(messageFailed(QString,QString,QString)));
+        QSignalSpy done(api, SIGNAL(messageSent(QString,QString,QString)));
+        api->sendMessage(PLAIN, "hello", "t1");
+        WAIT(times("/send/").size() == 1, 3000);
+        api->onNetworkChanged(true);
+        WAIT(failed.size() == 1, 34000);
+        QVERIFY(api->sendAgain("t1"));
+        WAIT(done.size() == 1, 5000);
+        QCOMPARE(sent().size(), 1);
+    }
+
+    // The search for the server's real address gets no answer. Takes 15 seconds.
+    void silentServer()
+    {
+        api->logout();
+        QVERIFY(!api->keysReady());
+        fault(".well-known", "hang");
+        api->login(SERVER, "2c4e19f0", "password");
+        WAIT(api->keysReady() && api->loadRooms().size() == 3, 20000);
+    }
+
+    void emptyValues()
+    {
+        Database db;
+        QVERIFY(db.open(QDir::homePath() + "/values.db"));
+        db.saveSyncState("name", "before");
+        db.saveSyncState("name", QString());
+        QCOMPARE(db.loadSyncState("name"), QString(""));
+    }
+
+    // Nothing in the log says that a signal or slot doesn't exist
+    void connections()
+    {
+        api->onNetworkChanged(true);
+        QTest::qWait(300);
+        QVERIFY(!LogFile::read().contains("Object::connect"));
+    }
+
+    void halfDownload()
+    {
+        fault("/media/download/", "cut");
+        QSignalSpy failed(api, SIGNAL(mediaFailed(QString)));
+        QSignalSpy done(api, SIGNAL(mediaDownloaded(QString,QString)));
+        QCOMPARE(api->localMediaUrl("mxc://x/picture"), QString());
+        WAIT(failed.size() + done.size() > 0, 8000);
+        QCOMPARE(done.size(), 0);
+        QCOMPARE(QDir(QDir::homePath() + "/media_cache").entryList(QDir::Files).join(" "), QString());
+        clearFaults();
+        api->localMediaUrl("mxc://x/picture");
+        WAIT(done.size() == 1, 5000);
+        QString path = api->localMediaUrl("mxc://x/picture").mid(7);
+        QCOMPARE((int)QFileInfo(path).size(), 60000);
+    }
+
+    // It is kept in a file and easily shared
+    void logIsPrivate()
+    {
+        QSignalSpy done(api, SIGNAL(messageSent(QString,QString,QString)));
+        QSignalSpy failed(api, SIGNAL(messageFailed(QString,QString,QString)));
+        api->sendMessage(PLAIN, "zebra one", "t1");
+        api->sendMessage(SECRET, "zebra two", "t2");
+        api->uploadFile(PLAIN, PHOTO, "p1", "", "", "", "", "zebra three");
+        WAIT(done.size() == 3, 10000);
+        fault("/send/", "drop");
+        api->sendMessage(PLAIN, "zebra four", "t3");
+        WAIT(failed.size() == 1, 8000);
+        api->saveDraft(PLAIN, "", "zebra five", "", QVariantList());
+        ask("message", "{\"room\":\"!other:x\",\"body\":\"zebra six\"}");
+        scrollUp(OTHER);
+        QByteArray log = LogFile::read();
+        QVERIFY(log.contains("Not sent, tid t3") || log.contains("Send error"));
+        QVERIFY(!log.contains("zebra"));
+        QVERIFY(!log.contains("SECRET-TOKEN"));
+        QVERIFY(!log.contains("photo.png"));
+        api->logout();
+        QVERIFY(!LogFile::read().contains("Send error"));
+    }
+
+    void logStaysSmall()
+    {
+        for (int i = 0; i < 12000; i++) LogFile::write("line " + QString::number(i) + QString(80, 'x'));
+        QByteArray log = LogFile::read();
+        QVERIFY(log.size() > 200 * 1024 && log.size() < 540 * 1024);
+        QVERIFY(log.contains("line 11999x"));
+        QVERIFY(!log.contains("line 10x"));
+    }
+};
+
+int main(int argc, char **argv)
+{
+    QCoreApplication app(argc, argv); // there is no screen
+    Tests tests;
+    return QTest::qExec(&tests, argc, argv);
+}
+
+#include "tests.moc"
