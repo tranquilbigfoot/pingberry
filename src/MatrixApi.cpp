@@ -410,7 +410,7 @@ void MatrixApi::openStorage(const AccountFiles &files)
     if (!mDb.open(files.database()))
         log("WARNING: Database failed to open");
     else
-        log("Database ready");
+        log("Database ready: " + mDb.status());
 }
 
 MatrixApi::~MatrixApi()

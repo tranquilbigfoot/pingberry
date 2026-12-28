@@ -4,6 +4,7 @@
 #include <QFile>
 #include <QDateTime>
 #include <QDebug>
+#include <QElapsedTimer>
 #include <stdint.h>
 
 Database::Database(QObject *parent)
@@ -93,7 +94,13 @@ bool Database::migrate()
     if (q.exec("SELECT version FROM schema_version ORDER BY version DESC LIMIT 1") && q.next())
         currentVersion = q.value(0).toInt();
 
-    log("Schema version: " + QString::number(currentVersion));
+    QString sqlite;
+    if (q.exec("SELECT sqlite_version()") && q.next())
+        sqlite = q.value(0).toString();
+    q.finish(); // SQLite drops no index while a query is still open
+
+    mStatus = "schema " + QString::number(currentVersion) + ", SQLite " + sqlite;
+    log(mStatus);
 
     // Version 1 - base schema
     if (currentVersion < 1) {
@@ -505,6 +512,26 @@ bool Database::migrate()
         clearOutboundMegolmSessions();
         q23.exec("INSERT OR REPLACE INTO schema_version(version) VALUES(23)");
         log("Migration to v23 complete");
+    }
+
+    // Version 24 - The index of the messages has the order of queryMessages(), with the event ID.
+    // SQLite before 2014, as in the SDK, otherwise sorts a whole chat to show the newest messages.
+    // The one of a phone with 10.3.3 (3.8.7.1) hardly gains from it.
+    if (currentVersion < 24) {
+        log("Migrating to schema v24...");
+        QElapsedTimer timer;
+        timer.start();
+        QSqlQuery q24(mDb);
+        if (q24.exec("CREATE INDEX IF NOT EXISTS idx_messages_page ON messages(room_id, timestamp, event_id)") &&
+            q24.exec("DROP INDEX IF EXISTS idx_messages_room")) {
+            q24.exec("INSERT OR REPLACE INTO schema_version(version) VALUES(24)");
+            mStatus += ", migrated to 24 in " + QString::number(timer.elapsed()) + " ms";
+            log("Migration to v24 complete");
+        } else {
+            // Everything works without it, only slower, as on a full phone. The next start tries again.
+            mStatus += ", migration to 24 failed: " + q24.lastError().text();
+            log("Migration v24 failed: " + q24.lastError().text());
+        }
     }
 
     return true;

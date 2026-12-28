@@ -24,6 +24,8 @@ public:
     static QString findRoomIn(const QString &path, const QString &text);
     void close();
     bool isOpen() const;
+    // Versions, and how the last migration went, for the debug log
+    QString status() const { return mStatus; }
 
     // Rooms
     // Returns true if the room is new. An existing room is left alone.
@@ -281,6 +283,7 @@ private:
     void log(const QString &msg);
 
     QSqlDatabase mDb;
+    QString mStatus;
     QString mConnection;    // its name; there is one for each account that is open
     int mTransactionDepth;
 };
