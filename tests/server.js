@@ -19,6 +19,7 @@ function reset() {
 }
 function add(room, sender, type, content, at, txn) {
     const e = { type, sender, content, room_id: room, event_id: "$e" + String(++count).padStart(5, "0"), origin_server_ts: at || Date.now(), n: count };
+    if (content.redacts) e.redacts = content.redacts;
     if (txn) e.unsigned = { transaction_id: txn };
     rooms[room].events.push(e);
     waiting.splice(0).forEach(f => f());
@@ -40,14 +41,15 @@ function sync(since) {
     return { next_batch: "s" + count, rooms: { join }, device_one_time_keys_count: { signed_curve25519: 50 }, device_unused_fallback_key_types: ["signed_curve25519"] };
 }
 
+const uploads = {}; // by media ID
 function answer(method, p, url, raw) {
     let body = {}, m; try { body = JSON.parse(raw.toString() || "{}"); } catch (e) {}
     if (p.endsWith("/login")) return [200, { user_id: ME, access_token: "SECRET-TOKEN", device_id: "TESTDEVICE" }];
     if (p.endsWith("/keys/upload")) return [200, { one_time_key_counts: { signed_curve25519: 50 } }];
     if (p.endsWith("/keys/query")) return [200, { device_keys: Object.fromEntries(Object.keys(body.device_keys || {}).map(u => [u, {}])) }];
     if (p.endsWith("/keys/claim")) return [200, { one_time_keys: {} }];
-    if (p.includes("/media/") && p.endsWith("/upload")) return [200, { content_uri: "mxc://x/up" + raw.length }];
-    if (p.includes("/media/download/")) return [200, Buffer.alloc(60000, 7)];
+    if (p.includes("/media/") && p.endsWith("/upload")) { uploads["up" + raw.length] = raw; return [200, { content_uri: "mxc://x/up" + raw.length }]; }
+    if (p.includes("/media/download/")) return [200, uploads[p.split("/").pop()] || Buffer.alloc(60000, 7)];
     if (p.includes("/pushrules")) return [200, { global: { override: [], content: [], room: [], sender: [], underride: [] } }];
     if (p.includes("/joined_rooms")) return [200, { joined_rooms: Object.keys(rooms) }];
     if ((m = /\/rooms\/([^/]+)\/(.*)$/.exec(p)) && rooms[m[1]]) {
@@ -80,6 +82,7 @@ http.createServer((req, res) => {
             if (p === "/test/clear") faults = [];
             if (p === "/test/fault") faults.push({ times: 1, status: 500, body: {}, ...body });
             if (p === "/test/message") add(body.room, FRIEND, "m.room.message", { msgtype: "m.text", body: body.body });
+            if (p === "/test/redact") add(body.room, ME, "m.room.redaction", { redacts: body.id });
             return reply(200, p === "/test/state" ? { sent, requests } : {});
         }
         requests.push({ at: Date.now(), method: req.method, path: p, since: url.searchParams.get("since") });

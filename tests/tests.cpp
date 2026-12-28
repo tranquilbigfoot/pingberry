@@ -3,6 +3,10 @@
 #include "Database.hpp"
 #include "LogFile.hpp"
 #include "MatrixApi.hpp"
+#include "MediaFile.hpp"
+#include "PhotoScaler.hpp"
+
+#include <QImage>
 
 #include <QtTest/QtTest>
 #include <QNetworkAccessManager>
@@ -347,6 +351,141 @@ private slots:
         WAIT(done.size() == 1, 5000);
         QString path = api->localMediaUrl("mxc://x/picture").mid(7);
         QCOMPARE((int)QFileInfo(path).size(), 60000);
+    }
+
+    // Chats show a small copy of a photo, and the photo itself stays as it is
+    void photoPreview()
+    {
+        QSignalSpy done(api, SIGNAL(messageSent(QString,QString,QString)));
+        QSignalSpy ready(api, SIGNAL(pictureReady(QString)));
+        QSignalSpy loaded(api, SIGNAL(mediaDownloaded(QString,QString)));
+        api->uploadFile(PLAIN, PHOTO, "p1", "", "", "", "", "");
+        WAIT(done.size() == 1, 8000);
+        QString url = sent().at(0).toMap()["body"].toMap()["url"].toString();
+        QString original = api->localMediaUrl(url).mid(7);
+        QVERIFY(QFile::remove(original)); // as on another device: it has to be downloaded
+
+        QCOMPARE(api->photoPreview(url, 500), QString());
+        QCOMPARE(api->photoPreview(url, 500), QString());
+        WAIT(loaded.size() == 1, 5000);
+        QCOMPARE(api->photoPreview(url, 500), QString());
+        QCOMPARE(api->photoPreview(url, 500), QString()); // asked twice, made once
+        WAIT(ready.size() == 1, 5000);
+        QTest::qWait(300);
+        QCOMPARE(ready.size(), 1);
+        QCOMPARE(times("/media/download/").size(), 1);
+        QString path = api->photoPreview(url, 500);
+        QVERIFY(path.startsWith("file://") && path != "file://" + original);
+        QCOMPARE(QImage(path.mid(7)).size(), QSize(750, 500));
+        QFile a(original), b(PHOTO);
+        QVERIFY(a.open(QIODevice::ReadOnly) && b.open(QIODevice::ReadOnly));
+        QCOMPARE(a.readAll(), b.readAll());
+
+        // Nothing of it stays when the message is deleted, also if the copy is just being made
+        QFile::remove(path.mid(7));
+        QCOMPARE(api->photoPreview(url, 500), QString());
+        ask("redact", "{\"room\":\"!plain:x\",\"id\":\"" + sent().at(0).toMap()["id"].toString() + "\"}");
+        WAIT(!QFile::exists(original), 5000);
+        QTest::qWait(500);
+        QCOMPARE(QDir(QDir::homePath() + "/media_cache").entryList(QDir::Files).join(" "), QString());
+    }
+
+    // What is no picture, or small enough, is shown as it is and not tried again and again
+    void noPreview()
+    {
+        QSignalSpy ready(api, SIGNAL(pictureReady(QString)));
+        api->photoPreview("mxc://x/picture", 500); // 60000 equal bytes
+        for (int i = 0; i < 100 && api->localMediaUrl("mxc://x/picture").isEmpty(); i++) QTest::qWait(20);
+        QCOMPARE(api->photoPreview("mxc://x/picture", 500), QString());
+        WAIT(ready.size() == 1, 5000);
+        QCOMPARE(api->photoPreview("mxc://x/picture", 500), api->localMediaUrl("mxc://x/picture"));
+        QVERIFY(!MediaFile::makePreview(PHOTO, QDir::homePath() + "/p", 800));
+        QVERIFY(!QFile::exists(QDir::homePath() + "/p"));
+    }
+
+    void faces()
+    {
+        QSignalSpy ready(api, SIGNAL(pictureReady(QString)));
+        QString path = QDir::homePath() + "/media_cache/mxc___x_face_small";
+        QVERIFY(QFile::copy(PHOTO, path));
+        QCOMPARE(api->roundFace("mxc://x/face#small"), QString());
+        WAIT(ready.size() == 1, 5000);
+        QImage face(api->roundFace("mxc://x/face#small").mid(7));
+        QCOMPARE(face.size(), QSize(72, 72));
+        QCOMPARE(qAlpha(face.pixel(0, 0)), 0);
+        QCOMPARE(qAlpha(face.pixel(36, 36)), 255);
+    }
+
+    // Logging out leaves no files, also not from work that was going on
+    void logoutDuringWork()
+    {
+        QString cache = QDir::homePath() + "/media_cache";
+        for (int i = 0; i < 6; i++) {
+            QVERIFY(QFile::copy(PHOTO, cache + "/mxc___x_p" + QString::number(i)));
+            QCOMPARE(api->photoPreview("mxc://x/p" + QString::number(i), 500), QString());
+        }
+        QSignalSpy ready(api, SIGNAL(pictureReady(QString)));
+        QTest::qWait(20);
+        int before = ready.size();
+        api->logout();
+        QCOMPARE(QDir(cache).entryList(QDir::Files).join(" "), QString());
+        QTest::qWait(500);
+        QCOMPARE(QDir(cache).entryList(QDir::Files).join(" "), QString());
+        QCOMPARE(ready.size(), before);
+    }
+
+    // For each way to hold a camera, the same as what is used for backgrounds
+    void uprightPreviews()
+    {
+        QString path = QDir::homePath() + "/turned.jpg", small = QDir::homePath() + "/small";
+        QImage photo = QImage(PHOTO).convertToFormat(QImage::Format_RGB32);
+        QVERIFY(photo.save(path, "JPEG", 95));
+        QFile file(path);
+        QVERIFY(file.open(QIODevice::ReadOnly));
+        QByteArray jpeg = file.readAll();
+        file.close();
+        QImage colors = photo.rgbSwapped(); // red first in memory
+        for (int turn = 1; turn <= 8; turn++) {
+            QByteArray exif = QByteArray::fromHex("ffe10022457869660000" "4d4d002a00000008" "0001" "011200030000000100") +
+                   char(turn) + QByteArray::fromHex("0000" "00000000");
+            QVERIFY(file.open(QIODevice::WriteOnly));
+            file.write(jpeg.left(2) + exif + jpeg.mid(2));
+            file.close();
+            QCOMPARE(MediaFile::exifOrientation(path), turn);
+            QVERIFY(MediaFile::makePreview(path, small, 400));
+            PhotoScaler::Result right;
+            QVERIFY(PhotoScaler::prepare(colors.constBits(), 1200, 800, colors.bytesPerLine(), turn, 400, right));
+            QImage made = QImage(small).convertToFormat(QImage::Format_RGB32);
+            QCOMPARE(made.size(), QSize(right.width, right.height));
+            double off = 0;
+            for (int y = 0; y < right.height; y++)
+                for (int x = 0; x < right.width; x++)
+                    off += qAbs(qGreen(made.pixel(x, y)) - right.pixels[(y * right.width + x) * 4 + 1]);
+            off /= right.width * right.height;
+            QVERIFY2(off < 5, qPrintable(QString("orientation %1 differs by %2").arg(turn).arg(off)));
+        }
+        // Of a panorama, only the middle
+        QVERIFY(photo.scaled(3000, 600).save(path, "JPEG"));
+        QVERIFY(MediaFile::makePreview(path, small, 400));
+        QCOMPARE(QImage(small).size(), QSize(800, 400));
+    }
+
+    void encryptedDownload()
+    {
+        QByteArray key(32, 'k'), iv(16, 'i'), secret, text(100001, 't');
+        MediaFile::aes256CtrCrypt(key, iv, text, secret);
+        QVariantMap file, jwk, hashes;
+        jwk["k"] = QString(key.toBase64());
+        hashes["sha256"] = QString(MediaFile::sha256Hash(secret).toBase64());
+        file["key"] = jwk; file["iv"] = QString(iv.toBase64()); file["hashes"] = hashes;
+        QString path = QDir::homePath() + "/file";
+        QVERIFY(MediaFile::saveDownload(file, secret, path));
+        QFile saved(path);
+        QVERIFY(saved.open(QIODevice::ReadOnly) && saved.readAll() == text);
+        saved.remove();
+        secret[5] = secret[5] + 1; // changed on the way
+        QVERIFY(!MediaFile::saveDownload(file, secret, path));
+        QVERIFY(!QFile::exists(path) && !QFile::exists(path + ".part"));
     }
 
     // It is kept in a file and easily shared

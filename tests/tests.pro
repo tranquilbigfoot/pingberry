@@ -1,18 +1,18 @@
 # The core of the app, without anything on screen. See tools/test-linux.sh
 TEMPLATE = app
 TARGET = tests
-QT += network script sql testlib
+QT += gui network script sql testlib
 CONFIG += debug
 # Lets the app log in to Pin::testServer(), without a certificate
 DEFINES += PINGBERRY_DRIVER
 SRC = $$PWD/../src
 INCLUDEPATH += $$SRC $$PWD/../include
 QMAKE_CXXFLAGS += -std=gnu++98 -w
-LIBS += -lolm -lcrypto -ldl
+LIBS += -lolm -lcrypto -lexif -ldl
 OBJECTS_DIR = obj
 MOC_DIR = moc
-HEADERS += $$SRC/Database.hpp $$SRC/MatrixApi.hpp $$SRC/OlmManager.hpp $$SRC/SasVerification.hpp
+HEADERS += $$SRC/Database.hpp $$SRC/MatrixApi.hpp $$SRC/MediaWorker.hpp $$SRC/OlmManager.hpp $$SRC/SasVerification.hpp
 SOURCES += $$PWD/tests.cpp $$PWD/standins.cpp \
     $$SRC/AccountFiles.cpp $$SRC/BackupCrypto.cpp $$SRC/Database.cpp $$SRC/LogFile.cpp \
-    $$SRC/MatrixApi.cpp $$SRC/OlmManager.cpp $$SRC/PhotoCleaner.cpp $$SRC/SasVerification.cpp \
+    $$SRC/MatrixApi.cpp $$SRC/MediaFile.cpp $$SRC/MediaWorker.cpp $$SRC/OlmManager.cpp $$SRC/PhotoCleaner.cpp $$SRC/PhotoScaler.cpp $$SRC/SasVerification.cpp \
     $$SRC/TimeZoneData.cpp $$SRC/TimeZones.cpp $$SRC/VideoInfo.cpp

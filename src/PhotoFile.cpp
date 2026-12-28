@@ -1,4 +1,5 @@
 #include "PhotoFile.hpp"
+#include "MediaFile.hpp"
 #include "PhotoScaler.hpp"
 
 #include <string.h>
@@ -8,19 +9,6 @@
 #include <QUrl>
 #include <bb/ImageData>
 #include <bb/utility/ImageConverter>
-#include <libexif/exif-data.h>
-
-static int exifOrientation(const QString &path)
-{
-    int orientation = 1;
-    ExifData *exif = exif_data_new_from_file(QFile::encodeName(path).constData());
-    if (!exif) return orientation;
-    ExifEntry *entry = exif_data_get_entry(exif, EXIF_TAG_ORIENTATION);
-    if (entry && entry->data && entry->size >= 2)
-        orientation = exif_get_short(entry->data, exif_data_get_byte_order(exif));
-    exif_data_unref(exif);
-    return orientation;
-}
 
 QVariantMap PhotoFile::prepare(const QString &source, const QString &target, int maxShortSide,
                                double maxRatio)
@@ -46,7 +34,7 @@ QVariantMap PhotoFile::prepare(const QString &source, const QString &target, int
     PhotoScaler::Result result;
     // bytesPerLine still describes the full rows, so cropping needs nothing else
     if (!PhotoScaler::prepare(pixels, width, height, image.bytesPerLine(),
-                              exifOrientation(source), maxShortSide, result))
+                              MediaFile::exifOrientation(source), maxShortSide, result))
         return QVariantMap();
     image = bb::ImageData(); // free the full-size photo
 

@@ -1,5 +1,6 @@
 #include "MatrixApi.hpp"
 #include "LogFile.hpp"
+#include "MediaFile.hpp"
 #include "AppId.hpp"
 #include "VideoInfo.hpp"
 #include "BackupCrypto.hpp"
@@ -27,57 +28,11 @@
 #include <QDir>
 #include <QCoreApplication>
 #include <math.h>
-#include <stdio.h> // ::rename
 
-// libolm crypto primitives (exported from libolm for unit tests, but usable)
-#include <QtGui/QImage>
 #include <QtGui/QImageReader>
-#include <olm/crypto.h>
 
-// ---------------------------------------------------------------------------
-// AES-256-CTR helpers built on libolm's AES-256-CBC.
-// CTR mode: keystream = AES-ECB(counter_block), ciphertext = plaintext XOR keystream.
-// We use CBC-encrypt with zero IV on a single 16-byte block == ECB encrypt.
-// PKCS#7 padding appends a second block which we simply ignore.
-// ---------------------------------------------------------------------------
-
-static void aes256CtrCrypt(const QByteArray &key, const QByteArray &iv,
-                           const QByteArray &input, QByteArray &output)
-{
-    output = QByteArray(input.size(), 0);
-    _olm_aes256_key aesKey;
-    memcpy(aesKey.key, key.constData(), 32);
-
-    // Counter block: iv (16 bytes), big-endian counter starting at 1.
-    // Matrix spec uses the IV as the initial counter block, incrementing per block.
-    unsigned char counter[16];
-    memcpy(counter, iv.constData(), 16);
-
-    for (int offset = 0; offset < input.size(); offset += 16) {
-        // Encrypt counter block via CBC with zero IV (== ECB for one block)
-        _olm_aes256_iv zeroIv;
-        memset(zeroIv.iv, 0, 16);
-        unsigned char encrypted[32]; // 16 data + 16 padding block
-        _olm_crypto_aes_encrypt_cbc(&aesKey, &zeroIv, counter, 16, encrypted);
-
-        int blockLen = qMin(16, input.size() - offset);
-        for (int i = 0; i < blockLen; i++)
-            output[offset + i] = input[offset + i] ^ encrypted[i];
-
-        // Increment counter (big-endian, last byte fastest)
-        for (int i = 15; i >= 0; i--) {
-            if (++counter[i] != 0) break;
-        }
-    }
-}
-
-static QByteArray sha256Hash(const QByteArray &data)
-{
-    QByteArray out(32, 0);
-    _olm_crypto_sha256((const uint8_t*)data.constData(), data.size(),
-                       (uint8_t*)out.data());
-    return out;
-}
+using MediaFile::aes256CtrCrypt;
+using MediaFile::sha256Hash;
 
 // Secure random bytes, or an empty array if there is no secure source
 static QByteArray randomBytes(int n)
@@ -96,14 +51,6 @@ static QString toBase64Unpadded(const QByteArray &data, bool urlSafe = false)
     while (b64.endsWith('=')) b64.chop(1);
     if (urlSafe) b64.replace('+', '-').replace('/', '_');
     return QString::fromLatin1(b64);
-}
-
-// Accepts either alphabet. Qt 4 silently skips the URL-safe characters.
-static QByteArray fromAnyBase64(const QString &b64)
-{
-    QByteArray in = b64.toLatin1();
-    in.replace('-', '+').replace('_', '/');
-    return QByteArray::fromBase64(in);
 }
 
 // Build the "file" object for an encrypted attachment per Matrix spec.
@@ -212,68 +159,6 @@ static QVariantMap buildEncryptedFileInfo(const QString &mxcUrl,
     return result;
 }
 
-// Rename a finished temporary file into place. rename() replaces the target in
-// one step; QFile::rename() refuses to. On failure the temporary file is removed.
-static bool publishPart(const QString &part, const QString &path)
-{
-    const bool ok = ::rename(QFile::encodeName(part).constData(),
-                             QFile::encodeName(path).constData()) == 0;
-    if (!ok)
-        QFile::remove(part);
-    return ok;
-}
-
-// Write a whole file beside its final name, then rename it into place. A kill
-// or a full disk during the write leaves only the .part file, which is never
-// mistaken for a finished download: openStorage() removes leftover .part files
-// and clearableMedia() ignores them, so the download simply runs again.
-static bool saveWhole(const QString &path, const QByteArray &data)
-{
-    const QString part = path + ".part";
-    QFile file(part);
-    bool ok = file.open(QIODevice::WriteOnly | QIODevice::Truncate)
-              && file.write(data) == data.size() && file.flush();
-    file.close();
-    ok = ok && publishPart(part, path);
-    if (!ok)
-        QFile::remove(part);
-    return ok;
-}
-
-// Parse the "file" object from a received event and decrypt the media.
-// Returns the local file path on success, empty string on failure.
-// The downloaded (encrypted) data is in encryptedData.
-static QString decryptAttachment(const QVariantMap &fileObj,
-                                 const QByteArray &encryptedData,
-                                 const QString &localPath)
-{
-    QVariantMap keyObj = fileObj["key"].toMap();
-    QString b64Key = keyObj["k"].toString();
-    QString b64Iv  = fileObj["iv"].toString();
-    QString b64Hash = fileObj["hashes"].toMap()["sha256"].toString();
-
-    if (b64Key.isEmpty() || b64Iv.isEmpty() || b64Hash.isEmpty())
-        return QString();
-
-    QByteArray key = fromAnyBase64(b64Key);
-    QByteArray iv  = fromAnyBase64(b64Iv);
-    QByteArray expectedHash = fromAnyBase64(b64Hash);
-
-    if (key.size() != 32 || iv.size() != 16)
-        return QString();
-
-    // Verify ciphertext hash
-    QByteArray actualHash = sha256Hash(encryptedData);
-    if (actualHash != expectedHash)
-        return QString();
-
-    // Decrypt
-    QByteArray plaintext;
-    aes256CtrCrypt(key, iv, encryptedData, plaintext);
-
-    return saveWhole(localPath, plaintext) ? localPath : QString();
-}
-
 MatrixApi::MatrixApi(QObject *parent, int otherAccount)
     : QObject(parent)
     , mBackupTimer(new QTimer(this))
@@ -341,6 +226,8 @@ MatrixApi::MatrixApi(QObject *parent, int otherAccount)
     , mAudioPositionMs(0)
     , mAudioPlaying(false)
 {
+    connect(&mMediaWorker, SIGNAL(done(int,QString,QString,bool,int)),
+            this, SLOT(onMediaWorkDone(int,QString,QString,bool,int)));
     openStorage(mOnlyReceives ? AccountFiles(otherAccount) : AccountFiles::current());
     openNetwork();
     mSyncTimer->setSingleShot(true);
@@ -398,6 +285,7 @@ void MatrixApi::openStorage(const AccountFiles &files)
     // It is not a finished download, so remove it and let the download run again.
     // No download is in flight here: resetState() aborts them before an account
     // switch, and this also runs from the constructor before any download starts.
+    mMediaWorker.wait(); // it may still finish a file of this account
     foreach (const QString &name, QDir(mCacheDir).entryList(QStringList() << "*.part", QDir::Files))
         QFile::remove(mCacheDir + "/" + name);
 
@@ -532,6 +420,8 @@ QString MatrixApi::encodeRoomId(const QString &roomId)
 // At the end of a media address: only a small version of the picture is wanted. People's
 // pictures can be large, and a chat shows many of them.
 static const QString SMALL_PICTURE("#small");
+// The ending of the file with the smaller copy of a photo, see photoPreview()
+static const QString PREVIEW("_preview");
 
 QString MatrixApi::mxcToHttp(const QString &mxcUrl)
 {
@@ -2261,6 +2151,8 @@ void MatrixApi::resetState()
     mAvatarQueue.clear();
     mAvatarLookupActive = false;
     mMediaDownloads.clear();
+    mMediaWorker.cancel();
+    mShownAsTheyAre.clear();
     mPreviewUploads.clear();
     mPreviewInfos.clear();
     mCaptions.clear();
@@ -2336,6 +2228,8 @@ void MatrixApi::logout(bool tellServer)
     mDb.clearAll();
     KeyStore::remove(mAccount);
     log("Clearing media cache: " + mCacheDir);
+    mMediaWorker.cancel();
+    mMediaWorker.wait(); // or it would write one more file
     foreach (const QString &file, QDir(mCacheDir).entryList(QDir::Files))
         QFile::remove(mCacheDir + "/" + file);
     resetState();
@@ -3804,9 +3698,9 @@ void MatrixApi::applyRedaction(const QString &roomId, const QString &eventId)
     QString thumbnail = mDb.loadMessage(roomId, eventId)["thumbnail"].toString();
     if (!mDb.markDeleted(roomId, eventId, url)) return;
     if (thumbnail.startsWith("mxc://"))
-        QFile::remove(mediaCachePath(thumbnail));
+        removeMedia(thumbnail);
     if (url.startsWith("mxc://") && mDb.loadMessageByUrl(url).isEmpty())
-        QFile::remove(mediaCachePath(url));
+        removeMedia(url);
     emit messageChanged(roomId, eventId);
     emit roomPreviewChanged(roomId);
 }
@@ -4453,6 +4347,7 @@ void MatrixApi::clearMedia()
     int count = 0;
     foreach (const QString &path, clearableMedia())
         if (QFile::remove(path)) count++;
+    mShownAsTheyAre.clear();
     log("Removed " + QString::number(count) + " downloaded files");
 }
 
@@ -4463,36 +4358,60 @@ QString MatrixApi::localMediaUrl(const QString &mxcUrl)
 
 QString MatrixApi::roundFace(const QString &mxcUrl)
 {
-    QString local = localMediaUrl(mxcUrl);
-    if (local.isEmpty()) return local;
-    QString path = mediaCachePath(mxcUrl) + "_round.png";
-    if (QFile::exists(path)) return "file://" + path;
+    return madeFrom(mxcUrl, MediaJob::Round, "_round.png", 0);
+}
 
-    // Cascades can't cut a picture, so this makes one with clear corners
-    const int SIZE = 72;
-    QFile file(mediaCachePath(mxcUrl));
-    if (!file.open(QIODevice::ReadOnly)) return local;
-    QImage face = QImage::fromData(file.readAll());
-    if (face.isNull()) return local;
-    face = face.scaled(SIZE, SIZE, Qt::KeepAspectRatioByExpanding, Qt::SmoothTransformation);
-    face = face.copy((face.width() - SIZE) / 2, (face.height() - SIZE) / 2, SIZE, SIZE)
-               .convertToFormat(QImage::Format_ARGB32);
-    for (int y = 0; y < SIZE; y++) {
-        QRgb *line = reinterpret_cast<QRgb *>(face.scanLine(y));
-        for (int x = 0; x < SIZE; x++) {
-            double dx = x + 0.5 - SIZE / 2.0, dy = y + 0.5 - SIZE / 2.0;
-            // Half clear at the edge, so that it looks smooth
-            double cover = qBound(0.0, SIZE / 2.0 - sqrt(dx * dx + dy * dy) + 0.5, 1.0);
-            line[x] = qRgba(qRed(line[x]), qGreen(line[x]), qBlue(line[x]), (int)(qAlpha(line[x]) * cover));
+QString MatrixApi::photoPreview(const QString &mxcUrl, double width)
+{
+    if (mxcUrl.startsWith("file://")) return mxcUrl; // one that is being sent
+    return madeFrom(mxcUrl, MediaJob::Preview, PREVIEW, qBound(320, (int)ceil(width), 1440));
+}
+
+// What the worker makes from a download. Empty if it isn't there yet; pictureReady() follows.
+QString MatrixApi::madeFrom(const QString &mxcUrl, int kind, const QString &ending, int side)
+{
+    QString local = localMediaUrl(mxcUrl);
+    if (local.isEmpty() || mShownAsTheyAre.contains(mxcUrl)) return local;
+    MediaJob job;
+    job.kind   = (MediaJob::Kind)kind;
+    job.mxcUrl = mxcUrl;
+    job.source = mediaCachePath(mxcUrl);
+    job.target = job.source + ending;
+    job.side   = side;
+    if (QFile::exists(job.target)) return "file://" + job.target;
+    mMediaWorker.add(job);
+    return QString();
+}
+
+void MatrixApi::onMediaWorkDone(int kind, const QString &mxcUrl, const QString &target, bool ok, int ms)
+{
+    if (kind == MediaJob::Save) {
+        mMediaDownloads.remove(mxcUrl);
+        if (ok) {
+            log("Media cached in " + QString::number(ms) + " ms: " + target);
+            emit mediaDownloaded(mxcUrl, "file://" + target);
+        } else {
+            log("Could not decrypt or save media: " + mxcUrl);
+            failMedia(mxcUrl);
         }
+        return;
     }
-    // Save beside the final name and rename, so a kill during the save cannot
-    // leave a half-written picture that the exists() check above would trust
-    const QString part = path + ".part";
-    if (face.save(part, "PNG") && publishPart(part, path))
-        return "file://" + path;
-    QFile::remove(part);
-    return local;
+    // Deleted in the meantime, so nothing of it may stay
+    if (!QFile::exists(mediaCachePath(mxcUrl))) {
+        QFile::remove(target);
+        return;
+    }
+    if (ok) log("Timing: picture made in " + QString::number(ms) + " ms");
+    else mShownAsTheyAre.insert(mxcUrl);
+    emit pictureReady(mxcUrl);
+}
+
+// A download, and what was made from it
+void MatrixApi::removeMedia(const QString &mxcUrl)
+{
+    QString path = mediaCachePath(mxcUrl);
+    QFile::remove(path);
+    QFile::remove(path + PREVIEW);
 }
 
 QString MatrixApi::mediaCachePath(const QString &mxcUrl) const
@@ -4571,12 +4490,7 @@ QString MatrixApi::downloadMedia(const QString &mxcUrl, const QVariantMap &known
     QNetworkReply *reply = mNam->get(req);
     reply->setProperty("mxcUrl", mxcUrl);
     reply->setProperty("localPath", localPath);
-    if (!fileInfo.isEmpty()) {
-        reply->setProperty("encrypted", true);
-        reply->setProperty("fileInfo", fileInfo);
-    } else {
-        reply->setProperty("encrypted", false);
-    }
+    reply->setProperty("fileInfo", fileInfo); // empty if it is not encrypted
     connect(reply, SIGNAL(finished()), this, SLOT(onMediaDownloadReply()));
 
     return QString(); // Will be provided via signal later
@@ -4589,41 +4503,24 @@ void MatrixApi::onMediaDownloadReply()
     reply->deleteLater();
 
     QString mxcUrl = reply->property("mxcUrl").toString();
-    mMediaDownloads.remove(mxcUrl);
-    QString localPath = reply->property("localPath").toString();
-    bool encrypted = reply->property("encrypted").toBool();
 
     if (reply->error() != QNetworkReply::NoError) {
         int status = reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
         log("Media download failed [" + QString::number(status) + "]: " +
             reply->url().toString());
+        mMediaDownloads.remove(mxcUrl);
         failMedia(mxcUrl);
         return;
     }
 
-    QByteArray data = reply->readAll();
-
-    if (encrypted) {
-        // Decrypt the attachment using the file info from the event
-        QVariantMap fileInfo = reply->property("fileInfo").toMap();
-        QString decryptedPath = decryptAttachment(fileInfo, data, localPath);
-        if (!decryptedPath.isEmpty()) {
-            log("Encrypted media decrypted and cached: " + localPath);
-            emit mediaDownloaded(mxcUrl, "file://" + localPath);
-        } else {
-            log("Failed to decrypt media: " + mxcUrl);
-            failMedia(mxcUrl);
-        }
-        return;
-    }
-
-    if (saveWhole(localPath, data)) {
-        log("Media cached: " + localPath);
-        emit mediaDownloaded(mxcUrl, "file://" + localPath);
-    } else {
-        log("Could not save media: " + localPath);
-        failMedia(mxcUrl);
-    }
+    // It counts as being downloaded until onMediaWorkDone()
+    MediaJob job;
+    job.kind     = MediaJob::Save;
+    job.mxcUrl   = mxcUrl;
+    job.target   = reply->property("localPath").toString();
+    job.data     = reply->readAll();
+    job.fileInfo = reply->property("fileInfo").toMap();
+    mMediaWorker.add(job);
 }
 
 // Parses a single timeline event (m.room.message or m.room.encrypted) into a
@@ -8559,7 +8456,7 @@ void MatrixApi::forgetRooms(const QStringList &roomIds)
 
         foreach (const QString &url, media) {
             if (url.startsWith("mxc://") && mDb.loadMessageByUrl(url).isEmpty())
-                QFile::remove(mediaCachePath(url));
+                removeMedia(url);
         }
         mRoomMembers.remove(roomId);
         mMemberCounts.remove(roomId);

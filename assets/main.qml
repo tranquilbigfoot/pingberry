@@ -437,6 +437,9 @@ TabbedPane {
             if (personPage.faceUrl !== "" && mxc === personPage.faceUrl) personPage.showFace(localPath);
             if (readersPage.roomId !== "") readersPage.showPerson("", mxc);
         });
+        matrixApi.pictureReady.connect(function(mxc) {
+            if (readersPage.roomId !== "") readersPage.showPerson("", mxc);
+        });
         matrixApi.readersChanged.connect(function(roomId) { readersPage.refresh(roomId); });
         matrixApi.leaveFailed.connect(function(message) {
             sendFailedToast.body = message;
@@ -7318,8 +7321,7 @@ TabbedPane {
                     if (reactions.length > 0) bubble.showReactions(reactions);
 
                     if (bubble.msgType === "m.image" && bubble.mediaUrl.indexOf("mxc://") === 0) {
-                        var local = matrixApi.localMediaUrl(bubble.mediaUrl);
-                        if (local !== "") bubble.updateImage(local);
+                        bubble.loadPhoto();
                     }
                     if (bubble.msgType === "m.video" && m.thumbnail) {
                         bubble.thumbUrl = m.thumbnail;
@@ -8030,7 +8032,7 @@ TabbedPane {
                                         onTouch: {
                                             if (event.isDown()) bubbleRoot.held = false;
                                             if (event.isUp() && bubbleRoot.hasImage && !bubbleRoot.held) {
-                                                chatPage.showFullImage(bubbleRoot.imagePath, bubbleRoot.body.split("\n")[0]);
+                                                chatPage.showFullImage(matrixApi.localMediaUrl(bubbleRoot.mediaUrl) || bubbleRoot.imagePath, bubbleRoot.body.split("\n")[0]);
                                             }
                                         }
                                     }
@@ -8354,6 +8356,17 @@ TabbedPane {
                                 hasImage = true;
                             }
 
+                            // A copy that is as large as it is shown. The photo itself is for the full screen.
+                            function loadPhoto() {
+                                var path = matrixApi.photoPreview(mediaUrl, chatPage.contentWidth);
+                                if (path !== "") updateImage(path);
+                            }
+
+                            function pictureReady(mxc) {
+                                if (mxc === mediaUrl && msgType === "m.image") loadPhoto();
+                                if (readersWaiting !== "" && readersWaiting.indexOf(mxc + " ") >= 0) showReaders();
+                            }
+
                             function setAudioPath(localPath) {
                                 audioPath = localPath;
                             }
@@ -8366,7 +8379,7 @@ TabbedPane {
                                 if (readersWaiting !== "" && readersWaiting.indexOf(mxc + " ") >= 0) showReaders();
                                 if (mxc !== mediaUrl) return;
                                 if (msgType === "m.image") {
-                                    updateImage(localPath);
+                                    loadPhoto();
                                 } else if (msgType === "m.audio") {
                                     setAudioPath(localPath);
                                 } else if (fileLoading) {
@@ -8985,6 +8998,13 @@ TabbedPane {
                         for (var i = 0; i < messageContainer.count(); i++) {
                             var bubble = messageContainer.at(i);
                             if (bubble.sender) bubble.mediaReady(mxc, localPath);
+                        }
+                    });
+                    matrixApi.pictureReady.connect(function(mxc) {
+                        if (!roomId) return;
+                        for (var i = 0; i < messageContainer.count(); i++) {
+                            var bubble = messageContainer.at(i);
+                            if (bubble.sender) bubble.pictureReady(mxc);
                         }
                     });
                     matrixApi.mediaFailed.connect(function(mxc) {

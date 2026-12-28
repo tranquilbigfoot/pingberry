@@ -19,6 +19,7 @@
 #include <string>
 #include "AccountFiles.hpp"
 #include "Database.hpp"
+#include "MediaWorker.hpp"
 #include "OlmManager.hpp"
 #include "SasVerification.hpp"
 
@@ -397,8 +398,11 @@ public slots:
     Q_INVOKABLE double mediaSize();
     Q_INVOKABLE void clearMedia();
     Q_INVOKABLE QString localMediaUrl(const QString &mxcUrl);
-    // The same for a picture from memberAvatar(), cut to a circle
+    // The same for a picture from memberAvatar(), cut to a circle. When it is downloaded but
+    // not cut yet, this is empty too. pictureReady() says when to ask again.
     Q_INVOKABLE QString roundFace(const QString &mxcUrl);
+    // The same for a photo, in a size for a chat where photos are that wide
+    Q_INVOKABLE QString photoPreview(const QString &mxcUrl, double width);
     // Who has read a message, besides us and who wrote it. The one who read something most
     // recently comes first. readersChanged() says when to ask again.
     Q_INVOKABLE QStringList readers(const QString &roomId, const QString &eventId);
@@ -587,6 +591,7 @@ signals:
     void spaceBrowsed(QVariantList rooms, const QString &message);
     void mediaDownloaded(const QString &mxcUrl, const QString &localPath);
     void mediaFailed(const QString &mxcUrl);
+    void pictureReady(const QString &mxcUrl); // see roundFace() and photoPreview()
     void avatarUpdated(const QString &roomId, const QString &avatarUrl);
 
     // Forwarded from VoicePlayer so QML inside ComponentDefinitions can connect
@@ -715,6 +720,7 @@ private slots:
     void onPresenceTick();
     void onProfileReply();
     void onLookPictureReady();
+    void onMediaWorkDone(int kind, const QString &mxcUrl, const QString &target, bool ok, int ms);
     void onLookUploaded();
     void onLookUsualReply();
     void onLookMemberReply();
@@ -993,6 +999,8 @@ private:
     void putCallEvent(const OutgoingEvent &ev, const QString &type, const QVariantMap &content);
     void noteCallEvent(const QScriptValue &ev, const QString &roomId, const QString &type, const QVariantMap &content);
     QStringList clearableMedia();
+    QString madeFrom(const QString &mxcUrl, int kind, const QString &ending, int side);
+    void removeMedia(const QString &mxcUrl);
     QStringList inRoom(const QStringList &userIds, const QString &roomId) const;
     void shareRoomKey(const QString &roomId, const QVariantMap &oneTimeKeys);
 
@@ -1083,8 +1091,11 @@ private:
     QList<OutgoingEvent> mDelayed;
     QMap<QString, FailedSend> mFailed;
 
-    // mxc URLs being downloaded
+    // mxc URLs being downloaded, decrypted or saved
     QSet<QString> mMediaDownloads;
+    MediaWorker mMediaWorker;
+    // Pictures that need no smaller or round copy, or of which none could be made
+    QSet<QString> mShownAsTheyAre;
     // By transaction ID: videos whose preview is being uploaded first, and what to
     // say about the preview after that
     QMap<QString, WaitingUpload> mPreviewUploads;

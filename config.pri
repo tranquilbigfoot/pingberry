@@ -85,6 +85,8 @@ config_pri_source_group1 {
         $$quote($$BASEDIR/src/OtherAccounts.cpp) \
         $$quote($$BASEDIR/src/PhoneBook.cpp) \
         $$quote($$BASEDIR/src/PhotoCleaner.cpp) \
+        $$quote($$BASEDIR/src/MediaFile.cpp) \
+        $$quote($$BASEDIR/src/MediaWorker.cpp) \
         $$quote($$BASEDIR/src/PhotoFile.cpp) \
         $$quote($$BASEDIR/src/PhotoScaler.cpp) \
         $$quote($$BASEDIR/src/SasVerification.cpp) \
@@ -125,6 +127,8 @@ config_pri_source_group1 {
         $$quote($$BASEDIR/src/PhoneBook.hpp) \
         $$quote($$BASEDIR/src/Pin.hpp) \
         $$quote($$BASEDIR/src/PhotoCleaner.hpp) \
+        $$quote($$BASEDIR/src/MediaFile.hpp) \
+        $$quote($$BASEDIR/src/MediaWorker.hpp) \
         $$quote($$BASEDIR/src/PhotoFile.hpp) \
         $$quote($$BASEDIR/src/PhotoScaler.hpp) \
         $$quote($$BASEDIR/src/SasEmoji.hpp) \
