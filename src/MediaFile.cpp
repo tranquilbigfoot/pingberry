@@ -200,3 +200,83 @@ bool MediaFile::makePreview(const QString &source, const QString &target, int si
     if (format == "jpeg") image = upright(image, exifOrientation(source));
     return saveImage(image, image.hasAlphaChannel() ? "PNG" : "JPEG", target);
 }
+
+// Digits of base 83, or -1
+static int decode83(const QByteArray &text)
+{
+    static const char DIGITS[] = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz#$%*+,-.:;=?@[]^_{|}~";
+    int value = 0;
+    for (int i = 0; i < text.size(); i++) {
+        const char *digit = text.at(i) ? strchr(DIGITS, text.at(i)) : 0;
+        if (!digit) return -1;
+        value = value * 83 + int(digit - DIGITS);
+    }
+    return value;
+}
+
+static double toLinear(int value)
+{
+    double v = value / 255.0;
+    return v <= 0.04045 ? v / 12.92 : pow((v + 0.055) / 1.055, 2.4);
+}
+
+static int fromLinear(double value)
+{
+    double v = qBound(0.0, value, 1.0);
+    return int((v <= 0.0031308 ? v * 12.92 : 1.055 * pow(v, 1 / 2.4) - 0.055) * 255 + 0.5);
+}
+
+static double toFactor(int digit, double most) // 0 to 18, 9 is nothing
+{
+    double v = (digit - 9) / 9.0;
+    return (v < 0 ? -v * v : v * v) * most;
+}
+
+bool MediaFile::makeBlur(const QString &hash, int width, int height, const QString &target)
+{
+    const QByteArray text = hash.toLatin1();
+    if (text.size() < 6) return false;
+    int counts = decode83(text.left(1));
+    if (counts < 0 || counts > 80) return false;
+    const int across = counts % 9 + 1, down = counts / 9 + 1;
+    if (text.size() != 4 + 2 * across * down ) return false;
+    for (int i = 0; i < text.size(); i++)
+        if (decode83(text.mid(i, 1)) < 0) return false;
+
+    double factors[81][3];
+    int average = decode83(text.mid(2, 4));
+    if (average > 0xFFFFFF) return false;
+    factors[0][0] = toLinear(average >> 16);
+    factors[0][1] = toLinear((average >> 8) & 255);
+    factors[0][2] = toLinear(average & 255);
+    double most = (decode83(text.mid(1, 1)) + 1) / 166.0;
+    for (int i = 1; i < across * down; i++) {
+        int value = decode83(text.mid(4 + i * 2, 2));
+        if (value >= 19 * 19 * 19) return false;
+        factors[i][0] = toFactor(value / (19 * 19), most);
+        factors[i][1] = toFactor(value / 19 % 19, most);
+        factors[i][2] = toFactor(value % 19, most);
+    }
+
+    // The shape matters, as chats only show the middle of a photo. The phone smooths the rest.
+    double ratio = width > 0 && height > 0 ? qBound(0.33, double(width) / height, 3.0) : 4 / 3.0;
+    const int LONG_SIDE = 32;
+    const int w = ratio >= 1 ? LONG_SIDE : int(LONG_SIDE * ratio), h = ratio >= 1 ? int(LONG_SIDE / ratio) : LONG_SIDE;
+    double cosX[9][LONG_SIDE], cosY[9][LONG_SIDE];
+    for (int i = 0; i < 9; i++) {
+        for (int x = 0; x < w; x++) cosX[i][x] = cos(M_PI * i * x / w);
+        for (int y = 0; y < h; y++) cosY[i][y] = cos(M_PI * i * y / h);
+    }
+    QImage image(w, h, QImage::Format_RGB32);
+    for (int y = 0; y < h; y++) {
+        for (int x = 0; x < w; x++) {
+            double sum[3] = { 0, 0, 0 };
+            for (int i = 0; i < across * down; i++) {
+                double basis = cosX[i % across][x] * cosY[i / across][y];
+                for (int c = 0; c < 3; c++) sum[c] += factors[i][c] * basis;
+            }
+            image.setPixel(x, y, qRgb(fromLinear(sum[0]), fromLinear(sum[1]), fromLinear(sum[2])));
+        }
+    }
+    return saveImage(image, "PNG", target);
+}

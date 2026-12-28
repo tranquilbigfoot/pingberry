@@ -1143,6 +1143,25 @@ void Database::saveThumbnail(const QString &eventId, const QString &url, const Q
         log("saveThumbnail error: " + q.lastError().text());
 }
 
+void Database::savePhotoBlur(const QString &eventId, const QString &blur)
+{
+    QSqlQuery q(mDb);
+    q.prepare("UPDATE messages SET thumb_info=:info WHERE event_id=:eid AND msg_type='m.image'");
+    q.bindValue(":info", blur);
+    q.bindValue(":eid",  eventId);
+    if (!q.exec())
+        log("savePhotoBlur error: " + q.lastError().text());
+}
+
+QString Database::loadPhotoBlur(const QString &url)
+{
+    QSqlQuery q(mDb);
+    q.prepare("SELECT thumb_info FROM messages WHERE url=:url AND msg_type='m.image' AND thumb_info<>'' LIMIT 1");
+    q.bindValue(":url", url);
+    q.exec();
+    return q.next() ? q.value(0).toString() : QString();
+}
+
 QString Database::loadThumbnailInfo(const QString &url)
 {
     QSqlQuery q(mDb);

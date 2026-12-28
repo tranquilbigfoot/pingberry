@@ -403,6 +403,8 @@ public slots:
     Q_INVOKABLE QString roundFace(const QString &mxcUrl);
     // The same for a photo, in a size for a chat where photos are that wide
     Q_INVOKABLE QString photoPreview(const QString &mxcUrl, double width);
+    // What to show until then: a blurred picture, if the sender's app added one, or empty
+    Q_INVOKABLE QString photoBlur(const QString &mxcUrl);
     // Who has read a message, besides us and who wrote it. The one who read something most
     // recently comes first. readersChanged() says when to ask again.
     Q_INVOKABLE QStringList readers(const QString &roomId, const QString &eventId);
@@ -850,6 +852,7 @@ private:
     void fetchQuotedMessage(const QString &roomId, const QString &eventId);
     void failMedia(const QString &mxcUrl);
     void saveThumbnail(const QString &eventId, const QVariantMap &content);
+    void savePhotoBlur(const QString &eventId, const QVariantMap &content);
     void uploadPreview(const WaitingUpload &video);
     void failUpload(const QString &roomId, const QString &txnId, const QString &msg);
     void downloadBackupKeys();

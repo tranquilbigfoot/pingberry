@@ -422,6 +422,7 @@ QString MatrixApi::encodeRoomId(const QString &roomId)
 static const QString SMALL_PICTURE("#small");
 // The ending of the file with the smaller copy of a photo, see photoPreview()
 static const QString PREVIEW("_preview");
+static const QString BLUR("_blur"); // see photoBlur()
 
 QString MatrixApi::mxcToHttp(const QString &mxcUrl)
 {
@@ -4396,6 +4397,7 @@ void MatrixApi::onMediaWorkDone(int kind, const QString &mxcUrl, const QString &
         }
         return;
     }
+    if (kind == MediaJob::Preview) QFile::remove(mediaCachePath(mxcUrl) + BLUR); // not needed any more
     // Deleted in the meantime, so nothing of it may stay
     if (!QFile::exists(mediaCachePath(mxcUrl))) {
         QFile::remove(target);
@@ -4412,6 +4414,7 @@ void MatrixApi::removeMedia(const QString &mxcUrl)
     QString path = mediaCachePath(mxcUrl);
     QFile::remove(path);
     QFile::remove(path + PREVIEW);
+    QFile::remove(path + BLUR);
 }
 
 QString MatrixApi::mediaCachePath(const QString &mxcUrl) const
@@ -4436,6 +4439,25 @@ void MatrixApi::saveThumbnail(const QString &eventId, const QVariantMap &content
     if (!url.startsWith("mxc://")) return;
     mDb.saveThumbnail(eventId, url, file.isEmpty() ? QString("") : stringifyJson(file));
     downloadMedia(url, file);
+}
+
+void MatrixApi::savePhotoBlur(const QString &eventId, const QVariantMap &content)
+{
+    const QVariantMap info = content.value("info").toMap();
+    QString hash = info["xyz.amorgan.blurhash"].toString();
+    if (hash.size() < 6 || hash.size() > 166 || hash.contains(' ')) return;
+    mDb.savePhotoBlur(eventId, QString::number(info["w"].toInt()) + " " + QString::number(info["h"].toInt()) + " " + hash);
+}
+
+QString MatrixApi::photoBlur(const QString &mxcUrl)
+{
+    if (!mxcUrl.startsWith("mxc://")) return QString();
+    QString path = mediaCachePath(mxcUrl) + BLUR;
+    if (QFile::exists(path)) return "file://" + path;
+    QStringList blur = mDb.loadPhotoBlur(mxcUrl).split(' ');
+    if (blur.size() != 3 || !MediaFile::makeBlur(blur.at(2), blur.at(0).toInt(), blur.at(1).toInt(), path))
+        return QString();
+    return "file://" + path;
 }
 
 QString MatrixApi::downloadMedia(const QString &mxcUrl, const QVariantMap &knownFileInfo)
@@ -4661,6 +4683,8 @@ QVariantMap MatrixApi::parseTimelineEvent(const QScriptValue &ev, const QString 
             updateCaption(roomId, eventId, body, mediaUrl, false);
         if (msgType == "m.video")
             saveThumbnail(eventId, contentMap);
+        if (msgType == "m.image")
+            savePhotoBlur(eventId, contentMap);
 
     } else if (evType == "m.room.encrypted") {
         QString algorithm  = content.property("algorithm").toString();
@@ -4718,6 +4742,8 @@ QVariantMap MatrixApi::parseTimelineEvent(const QScriptValue &ev, const QString 
             updateCaption(roomId, eventId, body, mediaUrl, true);
         if (msgType == "m.video")
             saveThumbnail(eventId, inner);
+        if (msgType == "m.image")
+            savePhotoBlur(eventId, inner);
 
         if (body.isEmpty())
             return QVariantMap();
@@ -4868,6 +4894,8 @@ QVariantList MatrixApi::decryptLockedMessages(const QVariantList &locked)
         mDb.updateDecryptedMessage(m["eventId"].toString(), body, msgType, mediaUrl, duration);
         if (msgType == "m.video")
             saveThumbnail(editId, content);
+        if (msgType == "m.image")
+            savePhotoBlur(editId, content);
 
         QVariantMap msg;
         msg["eventId"]      = m["eventId"];

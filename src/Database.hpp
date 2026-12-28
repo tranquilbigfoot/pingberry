@@ -117,6 +117,10 @@ public:
     // The preview of a video. info is what is needed to decrypt it, as JSON, or empty.
     void saveThumbnail(const QString &eventId, const QString &url, const QString &info);
     QString loadThumbnailInfo(const QString &url);
+    // Photos have no thumbnail of their own, so what is known for the time until they are
+    // loaded is in the same place: width, height and BlurHash, with spaces between them
+    void savePhotoBlur(const QString &eventId, const QString &blur);
+    QString loadPhotoBlur(const QString &url);
     // What a message belongs to: the one it answers and the first one of its
     // thread, either may be empty. Returns true if this is new.
     bool saveRelation(const QString &roomId, const QString &eventId, const QString &replyTo,

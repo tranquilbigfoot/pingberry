@@ -8018,7 +8018,7 @@ TabbedPane {
                                         topMargin: 4
                                         Label {
                                             text: qsTr("Photo")
-                                            visible: !bubbleRoot.hasImage
+                                            visible: bubbleRoot.imagePath === ""
                                             textStyle.color: chatPage.metaColor
                                             horizontalAlignment: HorizontalAlignment.Center
                                             verticalAlignment: VerticalAlignment.Center
@@ -8360,6 +8360,7 @@ TabbedPane {
                             function loadPhoto() {
                                 var path = matrixApi.photoPreview(mediaUrl, chatPage.contentWidth);
                                 if (path !== "") updateImage(path);
+                                else if (imagePath === "") imagePath = matrixApi.photoBlur(mediaUrl);
                             }
 
                             function pictureReady(mxc) {
@@ -8389,6 +8390,8 @@ TabbedPane {
                             }
 
                             function mediaFailed(mxc) {
+                                // Not blurred for good, as if it were still loading
+                                if (mxc === mediaUrl && msgType === "m.image" && !hasImage) imagePath = "";
                                 if (mxc !== mediaUrl || !fileLoading) return;
                                 fileLoading = false;
                                 sendFailedToast.body = qsTr("The file could not be downloaded.");

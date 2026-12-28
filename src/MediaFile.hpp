@@ -24,6 +24,10 @@ namespace MediaFile
     // photo is best shown as it is: small, animated, or not readable.
     bool makePreview(const QString &source, const QString &target, int side);
 
+    // The blurred picture that a BlurHash (blurha.sh) stands for, as a tiny PNG in the shape of
+    // the photo. It comes from other people, so it is false for anything that makes no sense.
+    bool makeBlur(const QString &hash, int width, int height, const QString &target);
+
     // How the camera was held, 1 to 8. 1 is upright.
     int exifOrientation(const QString &path);
 }

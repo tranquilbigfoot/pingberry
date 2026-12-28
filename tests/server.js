@@ -81,7 +81,7 @@ http.createServer((req, res) => {
             const body = JSON.parse(raw.toString() || "{}");
             if (p === "/test/clear") faults = [];
             if (p === "/test/fault") faults.push({ times: 1, status: 500, body: {}, ...body });
-            if (p === "/test/message") add(body.room, FRIEND, "m.room.message", { msgtype: "m.text", body: body.body });
+            if (p === "/test/message") add(body.room, FRIEND, "m.room.message", body.content || { msgtype: "m.text", body: body.body });
             if (p === "/test/redact") add(body.room, ME, "m.room.redaction", { redacts: body.id });
             return reply(200, p === "/test/state" ? { sent, requests } : {});
         }

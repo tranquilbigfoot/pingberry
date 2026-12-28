@@ -7,6 +7,8 @@
 #include "PhotoScaler.hpp"
 
 #include <QImage>
+#include <math.h>
+
 #include <QtTest/QtTest>
 #include <QNetworkAccessManager>
 #include <QNetworkReply>
@@ -65,6 +67,13 @@ class Tests : public QObject
         foreach (const QVariant &v, api->loadRooms())
             if (v.toMap()["roomId"].toString() == roomId) return v.toMap()["draft"].toString();
         return "no such room";
+    }
+    static QString in83(int value, int digits)
+    {
+        const QString all = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz#$%*+,-.:;=?@[]^_{|}~";
+        QString text;
+        for (; digits > 0; digits--, value /= 83) text.prepend(all.at(value % 83));
+        return text;
     }
     // The chat from its end to its beginning, page by page, as someone scrolls up
     QStringList scrollUp(const QString &roomId)
@@ -475,6 +484,66 @@ private slots:
         QVERIFY(photo.scaled(3000, 600).save(path, "JPEG"));
         QVERIFY(MediaFile::makePreview(path, small, 400));
         QCOMPARE(QImage(small).size(), QSize(800, 400));
+    }
+
+    // A BlurHash as in its description, with 4 x 3 parts, against the photo it was made of
+    void blurs()
+    {
+        const int W = 60, H = 40, NX = 4, NY = 3;
+        QImage photo = QImage(PHOTO).scaled(W, H, Qt::IgnoreAspectRatio, Qt::SmoothTransformation);
+        double part[NX * NY][3] = {}, most = 0;
+        for (int i = 0; i < NX * NY; i++) {
+            for (int y = 0; y < H; y++) for (int x = 0; x < W; x++) {
+                double b = cos(M_PI * (i % NX) * x / W) * cos(M_PI * (i / NX) * y / H) * (i ? 2.0 : 1.0) / (W * H);
+                QRgb p = photo.pixel(x, y);
+                int color[3] = { qRed(p), qGreen(p), qBlue(p) };
+                for (int c = 0; c < 3; c++) part[i][c] += b * pow(color[c] / 255.0, 2.2);
+            }
+            for (int c = 0; c < 3 && i; c++) most = qMax(most, qAbs(part[i][c]));
+        }
+        int top = qBound(0, int(most * 166 - 0.5), 82);
+        QString hash = in83(NX - 1 + (NY - 1) * 9, 1) + in83(top, 1);
+        int average = 0;
+        for (int c = 0; c < 3; c++) average = average * 256 + int(pow(part[0][c], 1 / 2.2) * 255 + 0.5);
+        hash += in83(average, 4);
+        for (int i = 1; i < NX * NY; i++) {
+            int value = 0;
+            for (int c = 0; c < 3; c++) {
+                double v = part[i][c] / ((top + 1) / 166.0);
+                value = value * 19 + qBound(0, int(floor((v < 0 ? -sqrt(-v) : sqrt(v)) * 9 + 9.5)), 18);
+            }
+            hash += in83(value, 2);
+        }
+
+        // It is there while the photo loads, and gone when it is loaded
+        fault("/media/download/", "hang");
+        QSignalSpy ready(api, SIGNAL(pictureReady(QString)));
+        ask("message", "{\"room\":\"!plain:x\",\"content\":{\"msgtype\":\"m.image\",\"body\":\"p\",\"url\":\"mxc://x/blurred\","
+                       "\"info\":{\"w\":1200,\"h\":800,\"xyz.amorgan.blurhash\":\"" + hash + "\"}}}");
+        WAIT(api->photoBlur("mxc://x/blurred") != "", 5000);
+        QString path = api->photoBlur("mxc://x/blurred").mid(7);
+        QImage blur(path), small = photo.scaled(32, 21, Qt::IgnoreAspectRatio, Qt::SmoothTransformation);
+        QCOMPARE(blur.size(), small.size());
+        double off = 0, flat = 0;
+        for (int y = 0; y < 21; y++) for (int x = 0; x < 32; x++) {
+            off  += qAbs(qGreen(blur.pixel(x, y)) - qGreen(small.pixel(x, y)));
+            flat += qAbs(((average >> 8) & 255) - qGreen(small.pixel(x, y)));
+        }
+        QVERIFY2(off < flat * 0.8, qPrintable(QString("differs by %1, one color by %2").arg(off / 672).arg(flat / 672)));
+        QVERIFY(QFile::copy(PHOTO, path.left(path.size() - 5)));
+        api->photoPreview("mxc://x/blurred", 500);
+        WAIT(ready.size() == 1, 5000);
+        QVERIFY(!QFile::exists(path));
+
+        // One from the project's own examples, and what other people may send instead
+        QString target = QDir::homePath() + "/blur";
+        QVERIFY(MediaFile::makeBlur("LEHV6nWB2yk8pyo0adR*.7kCMdnj", 0, 0, target));
+        QFile::remove(target);
+        QStringList bad;
+        bad << "" << "L" << "LEHV6nWB2yk8pyo0adR*.7kCMdn" << "LEHV6nWB2yk8pyo0adR*.7kCMdnj0" << "LEHV6nWB2yk8pyo0adR*.7kCMd\"j"
+            << "~~~~~~" << "L~~~~~~~~~~~~~~~~~~~~~~~~~~~" << QString(166, '~') << QString(QChar(0x20AC)).repeated(28);
+        foreach (const QString &b, bad) QVERIFY2(!MediaFile::makeBlur(b, 4, 3, target), qPrintable(b));
+        QVERIFY(!QFile::exists(target));
     }
 
     void encryptedDownload()
