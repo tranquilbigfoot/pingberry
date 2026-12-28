@@ -10,6 +10,7 @@ OtherAccounts::OtherAccounts(MatrixApi *current, HubConnection *hub, QObject *pa
     : QObject(parent)
     , mCurrent(current)
     , mHub(hub)
+    , mOnline(true)
 {
     // Not together with the account in use, which should come first
     mTimer.setSingleShot(true);
@@ -71,6 +72,7 @@ void OtherAccounts::openNext()
         connect(account.api, SIGNAL(invitesChanged()),            this, SIGNAL(changed()));
         emit opened(account.api);
         account.api->setInBackground(true); // it syncs at the slower pace
+        if (!mOnline) account.api->onNetworkChanged(false);
         account.api->restoreSession();
         mCurrent->addToLog(account.api->keysReady() ? "Receiving for account " + QString::number(number) + " too"
                            : "Can't open the keys of account " + QString::number(number) + ", so it doesn't receive");
@@ -78,6 +80,13 @@ void OtherAccounts::openNext()
         mTimer.start(); // for the next one
         return;
     }
+}
+
+void OtherAccounts::onNetworkChanged(bool online)
+{
+    mOnline = online;
+    foreach (const Account &account, mOpen.values())
+        account.api->onNetworkChanged(online);
 }
 
 void OtherAccounts::close(int number)

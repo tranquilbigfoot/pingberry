@@ -46,6 +46,7 @@ public slots:
     void update();
     // Close one right now
     void close(int number);
+    void onNetworkChanged(bool online);
 
 private slots:
     void openNext();
@@ -61,6 +62,7 @@ private:
     HubConnection *mHub;
     QMap<int, Account> mOpen;
     QTimer mTimer;
+    bool mOnline;
 };
 
 #endif

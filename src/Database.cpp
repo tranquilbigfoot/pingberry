@@ -1688,7 +1688,7 @@ void Database::saveSyncState(const QString &key, const QString &value)
     QSqlQuery q(mDb);
     q.prepare("INSERT OR REPLACE INTO sync_state(key, value) VALUES(:key, :val)");
     q.bindValue(":key", key);
-    q.bindValue(":val", value);
+    q.bindValue(":val", value.isNull() ? QString("") : value); // it would be stored as NULL
     if (!q.exec())
         log("saveSyncState error: " + q.lastError().text());
 }

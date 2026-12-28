@@ -459,6 +459,8 @@ public slots:
     QString findRoomIn(const QString &text);
     // Sync at a slower pace, to save power
     void setInBackground(bool inBackground);
+    // See NetworkWatch
+    void onNetworkChanged(bool online);
 
 signals:
     // Just now, also from our other devices. age is in ms. In an encrypted room, only
@@ -723,6 +725,7 @@ private slots:
     void onAudioPositionChanged();
     void onAudioPlayingChanged();
     void doSync();
+    void onTooLate();
     void autoRestoreBackup();
     void announceKeyProblem();
     void uploadNewKeys();
@@ -805,6 +808,11 @@ private:
     // Use the files of this account
     void openStorage(const AccountFiles &files);
     void openNetwork();
+    // New requests get new connections. Those that are running keep theirs.
+    void renewConnections();
+    void abortAfter(QNetworkReply *reply, int ms);
+    void dropOldConnections();
+    int nextSyncDelay();
     // Forget everything about the account that is only in memory
     void resetState();
     void announceAccount();
@@ -909,6 +917,7 @@ private:
     QString ownPresence() const;
     // Start a new sync now, as the one that is waiting has an old status
     void restartSync();
+    void cutSync();
     bool openKeys();
     void lockKeys();
     void saveSecret(const QString &name, const QString &value);
@@ -988,6 +997,7 @@ private:
     void shareRoomKey(const QString &roomId, const QVariantMap &oneTimeKeys);
 
     QNetworkAccessManager *mNam;
+    QList<QNetworkAccessManager*> mOldNams; // with requests from before the network changed
     QScriptEngine mScript;
     QSettings *mSettings;               // of the account in use, see AccountFiles
     QTimer *mSyncTimer;
@@ -1106,6 +1116,8 @@ private:
     QHash<QString, qint64> mProfileAsked;   // and when that was last done
     bool mProfileBusy;
     int mPresenceFailures;              // in a row
+    int mSyncFailures;                  // in a row
+    bool mOnline;                       // as far as the phone knows
     bool mSyncFailing;                  // so that nobody seems to be online while we aren't
     QTimer mPresenceTimer;
     // The look that is being saved, see saveProfile()

@@ -309,6 +309,8 @@ MatrixApi::MatrixApi(QObject *parent, int otherAccount)
     , mStatusAskedAt(0)
     , mProfileBusy(false)
     , mPresenceFailures(0)
+    , mSyncFailures(0)
+    , mOnline(true)
     , mSyncFailing(false)
     , mLookBusy(false)
     , mLookId(0)
@@ -702,7 +704,7 @@ void MatrixApi::lookUpServer(const QUrl &url, const QString &username, const QSt
     reply->setProperty("password", password);
     reply->setProperty("redirects", redirects);
     connect(reply, SIGNAL(finished()), this, SLOT(onServerLookupReply()));
-    QTimer::singleShot(15000, reply, SLOT(abort())); // continues without an answer
+    abortAfter(reply, 15000); // continues without an answer
 }
 
 void MatrixApi::onServerLookupReply()
@@ -2084,9 +2086,61 @@ void MatrixApi::openNetwork()
         }
         mNam->deleteLater(); // this may be called because of one of its replies
     }
+    foreach (QNetworkAccessManager *old, mOldNams) {
+        old->disconnect(this);
+        foreach (QNetworkReply *reply, old->findChildren<QNetworkReply*>()) {
+            reply->disconnect(this);
+            reply->abort();
+        }
+        old->deleteLater();
+    }
+    mOldNams.clear();
     mNam = new QNetworkAccessManager(this);
     connect(mNam, SIGNAL(sslErrors(QNetworkReply*,QList<QSslError>)),
             this, SLOT(onSslErrors(QNetworkReply*,QList<QSslError>)));
+}
+
+// If it isn't done by then. QTimer::singleShot() can't do it: in Qt 4.8, abort() is not a slot.
+void MatrixApi::abortAfter(QNetworkReply *reply, int ms)
+{
+    QTimer *timer = new QTimer(reply); // goes with it
+    timer->setSingleShot(true);
+    connect(timer, SIGNAL(timeout()), this, SLOT(onTooLate()));
+    timer->start(ms);
+}
+
+void MatrixApi::onTooLate()
+{
+    QNetworkReply *reply = sender() ? qobject_cast<QNetworkReply*>(sender()->parent()) : 0;
+    if (reply && reply->isRunning()) reply->abort();
+}
+
+// Connections are kept open and used again. After a change of network they lead nowhere,
+// and what is sent through one of them waits forever.
+void MatrixApi::renewConnections()
+{
+    // What a message waits for. If it isn't done soon, the message fails and can be sent
+    // again. The server recognizes one that did arrive. Files may take longer.
+    foreach (QNetworkReply *reply, mNam->findChildren<QNetworkReply*>()) {
+        QString path = reply->url().path();
+        if (reply->isRunning() && (path.contains("/send/") || path.contains("/sendToDevice/") ||
+                                   path.contains("/keys/") || path.endsWith("/members") ||
+                                   path.contains("/state/m.room.encryption")))
+            abortAfter(reply, 30000);
+    }
+    mOldNams << mNam;
+    mNam = new QNetworkAccessManager(this);
+    connect(mNam, SIGNAL(sslErrors(QNetworkReply*,QList<QSslError>)),
+            this, SLOT(onSslErrors(QNetworkReply*,QList<QSslError>)));
+    dropOldConnections();
+}
+
+void MatrixApi::dropOldConnections()
+{
+    for (int i = mOldNams.size() - 1; i >= 0; i--) {
+        if (mOldNams.at(i)->findChild<QNetworkReply*>()) continue;
+        mOldNams.takeAt(i)->deleteLater();
+    }
 }
 
 void MatrixApi::resetState()
@@ -2196,6 +2250,7 @@ void MatrixApi::resetState()
     mProfileAsked.clear();
     mProfileBusy = false;
     mPresenceFailures = 0;
+    mSyncFailures = 0;
     mSyncFailing = false;
     mTypingRoom.clear();
     mTypingTimer->stop();
@@ -2251,7 +2306,7 @@ void MatrixApi::endServerSession()
     QNetworkReply *reply = nam->post(buildRequest("/_matrix/client/v3/logout"), QByteArray("{}"));
     reply->setProperty("userId", mUserId);
     connect(reply, SIGNAL(finished()), this, SLOT(onServerLogoutReply()));
-    QTimer::singleShot(30000, reply, SLOT(abort()));
+    abortAfter(reply, 30000);
 }
 
 void MatrixApi::onServerLogoutReply()
@@ -2320,11 +2375,13 @@ bool MatrixApi::isSending() const
 {
     if (!mWaitingEvents.isEmpty() || !mWaitingUploads.isEmpty() || !mPhotoQueue.isEmpty() ||
         !mDelayed.isEmpty()) return true;
-    foreach (QNetworkReply *reply, mNam->findChildren<QNetworkReply*>()) {
-        QString path = reply->url().path();
-        if (reply->isRunning() && (path.contains("/send/") || path.contains("/sendToDevice/") ||
-                                   path.contains("/upload")))
-            return true;
+    foreach (QNetworkAccessManager *nam, QList<QNetworkAccessManager*>(mOldNams) << mNam) {
+        foreach (QNetworkReply *reply, nam->findChildren<QNetworkReply*>()) {
+            QString path = reply->url().path();
+            if (reply->isRunning() && (path.contains("/send/") || path.contains("/sendToDevice/") ||
+                                       path.contains("/upload")))
+                return true;
+        }
     }
     return false;
 }
@@ -2729,13 +2786,35 @@ void MatrixApi::doSync()
     connect(reply, SIGNAL(finished()), this, SLOT(onSyncReply()));
 }
 
-// After switching between networks a request can wait forever. Aborting it makes
-// onSyncReply() start a new one.
+// The phone doesn't notice every change of network, and then a request can wait forever.
+// Aborting it makes onSyncReply() start a new one.
 void MatrixApi::onSyncTimeout()
 {
     if (!mSyncReply) return;
     log("Sync got no answer, trying again");
     mSyncReply->abort();
+    renewConnections();
+}
+
+void MatrixApi::onNetworkChanged(bool online)
+{
+    mOnline = online;
+    if (!online) return; // the sync finds out by itself, and asks less often then
+    renewConnections();
+    mSyncFailures = 0;
+    if (!mSyncing) return;
+    if (mSyncReply) cutSync();
+    else if (mSyncTimer->isActive()) mSyncTimer->start(0);
+}
+
+// Longer after each failure, as trying costs battery. A new network and opening the app
+// both end the wait.
+int MatrixApi::nextSyncDelay()
+{
+    int longest = !mInBackground ? 30000 : mOnline ? 120000 : 300000;
+    int delay = qMin(5000 << qMin(mSyncFailures, 6), longest);
+    mSyncFailures++;
+    return delay;
 }
 
 void MatrixApi::setInBackground(bool inBackground)
@@ -2746,6 +2825,10 @@ void MatrixApi::setInBackground(bool inBackground)
         sendReadMarker(mCurrentRoomId); // it is on screen again
     // The other way around it is soon enough with the next sync
     if (changed && !inBackground && showPresence()) restartSync();
+    if (changed && !inBackground && mSyncing && !mSyncReply && mSyncFailures > 0) {
+        mSyncFailures = 0;
+        mSyncTimer->start(0);
+    }
     if (changed && !inBackground) onPresenceTick();
     if (changed && inBackground) emit wentToBackground();
 }
@@ -2755,6 +2838,11 @@ void MatrixApi::restartSync()
     // Not the first one, which can take long. Nothing gets lost: what comes with a sync
     // is only marked as received by the one after it.
     if (!mSyncReply || !mSyncing || mSyncToken.isEmpty()) return;
+    cutSync();
+}
+
+void MatrixApi::cutSync()
+{
     QNetworkReply *reply = mSyncReply;
     mSyncReply = 0; // onSyncReply() ignores it then
     mSyncWatchdog->stop();
@@ -4263,9 +4351,11 @@ void MatrixApi::onSyncReply()
             mSyncFailing = true;
             emit presenceChanged(QString(""));
         }
-        // Retry after 5 seconds on other errors
-        if (mSyncing)
-            mSyncTimer->start(5000);
+        if (mSyncing) {
+            int delay = nextSyncDelay();
+            log("Next sync in " + QString::number(delay / 1000) + " s");
+            mSyncTimer->start(delay);
+        }
         return;
     }
 
@@ -4286,11 +4376,15 @@ void MatrixApi::onSyncReply()
         }
         fetchOwnStatus(true);
     }
-    if (ok) mCaughtUp = true;
+    if (ok) {
+        mCaughtUp = true;
+        mSyncFailures = 0;
+    }
+    dropOldConnections();
 
     // Chain next sync immediately
     if (mSyncing)
-        mSyncTimer->start(ok ? 0 : 5000);
+        mSyncTimer->start(ok ? 0 : nextSyncDelay());
 }
 
 void MatrixApi::sendPhotos(const QString &roomId, const QVariantList &paths, const QVariantList &txnIds,
@@ -6767,6 +6861,7 @@ QString MatrixApi::offlineError(QNetworkReply *reply)
     case QNetworkReply::RemoteHostClosedError:
     case QNetworkReply::TemporaryNetworkFailureError:
     case QNetworkReply::UnknownNetworkError:
+    case QNetworkReply::OperationCanceledError: // by renewConnections()
         log("No connection: " + reply->errorString());
         return tr("No connection. Please try again when you are online.");
     default:
@@ -7618,7 +7713,7 @@ void MatrixApi::checkSignUp()
     request.setHeader(QNetworkRequest::ContentTypeHeader, "application/json");
     QNetworkReply *reply = mNam->post(request, QByteArray("{}"));
     connect(reply, SIGNAL(finished()), this, SLOT(onSignUpStatusReply()));
-    QTimer::singleShot(15000, reply, SLOT(abort()));
+    abortAfter(reply, 15000);
 }
 
 void MatrixApi::onSignUpStatusReply()
@@ -7669,7 +7764,7 @@ void MatrixApi::sendSignUp(const QVariantMap &step)
     QNetworkReply *reply = mNam->post(request, stringifyJson(body).toUtf8());
     reply->setProperty("step", step.value("type"));
     connect(reply, SIGNAL(finished()), this, SLOT(onSignUpReply()));
-    QTimer::singleShot(60000, reply, SLOT(abort()));
+    abortAfter(reply, 60000);
 }
 
 void MatrixApi::failSignUp(const QString &message)

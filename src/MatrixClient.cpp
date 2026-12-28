@@ -10,6 +10,7 @@
 #include "Call.hpp"
 #include "KeyStore.hpp"
 #include "LogFile.hpp"
+#include "NetworkWatch.hpp"
 #include "Notifier.hpp"
 #include "HubTab.hpp"
 #include "OtherAccounts.hpp"
@@ -98,6 +99,14 @@ MatrixClient::MatrixClient(QObject *parent)
     connect(mOthers, SIGNAL(changed()), &mBadgeTimer, SLOT(start()));
     connect(mOthers, SIGNAL(pinged()), mNotifier, SLOT(buzz()));
     connect(mApi, SIGNAL(pinged(QString)), mNotifier, SLOT(buzz()));
+    mNetwork = new NetworkWatch(this);
+    connect(mNetwork, SIGNAL(message(QString)), mApi, SLOT(addToLog(QString)));
+    connect(mNetwork, SIGNAL(changed(bool)), mApi, SLOT(onNetworkChanged(bool)));
+    connect(mNetwork, SIGNAL(changed(bool)), mOthers, SLOT(onNetworkChanged(bool)));
+    if (!mNetwork->online()) {
+        mApi->onNetworkChanged(false);
+        mOthers->onNetworkChanged(false);
+    }
     mOthers->update();
     mApi->setVoicePlayer(mPlayer);
     mApi->setVoiceRecorder(mRecorder);

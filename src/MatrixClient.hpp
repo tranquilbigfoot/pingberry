@@ -16,6 +16,7 @@ class ChatBackground;
 class Notifier;
 class HubTab;
 class HubConnection;
+class NetworkWatch;
 class OtherAccounts;
 class Call;
 
@@ -120,6 +121,7 @@ private:
     Notifier *mNotifier;
     HubConnection *mHub;
     HubTab *mHubTab;
+    NetworkWatch *mNetwork;
     OtherAccounts *mOthers;
     QString mRequestedRoom;
     int mRequestedAccount;  // the account that it is in
