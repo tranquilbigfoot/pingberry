@@ -49,6 +49,8 @@ ListView {
     onNativeStyleChanged: { restyle(); }
 
     layout: StackListLayout { orientation: LayoutOrientation.BottomToTop }
+    // Between the newest bubble and the message box. A card has room below it already.
+    bottomPadding: nativeStyle ? 0 : 20
     // The beginning is at the bottom. Reading older messages isn't interrupted by new ones.
     stickToEdgePolicy: ListViewStickToEdgePolicy.Beginning
     dataModel: ArrayDataModel { id: rows }
