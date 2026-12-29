@@ -255,20 +255,17 @@
     <message>
         <location filename="assets/main.qml" line="89"/>
         <location filename="assets/main.qml" line="1995"/>
-        <location filename="assets/main.qml" line="8394"/>
         <source> PM</source>
         <translation> CH</translation>
     </message>
     <message>
         <location filename="assets/main.qml" line="89"/>
         <location filename="assets/main.qml" line="1995"/>
-        <location filename="assets/main.qml" line="8394"/>
         <source> AM</source>
         <translation> SA</translation>
     </message>
     <message>
         <location filename="assets/main.qml" line="91"/>
-        <location filename="assets/main.qml" line="7275"/>
         <source>Yesterday</source>
         <translation>Hôm qua</translation>
     </message>
@@ -329,7 +326,6 @@
     </message>
     <message>
         <location filename="assets/main.qml" line="93"/>
-        <location filename="assets/main.qml" line="7276"/>
         <source>May</source>
         <translation>Tháng 5</translation>
     </message>
@@ -375,15 +371,14 @@
     </message>
     <message>
         <location filename="assets/main.qml" line="101"/>
-        <location filename="assets/main.qml" line="7674"/>
-        <location filename="assets/main.qml" line="8086"/>
-        <location filename="assets/main.qml" line="9432"/>
+        <location filename="assets/main.qml" line="7164"/>
+        <location filename="assets/main.qml" line="7783"/>
         <source>Photo</source>
         <translation>Ảnh</translation>
     </message>
     <message>
         <location filename="assets/main.qml" line="102"/>
-        <location filename="assets/main.qml" line="9440"/>
+        <location filename="assets/main.qml" line="7791"/>
         <source>Video</source>
         <translation>Video</translation>
     </message>
@@ -396,7 +391,6 @@
     </message>
     <message>
         <location filename="assets/main.qml" line="104"/>
-        <location filename="assets/main.qml" line="8238"/>
         <source>Voice message</source>
         <translation>Tin nhắn thoại</translation>
     </message>
@@ -507,7 +501,7 @@ Nếu bạn không biết thiết bị nào, hãy đăng xuất nó từ một �
         <location filename="assets/main.qml" line="5454"/>
         <location filename="assets/main.qml" line="5540"/>
         <location filename="assets/main.qml" line="5654"/>
-        <location filename="assets/main.qml" line="7680"/>
+        <location filename="assets/main.qml" line="7170"/>
         <source>Close</source>
         <translation>Đóng</translation>
     </message>
@@ -533,12 +527,12 @@ Nếu bạn không biết thiết bị nào, hãy đăng xuất nó từ một �
         <location filename="assets/main.qml" line="5724"/>
         <location filename="assets/main.qml" line="5738"/>
         <location filename="assets/main.qml" line="5757"/>
-        <location filename="assets/main.qml" line="7733"/>
-        <location filename="assets/main.qml" line="9397"/>
-        <location filename="assets/main.qml" line="9493"/>
-        <location filename="assets/main.qml" line="9545"/>
-        <location filename="assets/main.qml" line="9566"/>
-        <location filename="assets/main.qml" line="9586"/>
+        <location filename="assets/main.qml" line="7223"/>
+        <location filename="assets/main.qml" line="7748"/>
+        <location filename="assets/main.qml" line="7844"/>
+        <location filename="assets/main.qml" line="7896"/>
+        <location filename="assets/main.qml" line="7917"/>
+        <location filename="assets/main.qml" line="7937"/>
         <source>Cancel</source>
         <translation>Hủy</translation>
     </message>
@@ -560,7 +554,6 @@ Nếu bạn không biết thiết bị nào, hãy đăng xuất nó từ một �
     <message>
         <location filename="assets/main.qml" line="1060"/>
         <location filename="assets/main.qml" line="1093"/>
-        <location filename="assets/main.qml" line="9154"/>
         <source>Loading...</source>
         <translation>Đang tải...</translation>
     </message>
@@ -588,7 +581,6 @@ Nếu bạn không biết thiết bị nào, hãy đăng xuất nó từ một �
     <message>
         <location filename="assets/main.qml" line="1265"/>
         <location filename="assets/main.qml" line="4715"/>
-        <location filename="assets/main.qml" line="9343"/>
         <source>Profile</source>
         <translation>Hồ sơ</translation>
     </message>
@@ -778,13 +770,11 @@ Nếu bạn không biết thiết bị nào, hãy đăng xuất nó từ một �
     </message>
     <message>
         <location filename="assets/main.qml" line="1781"/>
-        <location filename="assets/main.qml" line="8400"/>
         <source>%1 KB</source>
         <translation>%1 KB</translation>
     </message>
     <message>
         <location filename="assets/main.qml" line="1781"/>
-        <location filename="assets/main.qml" line="8401"/>
         <source>%1 MB</source>
         <translation>%1 MB</translation>
     </message>
@@ -801,8 +791,6 @@ Nếu bạn không biết thiết bị nào, hãy đăng xuất nó từ một �
     <message>
         <location filename="assets/main.qml" line="1790"/>
         <location filename="assets/main.qml" line="5737"/>
-        <location filename="assets/main.qml" line="7849"/>
-        <location filename="assets/main.qml" line="9367"/>
         <source>Delete</source>
         <translation>Xóa</translation>
     </message>
@@ -1104,7 +1092,6 @@ Bạn cần một mã mời để đăng ký.</translation>
         <location filename="assets/main.qml" line="2565"/>
         <location filename="assets/main.qml" line="2780"/>
         <location filename="assets/main.qml" line="3967"/>
-        <location filename="assets/main.qml" line="7837"/>
         <source>Try again</source>
         <translation>Thử lại</translation>
     </message>
@@ -1430,7 +1417,7 @@ Hãy chép nó ra khỏi điện thoại sớm: nếu bạn mất điện thoạ
     </message>
     <message>
         <location filename="assets/main.qml" line="3424"/>
-        <location filename="assets/main.qml" line="9582"/>
+        <location filename="assets/main.qml" line="7933"/>
         <source>Recording  %1</source>
         <translation>Đang ghi  %1</translation>
     </message>
@@ -1464,7 +1451,7 @@ Hãy chép nó ra khỏi điện thoại sớm: nếu bạn mất điện thoạ
         <location filename="assets/main.qml" line="3685"/>
         <location filename="assets/main.qml" line="4089"/>
         <location filename="assets/main.qml" line="5916"/>
-        <location filename="assets/main.qml" line="6691"/>
+        <location filename="assets/main.qml" line="6675"/>
         <source>Join Room</source>
         <translation>Tham Gia Phòng</translation>
     </message>
@@ -1513,7 +1500,7 @@ Hãy chép nó ra khỏi điện thoại sớm: nếu bạn mất điện thoạ
         <location filename="assets/main.qml" line="3865"/>
         <location filename="assets/main.qml" line="3978"/>
         <location filename="assets/main.qml" line="5922"/>
-        <location filename="assets/main.qml" line="6660"/>
+        <location filename="assets/main.qml" line="6644"/>
         <source>New Room</source>
         <translation>Phòng Mới</translation>
     </message>
@@ -1609,7 +1596,7 @@ Nếu cách đó không hiệu quả, hãy đăng xuất rồi đăng nhập l�
     </message>
     <message>
         <location filename="assets/main.qml" line="4090"/>
-        <location filename="assets/main.qml" line="6694"/>
+        <location filename="assets/main.qml" line="6678"/>
         <source>Join %1?</source>
         <translation>Tham gia %1?</translation>
     </message>
@@ -1772,7 +1759,7 @@ This phone has no recovery key for this account. Unless you have the key yoursel
     </message>
     <message>
         <location filename="assets/main.qml" line="4470"/>
-        <location filename="assets/main.qml" line="7676"/>
+        <location filename="assets/main.qml" line="7166"/>
         <source>Save</source>
         <translation>Lưu</translation>
     </message>
@@ -1839,7 +1826,6 @@ This phone has no recovery key for this account. Unless you have the key yoursel
     </message>
     <message>
         <location filename="assets/main.qml" line="4578"/>
-        <location filename="assets/main.qml" line="9334"/>
         <source>Report</source>
         <translation>Báo cáo</translation>
     </message>
@@ -1885,7 +1871,7 @@ This phone has no recovery key for this account. Unless you have the key yoursel
     </message>
     <message>
         <location filename="assets/main.qml" line="4791"/>
-        <location filename="assets/main.qml" line="9661"/>
+        <location filename="assets/main.qml" line="8012"/>
         <source>Send a message</source>
         <translation>Gửi tin nhắn</translation>
     </message>
@@ -2106,7 +2092,6 @@ Searched back to %1.</source>
     </message>
     <message>
         <location filename="assets/main.qml" line="5487"/>
-        <location filename="assets/main.qml" line="9389"/>
         <source>Unpin</source>
         <translation>Bỏ ghim</translation>
     </message>
@@ -2339,288 +2324,288 @@ Máy chủ vẫn có thể thấy ai đang ở trong chat và khi nào tin nhắ
         <translation>Được %1 mời</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="6608"/>
-        <location filename="assets/main.qml" line="6873"/>
+        <location filename="assets/main.qml" line="6593"/>
+        <location filename="assets/main.qml" line="6806"/>
         <source>yourself</source>
         <translation>chính bạn</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="6663"/>
+        <location filename="assets/main.qml" line="6647"/>
         <source>Join the room that replaces %1?</source>
         <translation>Tham gia phòng thay thế %1?</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="7131"/>
+        <location filename="assets/main.qml" line="6864"/>
         <source>Give them a moment before the next ping.</source>
         <translation>Cho họ một lát trước lần ping tiếp theo.</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="7160"/>
+        <location filename="assets/main.qml" line="6893"/>
         <source>Only the first %1 photos were taken. Send the others after these.</source>
         <translation>Chỉ %1 ảnh đầu tiên được chụp. Gửi các ảnh còn lại sau các ảnh này.</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="7274"/>
-        <source>Today</source>
-        <translation>Hôm nay</translation>
-    </message>
-    <message>
-        <location filename="assets/main.qml" line="7276"/>
-        <source>January</source>
-        <translation>Tháng 1</translation>
-    </message>
-    <message>
-        <location filename="assets/main.qml" line="7276"/>
-        <source>February</source>
-        <translation>Tháng 2</translation>
-    </message>
-    <message>
-        <location filename="assets/main.qml" line="7276"/>
-        <source>March</source>
-        <translation>Tháng 3</translation>
-    </message>
-    <message>
-        <location filename="assets/main.qml" line="7276"/>
-        <source>April</source>
-        <translation>Tháng 4</translation>
-    </message>
-    <message>
-        <location filename="assets/main.qml" line="7276"/>
-        <source>June</source>
-        <translation>Tháng 6</translation>
-    </message>
-    <message>
-        <location filename="assets/main.qml" line="7276"/>
-        <source>July</source>
-        <translation>Tháng 7</translation>
-    </message>
-    <message>
-        <location filename="assets/main.qml" line="7277"/>
-        <source>August</source>
-        <translation>Tháng 8</translation>
-    </message>
-    <message>
-        <location filename="assets/main.qml" line="7277"/>
-        <source>September</source>
-        <translation>Tháng 9</translation>
-    </message>
-    <message>
-        <location filename="assets/main.qml" line="7277"/>
-        <source>October</source>
-        <translation>Tháng 10</translation>
-    </message>
-    <message>
-        <location filename="assets/main.qml" line="7277"/>
-        <source>November</source>
-        <translation>Tháng 11</translation>
-    </message>
-    <message>
-        <location filename="assets/main.qml" line="7277"/>
-        <source>December</source>
-        <translation>Tháng 12</translation>
-    </message>
-    <message>
-        <location filename="assets/main.qml" line="7576"/>
+        <location filename="assets/main.qml" line="7066"/>
         <source>Thread in %1</source>
         <translation>Luồng trong %1</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="7576"/>
+        <location filename="assets/main.qml" line="7066"/>
         <source>Earlier in %1</source>
         <translation>Trước đó trong %1</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="7583"/>
+        <location filename="assets/main.qml" line="7073"/>
         <source>In a call: %1</source>
         <translation>Đang gọi: %1</translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="7731"/>
+        <location filename="assets/main.qml" line="7221"/>
         <source>React</source>
         <translation>Phản ứng</translation>
     </message>
     <message>
+        <location filename="assets/main.qml" line="7339"/>
+        <source>This message is not available.</source>
+        <translation>Tin nhắn này không khả dụng.</translation>
+    </message>
+    <message>
+        <location filename="assets/main.qml" line="7533"/>
+        <source>The file could not be downloaded.</source>
+        <translation>Không thể tải xuống tệp.</translation>
+    </message>
+    <message>
+        <location filename="assets/main.qml" line="7641"/>
+        <source>Tap to read what this means</source>
+        <translation>Chạm để đọc xem điều này nghĩa là gì.</translation>
+    </message>
+    <message>
+        <location filename="assets/main.qml" line="7671"/>
+        <source>This room was replaced by a newer one</source>
+        <translation>Phòng này đã được thay bằng một phòng mới hơn</translation>
+    </message>
+    <message>
+        <location filename="assets/main.qml" line="7678"/>
+        <source>Tap here to go to the new room</source>
+        <translation>Chạm vào đây để đến phòng mới</translation>
+    </message>
+    <message>
+        <location filename="assets/main.qml" line="7678"/>
+        <source>It doesn't say where the new room is</source>
+        <translation>Không ghi rõ phòng mới ở đâu</translation>
+    </message>
+    <message>
+        <location filename="assets/main.qml" line="7700"/>
+        <source>New in %1 threads</source>
+        <translation>Mới trong %1 luồng</translation>
+    </message>
+    <message>
+        <location filename="assets/main.qml" line="7700"/>
+        <source>New in thread</source>
+        <translation>Mới trong luồng</translation>
+    </message>
+    <message>
+        <location filename="assets/main.qml" line="7740"/>
+        <source>More</source>
+        <translation>Thêm</translation>
+    </message>
+    <message>
+        <location filename="assets/main.qml" line="7768"/>
+        <source>Preparing video...</source>
+        <translation>Đang chuẩn bị video...</translation>
+    </message>
+    <message>
+        <location filename="assets/main.qml" line="7799"/>
+        <source>File</source>
+        <translation>Tệp</translation>
+    </message>
+    <message>
+        <location filename="assets/main.qml" line="7827"/>
+        <source>Replying to %1</source>
+        <translation>Đang trả lời %1</translation>
+    </message>
+    <message>
+        <location filename="assets/main.qml" line="7880"/>
+        <source>%1 photos</source>
+        <translation>%1 ảnh</translation>
+    </message>
+    <message>
+        <location filename="assets/main.qml" line="7888"/>
+        <source>Not sent yet. A caption goes with the first.</source>
+        <translation>Chưa gửi. Chú thích đi kèm với ảnh đầu tiên.</translation>
+    </message>
+    <message>
+        <location filename="assets/main.qml" line="7888"/>
+        <source>Not sent yet</source>
+        <translation>Chưa gửi</translation>
+    </message>
+    <message>
+        <location filename="assets/main.qml" line="7911"/>
+        <source>Editing message</source>
+        <translation>Đang sửa tin nhắn</translation>
+    </message>
+    <message>
+        <location filename="assets/main.qml" line="8009"/>
+        <source>Add a caption (unencrypted)</source>
+        <translation>Thêm chú thích (không được mã hóa)</translation>
+    </message>
+    <message>
+        <location filename="assets/main.qml" line="8009"/>
+        <source>Add a caption</source>
+        <translation>Thêm chú thích</translation>
+    </message>
+    <message>
+        <location filename="assets/main.qml" line="8010"/>
+        <source>Send an encrypted message</source>
+        <translation>Tin nhắn mã hóa</translation>
+    </message>
+    <message>
+        <location filename="assets/main.qml" line="8011"/>
+        <source>Send an unencrypted message</source>
+        <translation>Tin nhắn không mã hóa</translation>
+    </message>
+    <message>
+        <location filename="assets/main.qml" line="7274"/>
+        <source>Today</source>
+        <translation type="vanished">Hôm nay</translation>
+    </message>
+    <message>
+        <location filename="assets/main.qml" line="7276"/>
+        <source>January</source>
+        <translation type="vanished">Tháng 1</translation>
+    </message>
+    <message>
+        <location filename="assets/main.qml" line="7276"/>
+        <source>February</source>
+        <translation type="vanished">Tháng 2</translation>
+    </message>
+    <message>
+        <location filename="assets/main.qml" line="7276"/>
+        <source>March</source>
+        <translation type="vanished">Tháng 3</translation>
+    </message>
+    <message>
+        <location filename="assets/main.qml" line="7276"/>
+        <source>April</source>
+        <translation type="vanished">Tháng 4</translation>
+    </message>
+    <message>
+        <location filename="assets/main.qml" line="7276"/>
+        <source>June</source>
+        <translation type="vanished">Tháng 6</translation>
+    </message>
+    <message>
+        <location filename="assets/main.qml" line="7276"/>
+        <source>July</source>
+        <translation type="vanished">Tháng 7</translation>
+    </message>
+    <message>
+        <location filename="assets/main.qml" line="7277"/>
+        <source>August</source>
+        <translation type="vanished">Tháng 8</translation>
+    </message>
+    <message>
+        <location filename="assets/main.qml" line="7277"/>
+        <source>September</source>
+        <translation type="vanished">Tháng 9</translation>
+    </message>
+    <message>
+        <location filename="assets/main.qml" line="7277"/>
+        <source>October</source>
+        <translation type="vanished">Tháng 10</translation>
+    </message>
+    <message>
+        <location filename="assets/main.qml" line="7277"/>
+        <source>November</source>
+        <translation type="vanished">Tháng 11</translation>
+    </message>
+    <message>
+        <location filename="assets/main.qml" line="7277"/>
+        <source>December</source>
+        <translation type="vanished">Tháng 12</translation>
+    </message>
+    <message>
         <location filename="assets/main.qml" line="7905"/>
         <source>Custom</source>
-        <translation>Tùy chỉnh</translation>
+        <translation type="vanished">Tùy chỉnh</translation>
     </message>
     <message>
         <location filename="assets/main.qml" line="8130"/>
         <location filename="assets/main.qml" line="8178"/>
         <source>Downloading...</source>
-        <translation>Đang tải xuống...</translation>
+        <translation type="vanished">Đang tải xuống...</translation>
     </message>
     <message>
         <location filename="assets/main.qml" line="8179"/>
         <source>Video  %1</source>
-        <translation>Video  %1</translation>
+        <translation type="vanished">Video  %1</translation>
     </message>
     <message>
         <location filename="assets/main.qml" line="8274"/>
         <source>In thread: %1</source>
-        <translation>Trong luồng: %1</translation>
+        <translation type="vanished">Trong luồng: %1</translation>
     </message>
     <message>
         <location filename="assets/main.qml" line="8274"/>
         <source>In thread</source>
-        <translation>Trong luồng</translation>
+        <translation type="vanished">Trong luồng</translation>
     </message>
     <message>
         <location filename="assets/main.qml" line="8390"/>
         <source>Now</source>
-        <translation>Bây giờ</translation>
+        <translation type="vanished">Bây giờ</translation>
     </message>
     <message>
         <location filename="assets/main.qml" line="8399"/>
         <source>%1 bytes</source>
-        <translation>%1 byte</translation>
-    </message>
-    <message>
-        <location filename="assets/main.qml" line="8463"/>
-        <source>The file could not be downloaded.</source>
-        <translation>Không thể tải xuống tệp.</translation>
+        <translation type="vanished">%1 byte</translation>
     </message>
     <message>
         <location filename="assets/main.qml" line="8630"/>
         <source>Edited</source>
-        <translation>Đã chỉnh sửa</translation>
+        <translation type="vanished">Đã chỉnh sửa</translation>
     </message>
     <message>
         <location filename="assets/main.qml" line="8654"/>
         <source>Edited  %1</source>
-        <translation>Đã chỉnh sửa  %1</translation>
+        <translation type="vanished">Đã chỉnh sửa  %1</translation>
     </message>
     <message>
         <location filename="assets/main.qml" line="8678"/>
         <location filename="assets/main.qml" line="8720"/>
         <source>Thread: %1 reply</source>
-        <translation>Luồng: %1 trả lời</translation>
+        <translation type="vanished">Luồng: %1 trả lời</translation>
     </message>
     <message>
         <location filename="assets/main.qml" line="8678"/>
         <location filename="assets/main.qml" line="8720"/>
         <source>Thread: %1 replies</source>
-        <translation>Luồng: %1 trả lời</translation>
-    </message>
-    <message>
-        <location filename="assets/main.qml" line="8773"/>
-        <source>This message is not available.</source>
-        <translation>Tin nhắn này không khả dụng.</translation>
+        <translation type="vanished">Luồng: %1 trả lời</translation>
     </message>
     <message>
         <location filename="assets/main.qml" line="9154"/>
         <source>Load older messages</source>
-        <translation>Tải tin nhắn cũ hơn</translation>
-    </message>
-    <message>
-        <location filename="assets/main.qml" line="9209"/>
-        <source>Tap to read what this means</source>
-        <translation>Chạm để đọc xem điều này nghĩa là gì.</translation>
-    </message>
-    <message>
-        <location filename="assets/main.qml" line="9239"/>
-        <source>This room was replaced by a newer one</source>
-        <translation>Phòng này đã được thay bằng một phòng mới hơn</translation>
-    </message>
-    <message>
-        <location filename="assets/main.qml" line="9246"/>
-        <source>Tap here to go to the new room</source>
-        <translation>Chạm vào đây để đến phòng mới</translation>
-    </message>
-    <message>
-        <location filename="assets/main.qml" line="9246"/>
-        <source>It doesn't say where the new room is</source>
-        <translation>Không ghi rõ phòng mới ở đâu</translation>
-    </message>
-    <message>
-        <location filename="assets/main.qml" line="9268"/>
-        <source>New in %1 threads</source>
-        <translation>Mới trong %1 luồng</translation>
-    </message>
-    <message>
-        <location filename="assets/main.qml" line="9268"/>
-        <source>New in thread</source>
-        <translation>Mới trong luồng</translation>
+        <translation type="vanished">Tải tin nhắn cũ hơn</translation>
     </message>
     <message>
         <location filename="assets/main.qml" line="9309"/>
         <source>Reply</source>
-        <translation>Trả lời</translation>
+        <translation type="vanished">Trả lời</translation>
     </message>
     <message>
         <location filename="assets/main.qml" line="9319"/>
         <source>Thread</source>
-        <translation>Luồng</translation>
+        <translation type="vanished">Luồng</translation>
     </message>
     <message>
         <location filename="assets/main.qml" line="9358"/>
         <source>Edit</source>
-        <translation>Sửa</translation>
-    </message>
-    <message>
-        <location filename="assets/main.qml" line="9381"/>
-        <source>More</source>
-        <translation>Thêm</translation>
+        <translation type="vanished">Sửa</translation>
     </message>
     <message>
         <location filename="assets/main.qml" line="9389"/>
         <source>Pin</source>
-        <translation>Pin</translation>
-    </message>
-    <message>
-        <location filename="assets/main.qml" line="9417"/>
-        <source>Preparing video...</source>
-        <translation>Đang chuẩn bị video...</translation>
-    </message>
-    <message>
-        <location filename="assets/main.qml" line="9448"/>
-        <source>File</source>
-        <translation>Tệp</translation>
-    </message>
-    <message>
-        <location filename="assets/main.qml" line="9476"/>
-        <source>Replying to %1</source>
-        <translation>Đang trả lời %1</translation>
-    </message>
-    <message>
-        <location filename="assets/main.qml" line="9529"/>
-        <source>%1 photos</source>
-        <translation>%1 ảnh</translation>
-    </message>
-    <message>
-        <location filename="assets/main.qml" line="9537"/>
-        <source>Not sent yet. A caption goes with the first.</source>
-        <translation>Chưa gửi. Chú thích đi kèm với ảnh đầu tiên.</translation>
-    </message>
-    <message>
-        <location filename="assets/main.qml" line="9537"/>
-        <source>Not sent yet</source>
-        <translation>Chưa gửi</translation>
-    </message>
-    <message>
-        <location filename="assets/main.qml" line="9560"/>
-        <source>Editing message</source>
-        <translation>Đang sửa tin nhắn</translation>
-    </message>
-    <message>
-        <location filename="assets/main.qml" line="9658"/>
-        <source>Add a caption (unencrypted)</source>
-        <translation>Thêm chú thích (không được mã hóa)</translation>
-    </message>
-    <message>
-        <location filename="assets/main.qml" line="9658"/>
-        <source>Add a caption</source>
-        <translation>Thêm chú thích</translation>
-    </message>
-    <message>
-        <location filename="assets/main.qml" line="9659"/>
-        <source>Send an encrypted message</source>
-        <translation>Tin nhắn mã hóa</translation>
-    </message>
-    <message>
-        <location filename="assets/main.qml" line="9660"/>
-        <source>Send an unencrypted message</source>
-        <translation>Tin nhắn không mã hóa</translation>
+        <translation type="vanished">Pin</translation>
     </message>
     <message>
         <location filename="assets/main.qml" line="1606"/>
@@ -2633,7 +2618,7 @@ Máy chủ vẫn có thể thấy ai đang ở trong chat và khi nào tin nhắ
     <message>
         <location filename="src/MatrixApi.cpp" line="81"/>
         <location filename="src/MatrixApi.cpp" line="92"/>
-        <location filename="src/MatrixApi.cpp" line="4888"/>
+        <location filename="src/MatrixApi.cpp" line="4891"/>
         <source>File</source>
         <translation>Tệp</translation>
     </message>
@@ -2648,19 +2633,19 @@ Máy chủ vẫn có thể thấy ai đang ở trong chat và khi nào tin nhắ
         <translation>Đã nhập khóa từ %1</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="864"/>
-        <location filename="src/MatrixApi.cpp" line="933"/>
-        <location filename="src/MatrixApi.cpp" line="1102"/>
+        <location filename="src/MatrixApi.cpp" line="867"/>
+        <location filename="src/MatrixApi.cpp" line="936"/>
+        <location filename="src/MatrixApi.cpp" line="1105"/>
         <source>Please log in first.</source>
         <translation>Vui lòng đăng nhập trước.</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="868"/>
+        <location filename="src/MatrixApi.cpp" line="871"/>
         <source>That is not a valid recovery key. Please check it for typos.</source>
         <translation>Đó không phải khóa khôi phục hợp lệ. Vui lòng kiểm tra lỗi đánh máy.</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="892"/>
+        <location filename="src/MatrixApi.cpp" line="895"/>
         <source>Your other device shared the key to your message backup.
 
 %1</source>
@@ -2669,110 +2654,110 @@ Máy chủ vẫn có thể thấy ai đang ở trong chat và khi nào tin nhắ
 %1</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="937"/>
+        <location filename="src/MatrixApi.cpp" line="940"/>
         <source>Enter your recovery key first, under Restore encrypted messages.</source>
         <translation>Nhập khóa khôi phục của bạn trước, trong mục Khôi phục tin nhắn được mã hóa.</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="941"/>
+        <location filename="src/MatrixApi.cpp" line="944"/>
         <source>This device was not verified, because its key was made by an older, less secure version of the app. Log out, log in again and enter your recovery key to get a new one.</source>
         <translation>Thiết bị này chưa được xác minh, vì khóa của nó được tạo bởi một phiên bản cũ hơn, kém bảo mật hơn của ứng dụng. Đăng xuất, đăng nhập lại rồi nhập khóa khôi phục để nhận khóa mới.</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="986"/>
+        <location filename="src/MatrixApi.cpp" line="989"/>
         <source>This device was not verified: your account has no saved signing key. Set up recovery in Element first.</source>
         <translation>Thiết bị này chưa được xác minh: tài khoản của bạn không có khóa ký nào được lưu. Trước tiên hãy thiết lập khôi phục trong Element.</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="990"/>
-        <location filename="src/MatrixApi.cpp" line="1025"/>
+        <location filename="src/MatrixApi.cpp" line="993"/>
+        <location filename="src/MatrixApi.cpp" line="1028"/>
         <source>This device was not verified: %1</source>
         <translation>Thiết bị này chưa được xác minh: %1</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="1005"/>
+        <location filename="src/MatrixApi.cpp" line="1008"/>
         <source>This device was not verified: your recovery key does not unlock your account's signing key.</source>
         <translation>Thiết bị này chưa được xác minh: khóa khôi phục của bạn không mở được khóa ký của tài khoản.</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="1034"/>
+        <location filename="src/MatrixApi.cpp" line="1037"/>
         <source>This device was not verified: the saved signing key is out of date. Reset recovery in Element, then try again.</source>
         <translation>Thiết bị này chưa được xác minh: khóa ký đã lưu đã lỗi thời. Đặt lại khôi phục trong Element rồi thử lại.</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="1049"/>
+        <location filename="src/MatrixApi.cpp" line="1052"/>
         <source>This device was not verified: the server does not have this phone's keys. Please try again in a minute.</source>
         <translation>Thiết bị này chưa được xác minh: máy chủ không có khóa của điện thoại này. Vui lòng thử lại sau một phút.</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="1057"/>
+        <location filename="src/MatrixApi.cpp" line="1060"/>
         <source>This device was not verified: signing failed.</source>
         <translation>Thiết bị này chưa được xác minh: ký không thành công.</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="1085"/>
+        <location filename="src/MatrixApi.cpp" line="1088"/>
         <source>This device was not verified: the server rejected the signature.</source>
         <translation>Thiết bị này chưa được xác minh: máy chủ đã từ chối chữ ký.</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="1088"/>
-        <location filename="src/MatrixApi.cpp" line="1315"/>
+        <location filename="src/MatrixApi.cpp" line="1091"/>
+        <location filename="src/MatrixApi.cpp" line="1318"/>
         <source>This device is now verified.</source>
         <translation>Thiết bị này giờ đã được xác minh.</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="1106"/>
+        <location filename="src/MatrixApi.cpp" line="1109"/>
         <source>This device can't be verified, because its key was made by an older, less secure version of the app. Log out and log in again to get a new one.</source>
         <translation>Không thể xác minh thiết bị này, vì khóa của nó được tạo bởi một phiên bản cũ hơn, kém bảo mật hơn của ứng dụng. Đăng xuất và đăng nhập lại để nhận khóa mới.</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="1158"/>
+        <location filename="src/MatrixApi.cpp" line="1161"/>
         <source>Could not reach your other device: %1</source>
         <translation>Không thể liên lạc với thiết bị khác của bạn: %1</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="1181"/>
+        <location filename="src/MatrixApi.cpp" line="1184"/>
         <source>Could not look up your devices: %1</source>
         <translation>Không thể tra cứu các thiết bị của bạn: %1</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="1202"/>
-        <location filename="src/MatrixApi.cpp" line="1251"/>
+        <location filename="src/MatrixApi.cpp" line="1205"/>
+        <location filename="src/MatrixApi.cpp" line="1254"/>
         <source>this phone</source>
         <translation>điện thoại này</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="1206"/>
+        <location filename="src/MatrixApi.cpp" line="1209"/>
         <source>a stand-in made by another app, not a real device</source>
         <translation>một thiết bị thay thế do ứng dụng khác tạo ra, không phải thiết bị thật</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="1208"/>
+        <location filename="src/MatrixApi.cpp" line="1211"/>
         <source>its keys are incomplete</source>
         <translation>khóa của nó không đầy đủ</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="1210"/>
+        <location filename="src/MatrixApi.cpp" line="1213"/>
         <source>its keys name another device</source>
         <translation>khóa của nó ghi tên một thiết bị khác</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="1212"/>
+        <location filename="src/MatrixApi.cpp" line="1215"/>
         <source>its keys have no valid signature</source>
         <translation>khóa của nó không có chữ ký hợp lệ</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="1248"/>
+        <location filename="src/MatrixApi.cpp" line="1251"/>
         <source>has not set up encryption</source>
         <translation>chưa thiết lập mã hóa</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="1251"/>
+        <location filename="src/MatrixApi.cpp" line="1254"/>
         <source>this phone, but the server does not have its keys</source>
         <translation>điện thoại này, nhưng máy chủ không có khóa của nó</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="1254"/>
+        <location filename="src/MatrixApi.cpp" line="1257"/>
         <source>
 
 %1 (%2): %3</source>
@@ -2781,17 +2766,17 @@ Máy chủ vẫn có thể thấy ai đang ở trong chat và khi nào tin nhắ
 %1 (%2): %3</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="1254"/>
+        <location filename="src/MatrixApi.cpp" line="1257"/>
         <source>Unnamed device</source>
         <translation>Thiết bị không tên</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="1256"/>
+        <location filename="src/MatrixApi.cpp" line="1259"/>
         <source>None of your other devices can be used to verify this one. The server lists these for %1:%2</source>
         <translation>Không thiết bị nào khác của bạn có thể dùng để xác minh thiết bị này. Máy chủ liệt kê các thiết bị sau cho %1:%2</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="1257"/>
+        <location filename="src/MatrixApi.cpp" line="1260"/>
         <source>
 
 none</source>
@@ -2800,12 +2785,12 @@ none</source>
 không có</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="1317"/>
+        <location filename="src/MatrixApi.cpp" line="1320"/>
         <source>The devices match, but the other one did not sign this phone. Check that it is verified itself, and try again.</source>
         <translation>Các thiết bị khớp nhau, nhưng thiết bị kia đã không ký cho điện thoại này. Kiểm tra xem bản thân nó đã được xác minh chưa, rồi thử lại.</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="1319"/>
+        <location filename="src/MatrixApi.cpp" line="1322"/>
         <source>
 
 Your other device did not share a backup key, so older messages may stay locked.</source>
@@ -2814,7 +2799,7 @@ Your other device did not share a backup key, so older messages may stay locked.
 Thiết bị khác của bạn đã không chia sẻ khóa sao lưu, nên các tin nhắn cũ có thể vẫn bị khóa.</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="1320"/>
+        <location filename="src/MatrixApi.cpp" line="1323"/>
         <source>
 
 Waiting for the key to your older messages...</source>
@@ -2823,459 +2808,449 @@ Waiting for the key to your older messages...</source>
 Đang chờ khóa cho các tin nhắn cũ của bạn...</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="1412"/>
+        <location filename="src/MatrixApi.cpp" line="1415"/>
         <source>Your account has no key backup</source>
         <translation>Tài khoản của bạn chưa có sao lưu khóa</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="1412"/>
+        <location filename="src/MatrixApi.cpp" line="1415"/>
         <source>Waiting for the server</source>
         <translation>Đang chờ máy chủ</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="1418"/>
+        <location filename="src/MatrixApi.cpp" line="1421"/>
         <source>Your account has no key backup. Turn it on in Element first.</source>
         <translation>Tài khoản của bạn chưa có sao lưu khóa. Trước tiên hãy bật nó trong Element.</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="1419"/>
+        <location filename="src/MatrixApi.cpp" line="1422"/>
         <source>Could not check for a key backup: %1</source>
         <translation>Không thể kiểm tra sao lưu khóa: %1</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="1426"/>
+        <location filename="src/MatrixApi.cpp" line="1429"/>
         <source>The server sent an invalid reply. Please try again.</source>
         <translation>Máy chủ gửi phản hồi không hợp lệ. Vui lòng thử lại.</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="1432"/>
+        <location filename="src/MatrixApi.cpp" line="1435"/>
         <source>This key backup uses an unsupported format.</source>
         <translation>Bản sao lưu khóa này dùng định dạng không được hỗ trợ.</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="1441"/>
+        <location filename="src/MatrixApi.cpp" line="1444"/>
         <source>The recovery key does not fit the key backup</source>
         <translation>Khóa khôi phục không khớp với bản sao lưu khóa</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="1449"/>
+        <location filename="src/MatrixApi.cpp" line="1452"/>
         <source>The recovery key provided is invalid.</source>
         <translation>Khóa khôi phục được cung cấp không hợp lệ.</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="1476"/>
+        <location filename="src/MatrixApi.cpp" line="1479"/>
         <source>Could not reach secret storage. Please try again.</source>
         <translation>Không thể kết nối tới kho lưu trữ bí mật. Vui lòng thử lại.</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="1503"/>
+        <location filename="src/MatrixApi.cpp" line="1506"/>
         <source>This recovery key does not match your account's key backup.</source>
         <translation>Khóa khôi phục này không khớp với sao lưu khóa của tài khoản.</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="1535"/>
+        <location filename="src/MatrixApi.cpp" line="1538"/>
         <source>Could not download the key backup. Please try again.</source>
         <translation>Không thể tải xuống bản sao lưu khóa. Vui lòng thử lại.</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="1632"/>
+        <location filename="src/MatrixApi.cpp" line="1635"/>
         <source>Imported %1 keys from backup</source>
         <translation>Đã nhập %1 khóa từ bản sao lưu</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="1634"/>
+        <location filename="src/MatrixApi.cpp" line="1637"/>
         <source>Imported %1 keys from backup.</source>
         <translation>Đã nhập %1 khóa từ bản sao lưu.</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="1636"/>
+        <location filename="src/MatrixApi.cpp" line="1639"/>
         <source>No keys could be imported from the backup.</source>
         <translation>Không thể nhập khóa nào từ bản sao lưu.</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="1638"/>
+        <location filename="src/MatrixApi.cpp" line="1641"/>
         <source>All backed up keys are already on this device.</source>
         <translation>Tất cả khóa đã sao lưu đều đã có trên thiết bị này.</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="1639"/>
+        <location filename="src/MatrixApi.cpp" line="1642"/>
         <source>The key backup is empty.</source>
         <translation>Bản sao lưu khóa đang trống.</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="1676"/>
+        <location filename="src/MatrixApi.cpp" line="1679"/>
         <source>New message keys are only on this phone. Enter your recovery key to back them up.</source>
         <translation>Các khóa tin nhắn mới chỉ có trên điện thoại này. Nhập khóa khôi phục của bạn để sao lưu chúng.</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="1677"/>
+        <location filename="src/MatrixApi.cpp" line="1680"/>
         <source>Key backup: %1</source>
         <translation>Sao lưu khóa: %1</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="1678"/>
+        <location filename="src/MatrixApi.cpp" line="1681"/>
         <source>Key backup: checking...</source>
         <translation>Sao lưu khóa: đang kiểm tra...</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="1680"/>
+        <location filename="src/MatrixApi.cpp" line="1683"/>
         <source>All message keys are backed up</source>
         <translation>Tất cả khóa tin nhắn đã được sao lưu</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="1681"/>
+        <location filename="src/MatrixApi.cpp" line="1684"/>
         <source>%1 message key is waiting to be backed up</source>
         <translation>%1 khóa tin nhắn đang chờ được sao lưu</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="1682"/>
+        <location filename="src/MatrixApi.cpp" line="1685"/>
         <source>%1 message keys are waiting to be backed up</source>
         <translation>%1 khóa tin nhắn đang chờ được sao lưu</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="1711"/>
+        <location filename="src/MatrixApi.cpp" line="1714"/>
         <source>Encrypting the keys failed</source>
         <translation>Mã hóa các khóa không thành công</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="1761"/>
+        <location filename="src/MatrixApi.cpp" line="1764"/>
         <source>The backup was replaced</source>
         <translation>Bản sao lưu đã bị thay thế</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="1819"/>
+        <location filename="src/MatrixApi.cpp" line="1822"/>
         <source>Not logged in or encryption not initialized</source>
         <translation>Chưa đăng nhập hoặc mã hóa chưa được khởi tạo</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="1839"/>
+        <location filename="src/MatrixApi.cpp" line="1842"/>
         <source>Your account already has a key backup. Restore it with your recovery key instead.</source>
         <translation>Tài khoản của bạn đã có sao lưu khóa. Thay vào đó, hãy khôi phục nó bằng khóa khôi phục của bạn.</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="1843"/>
+        <location filename="src/MatrixApi.cpp" line="1846"/>
         <source>Could not check for an existing key backup: %1</source>
         <translation>Không thể kiểm tra sao lưu khóa hiện có: %1</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="1849"/>
+        <location filename="src/MatrixApi.cpp" line="1852"/>
         <source>No secure random source available, cannot create a backup key.</source>
         <translation>Không có nguồn ngẫu nhiên bảo mật, không thể tạo khóa sao lưu.</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="1854"/>
+        <location filename="src/MatrixApi.cpp" line="1857"/>
         <source>Failed to generate backup key</source>
         <translation>Tạo khóa sao lưu không thành công</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="1886"/>
+        <location filename="src/MatrixApi.cpp" line="1889"/>
         <source>Failed to create key backup: %1</source>
         <translation>Tạo sao lưu khóa không thành công: %1</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="1928"/>
+        <location filename="src/MatrixApi.cpp" line="1931"/>
         <source>Key backup created with %1 keys</source>
         <translation>Đã tạo sao lưu khóa với %1 khóa</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="1961"/>
+        <location filename="src/MatrixApi.cpp" line="1964"/>
         <source>The key backup was created, but not all keys could be uploaded: %1</source>
         <translation>Đã tạo sao lưu khóa, nhưng không thể tải lên tất cả các khóa: %1</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="2219"/>
+        <location filename="src/MatrixApi.cpp" line="2222"/>
         <source>%1 is logged out on this phone, but the server could not be told. Remove this session on another device.</source>
         <translation>%1 đã đăng xuất trên điện thoại này, nhưng máy chủ không được thông báo. Hãy xóa phiên này trên một thiết bị khác.</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="2293"/>
-        <location filename="src/MatrixApi.cpp" line="2332"/>
+        <location filename="src/MatrixApi.cpp" line="2296"/>
+        <location filename="src/MatrixApi.cpp" line="2335"/>
         <source>Something is still being sent. Please try again in a moment.</source>
         <translation>Vẫn đang gửi dở một số nội dung. Vui lòng thử lại sau giây lát.</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="2375"/>
+        <location filename="src/MatrixApi.cpp" line="2378"/>
         <source>There is no Matrix server at %1. Please check the homeserver address.</source>
         <translation>Không có máy chủ Matrix tại %1. Vui lòng kiểm tra địa chỉ homeserver.</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="2386"/>
+        <location filename="src/MatrixApi.cpp" line="2389"/>
         <source>No access token in response</source>
         <translation>Không có mã truy cập trong phản hồi</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="2398"/>
+        <location filename="src/MatrixApi.cpp" line="2401"/>
         <source>%1 is already logged in on this phone.</source>
         <translation>%1 đã đăng nhập trên điện thoại này.</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="2845"/>
+        <location filename="src/MatrixApi.cpp" line="2848"/>
         <source>Online</source>
         <translation>Trực tuyến</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="2847"/>
+        <location filename="src/MatrixApi.cpp" line="2850"/>
         <source>Away</source>
         <translation>Vắng mặt</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="2851"/>
+        <location filename="src/MatrixApi.cpp" line="2854"/>
         <source>just now</source>
         <translation>vừa xong</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="2852"/>
+        <location filename="src/MatrixApi.cpp" line="2855"/>
         <source>%1 min ago</source>
         <translation>%1 phút trước</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="2853"/>
+        <location filename="src/MatrixApi.cpp" line="2856"/>
         <source>%1 h ago</source>
         <translation>%1 giờ trước</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="2854"/>
+        <location filename="src/MatrixApi.cpp" line="2857"/>
         <source>yesterday</source>
         <translation>hôm qua</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="2855"/>
+        <location filename="src/MatrixApi.cpp" line="2858"/>
         <source>%1 days ago</source>
         <translation>%1 ngày trước</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="2856"/>
+        <location filename="src/MatrixApi.cpp" line="2859"/>
         <source>Last seen %1</source>
         <translation>Hoạt động lần cuối %1</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="2857"/>
+        <location filename="src/MatrixApi.cpp" line="2860"/>
         <source>%1, last seen %2</source>
         <translation>%1, hoạt động lần cuối %2</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="3057"/>
+        <location filename="src/MatrixApi.cpp" line="3060"/>
         <source>No connection. Your status is sent the next time the app starts.</source>
         <translation>Không có kết nối. Trạng thái của bạn sẽ được gửi vào lần kế tiếp ứng dụng khởi động.</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="3058"/>
+        <location filename="src/MatrixApi.cpp" line="3061"/>
         <source>Your server didn't accept the status. Some have this turned off.</source>
         <translation>Máy chủ của bạn không chấp nhận trạng thái. Một số máy chủ đã tắt tính năng này.</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="3518"/>
+        <location filename="src/MatrixApi.cpp" line="3521"/>
         <source>Could not move the chat: %1</source>
         <translation>Không thể di chuyển chat: %1</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="3600"/>
+        <location filename="src/MatrixApi.cpp" line="3603"/>
         <source>Could not load who is blocked: %1</source>
         <translation>Không thể tải danh sách người bị chặn: %1</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="3625"/>
+        <location filename="src/MatrixApi.cpp" line="3628"/>
         <source>Could not block them: %1</source>
         <translation>Không thể chặn họ: %1</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="3625"/>
+        <location filename="src/MatrixApi.cpp" line="3628"/>
         <source>Could not unblock them: %1</source>
         <translation>Không thể bỏ chặn họ: %1</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="3630"/>
+        <location filename="src/MatrixApi.cpp" line="3633"/>
         <source>Blocked %1.</source>
         <translation>Đã chặn %1.</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="3630"/>
+        <location filename="src/MatrixApi.cpp" line="3633"/>
         <source>Unblocked %1.</source>
         <translation>Đã bỏ chặn %1.</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="3653"/>
+        <location filename="src/MatrixApi.cpp" line="3656"/>
         <source>Sent to the admins of your server.</source>
         <translation>Đã gửi đến các quản trị viên của máy chủ.</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="3656"/>
+        <location filename="src/MatrixApi.cpp" line="3659"/>
         <source>Your server doesn't take reports about whole rooms. You can report single messages.</source>
         <translation>Máy chủ của bạn không nhận báo cáo về cả phòng. Bạn có thể báo cáo từng tin nhắn.</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="3658"/>
+        <location filename="src/MatrixApi.cpp" line="3661"/>
         <source>Could not send the report: %1</source>
         <translation>Không thể gửi báo cáo: %1</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="3768"/>
+        <location filename="src/MatrixApi.cpp" line="3771"/>
         <source>Could not delete the message: %1</source>
         <translation>Không thể xóa tin nhắn: %1</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="3849"/>
+        <location filename="src/MatrixApi.cpp" line="3852"/>
         <source>Could not react: %1</source>
         <translation>Không thể phản ứng: %1</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="3850"/>
+        <location filename="src/MatrixApi.cpp" line="3853"/>
         <source>Could not take back your reaction: %1</source>
         <translation>Không thể thu hồi phản ứng của bạn: %1</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="4160"/>
-        <location filename="src/MatrixApi.cpp" line="4853"/>
-        <location filename="src/MatrixApi.cpp" line="9336"/>
-        <location filename="src/MatrixApi.cpp" line="9464"/>
+        <location filename="src/MatrixApi.cpp" line="4163"/>
+        <location filename="src/MatrixApi.cpp" line="4856"/>
+        <location filename="src/MatrixApi.cpp" line="9427"/>
+        <location filename="src/MatrixApi.cpp" line="9555"/>
         <source>You</source>
         <translation>Bạn</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="4393"/>
-        <location filename="src/MatrixApi.cpp" line="4485"/>
-        <location filename="src/MatrixApi.cpp" line="4953"/>
-        <location filename="src/MatrixApi.cpp" line="5136"/>
-        <location filename="src/MatrixApi.cpp" line="9337"/>
+        <location filename="src/MatrixApi.cpp" line="4396"/>
+        <location filename="src/MatrixApi.cpp" line="4488"/>
+        <location filename="src/MatrixApi.cpp" line="4956"/>
+        <location filename="src/MatrixApi.cpp" line="5139"/>
+        <location filename="src/MatrixApi.cpp" line="9428"/>
         <location filename="src/MatrixApi.cpp" line="91"/>
-        <location filename="src/MatrixApi.cpp" line="4887"/>
+        <location filename="src/MatrixApi.cpp" line="4890"/>
         <source>Photo</source>
         <translation>Ảnh</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="4394"/>
-        <location filename="src/MatrixApi.cpp" line="4486"/>
-        <location filename="src/MatrixApi.cpp" line="9338"/>
+        <location filename="src/MatrixApi.cpp" line="4397"/>
+        <location filename="src/MatrixApi.cpp" line="4489"/>
+        <location filename="src/MatrixApi.cpp" line="9429"/>
         <source>Video</source>
         <translation>Video</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="4395"/>
-        <location filename="src/MatrixApi.cpp" line="4487"/>
-        <location filename="src/MatrixApi.cpp" line="9339"/>
+        <location filename="src/MatrixApi.cpp" line="4398"/>
+        <location filename="src/MatrixApi.cpp" line="4490"/>
+        <location filename="src/MatrixApi.cpp" line="9430"/>
         <source>File: %1</source>
         <translation>Tệp: %1</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="4396"/>
-        <location filename="src/MatrixApi.cpp" line="4488"/>
-        <location filename="src/MatrixApi.cpp" line="9340"/>
+        <location filename="src/MatrixApi.cpp" line="4399"/>
+        <location filename="src/MatrixApi.cpp" line="4491"/>
+        <location filename="src/MatrixApi.cpp" line="9431"/>
         <source>Voice message</source>
         <translation>Tin nhắn thoại</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="4398"/>
+        <location filename="src/MatrixApi.cpp" line="4401"/>
         <source>You: %1</source>
         <translation>Bạn: %1</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="4491"/>
+        <location filename="src/MatrixApi.cpp" line="4494"/>
         <source>%1 mentioned you: %2</source>
         <translation>%1 đã nhắc đến bạn: %2</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="4494"/>
+        <location filename="src/MatrixApi.cpp" line="4497"/>
         <source> (+%1 more)</source>
         <translation> (+%1 nữa)</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="4517"/>
+        <location filename="src/MatrixApi.cpp" line="4520"/>
         <source>The session of %1 has expired. Please log in again.</source>
         <translation>Phiên đăng nhập của %1 đã hết hạn. Vui lòng đăng nhập lại.</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="4856"/>
+        <location filename="src/MatrixApi.cpp" line="4859"/>
         <source>%1 joined</source>
         <translation>%1 đã tham gia</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="4858"/>
+        <location filename="src/MatrixApi.cpp" line="4861"/>
         <source>%1 left</source>
         <translation>%1 đã rời đi</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="4859"/>
+        <location filename="src/MatrixApi.cpp" line="4862"/>
         <source>%1 were removed</source>
         <translation>%1 đã bị xóa</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="4860"/>
+        <location filename="src/MatrixApi.cpp" line="4863"/>
         <source>%1 was removed</source>
         <translation>%1 đã bị xóa</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="4862"/>
+        <location filename="src/MatrixApi.cpp" line="4865"/>
         <source>%1 were banned</source>
         <translation>%1 đã bị cấm</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="4863"/>
+        <location filename="src/MatrixApi.cpp" line="4866"/>
         <source>%1 was banned</source>
         <translation>%1 đã bị cấm</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="4914"/>
+        <location filename="src/MatrixApi.cpp" line="4917"/>
         <source>Message deleted</source>
         <translation>Tin nhắn đã bị xóa</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="4996"/>
-        <location filename="src/MatrixApi.cpp" line="5012"/>
+        <location filename="src/MatrixApi.cpp" line="4999"/>
+        <location filename="src/MatrixApi.cpp" line="5015"/>
         <source> Encrypted message (no key yet)</source>
         <translation> Tin nhắn được mã hóa (chưa có khóa)</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="5828"/>
-        <source>%1 and %2 other</source>
-        <translation>%1 và %2 người khác</translation>
-    </message>
-    <message>
-        <location filename="src/MatrixApi.cpp" line="5829"/>
-        <source>%1 and %2 others</source>
-        <translation>%1 và %2 người khác</translation>
-    </message>
-    <message>
-        <location filename="src/MatrixApi.cpp" line="6052"/>
+        <location filename="src/MatrixApi.cpp" line="6066"/>
         <source>Not encrypted</source>
         <translation>Không được mã hóa</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="6061"/>
+        <location filename="src/MatrixApi.cpp" line="6075"/>
         <source>Unverified device</source>
         <translation>Thiết bị chưa xác minh</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="6062"/>
+        <location filename="src/MatrixApi.cpp" line="6076"/>
         <source>Unknown device</source>
         <translation>Thiết bị không xác định</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="6114"/>
+        <location filename="src/MatrixApi.cpp" line="6128"/>
         <source>%1 (%2)</source>
         <translation>%1 (%2)</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="6116"/>
+        <location filename="src/MatrixApi.cpp" line="6130"/>
         <source>and %1 more</source>
         <translation>và %1 nữa</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="6119"/>
+        <location filename="src/MatrixApi.cpp" line="6133"/>
         <source> and %1 other</source>
         <translation> và %1 người khác</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="6120"/>
+        <location filename="src/MatrixApi.cpp" line="6134"/>
         <source> and %1 others</source>
         <translation> và %1 người khác</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="6123"/>
+        <location filename="src/MatrixApi.cpp" line="6137"/>
         <source>New signing key: %1</source>
         <translation>Khóa ký mới: %1</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="6124"/>
+        <location filename="src/MatrixApi.cpp" line="6138"/>
         <source>The key that proves who they are has changed. Most often they reset the encryption of their account. It could also be someone pretending to be them, so if it matters, ask them in another way, such as by phone. Your messages are still sent.
 
 %1</source>
@@ -3284,12 +3259,12 @@ Waiting for the key to your older messages...</source>
 %1</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="6126"/>
+        <location filename="src/MatrixApi.cpp" line="6140"/>
         <source>%1 can't read new messages from you</source>
         <translation>%1 không thể đọc tin nhắn mới từ bạn</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="6127"/>
+        <location filename="src/MatrixApi.cpp" line="6141"/>
         <source>None of their devices are verified, so this phone doesn't give them the keys. They can verify a device in their app. In the settings, under Security, you can choose to send to unverified devices as well.
 
 %1</source>
@@ -3298,469 +3273,479 @@ Waiting for the key to your older messages...</source>
 %1</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="6155"/>
+        <location filename="src/MatrixApi.cpp" line="6169"/>
         <source>%1 device. They haven't set up verification.</source>
         <translation>%1 thiết bị. Họ chưa thiết lập xác minh.</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="6156"/>
+        <location filename="src/MatrixApi.cpp" line="6170"/>
         <source>%1 devices. They haven't set up verification.</source>
         <translation>%1 thiết bị. Họ chưa thiết lập xác minh.</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="6157"/>
+        <location filename="src/MatrixApi.cpp" line="6171"/>
         <source>%1 verified device</source>
         <translation>%1 thiết bị đã xác minh</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="6158"/>
+        <location filename="src/MatrixApi.cpp" line="6172"/>
         <source>%1 verified devices</source>
         <translation>%1 thiết bị đã xác minh</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="6160"/>
+        <location filename="src/MatrixApi.cpp" line="6174"/>
         <source>, %1 unverified without the keys to your new messages</source>
         <translation>, %1 chưa xác minh, không có khóa cho tin nhắn mới của bạn</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="6161"/>
+        <location filename="src/MatrixApi.cpp" line="6175"/>
         <source>, %1 unverified</source>
         <translation>, %1 chưa xác minh</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="6355"/>
+        <location filename="src/MatrixApi.cpp" line="6370"/>
         <source>Could not load your profile: %1</source>
         <translation>Không thể tải hồ sơ của bạn: %1</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="6378"/>
+        <location filename="src/MatrixApi.cpp" line="6393"/>
         <source>Something is still being saved. Please try again in a moment.</source>
         <translation>Vẫn đang lưu dở một số nội dung. Vui lòng thử lại sau giây lát.</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="6420"/>
+        <location filename="src/MatrixApi.cpp" line="6435"/>
         <source>This picture could not be used. Please try another one.</source>
         <translation>Không thể dùng ảnh này. Vui lòng thử ảnh khác.</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="6445"/>
+        <location filename="src/MatrixApi.cpp" line="6460"/>
         <source>Could not upload the picture: %1</source>
         <translation>Không thể tải ảnh lên: %1</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="6460"/>
+        <location filename="src/MatrixApi.cpp" line="6475"/>
         <source>Could not load your usual look: %1</source>
         <translation>Không thể tải diện mạo thường dùng của bạn: %1</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="6500"/>
+        <location filename="src/MatrixApi.cpp" line="6515"/>
         <source>Could not change your look here: %1</source>
         <translation>Không thể thay đổi diện mạo của bạn ở đây: %1</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="6502"/>
+        <location filename="src/MatrixApi.cpp" line="6517"/>
         <source>you are not in this room.</source>
         <translation>bạn không ở trong phòng này.</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="6522"/>
+        <location filename="src/MatrixApi.cpp" line="6537"/>
         <source>Could not save: %1</source>
         <translation>Không thể lưu: %1</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="6621"/>
+        <location filename="src/MatrixApi.cpp" line="6636"/>
         <source>Could not load the pinned messages: %1</source>
         <translation>Không thể tải các tin nhắn đã ghim: %1</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="6648"/>
+        <location filename="src/MatrixApi.cpp" line="6663"/>
         <source>Could not pin the message: %1</source>
         <translation>Không thể ghim tin nhắn: %1</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="6649"/>
+        <location filename="src/MatrixApi.cpp" line="6664"/>
         <source>Could not unpin the message: %1</source>
         <translation>Không thể bỏ ghim tin nhắn: %1</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="6650"/>
+        <location filename="src/MatrixApi.cpp" line="6665"/>
         <source>you are not allowed to in this room.</source>
         <translation>bạn không được phép làm vậy trong phòng này.</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="6679"/>
+        <location filename="src/MatrixApi.cpp" line="6694"/>
         <source>This room was replaced by a newer one</source>
         <translation>Phòng này đã được thay bằng một phòng mới hơn</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="6869"/>
+        <location filename="src/MatrixApi.cpp" line="6884"/>
         <source>Could not load all rooms: %1</source>
         <translation>Không thể tải tất cả phòng: %1</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="6878"/>
+        <location filename="src/MatrixApi.cpp" line="6893"/>
         <source>This space is very large, so only some of its rooms are shown.</source>
         <translation>Không gian này rất lớn, nên chỉ một số phòng của nó được hiển thị.</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="6914"/>
-        <location filename="src/MatrixApi.cpp" line="8647"/>
+        <location filename="src/MatrixApi.cpp" line="6929"/>
+        <location filename="src/MatrixApi.cpp" line="8738"/>
         <source>Unnamed room</source>
         <translation>Phòng không tên</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="6933"/>
+        <location filename="src/MatrixApi.cpp" line="6948"/>
         <source>There are no other rooms that you can see in this space.</source>
         <translation>Không có phòng nào khác mà bạn có thể xem trong không gian này.</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="7037"/>
+        <location filename="src/MatrixApi.cpp" line="7006"/>
+        <source>%1 and %2 other</source>
+        <translation>%1 và %2 người khác</translation>
+    </message>
+    <message>
+        <location filename="src/MatrixApi.cpp" line="7007"/>
+        <source>%1 and %2 others</source>
+        <translation>%1 và %2 người khác</translation>
+    </message>
+    <message>
+        <location filename="src/MatrixApi.cpp" line="7128"/>
         <source>The message could not be encrypted, so it was not sent.</source>
         <translation>Tin nhắn không thể được mã hóa, nên đã không được gửi.</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="7090"/>
+        <location filename="src/MatrixApi.cpp" line="7181"/>
         <source>No connection. Please try again when you are online.</source>
         <translation>Không có kết nối. Vui lòng thử lại khi có mạng.</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="7256"/>
+        <location filename="src/MatrixApi.cpp" line="7347"/>
         <source>Could not check whether this room is encrypted, so nothing was sent: %1</source>
         <translation>Không thể kiểm tra xem phòng này có được mã hóa hay không, nên không có gì được gửi: %1</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="7269"/>
+        <location filename="src/MatrixApi.cpp" line="7360"/>
         <source>Encryption is not set up on this device, so the message was not sent.</source>
         <translation>Mã hóa chưa được thiết lập trên thiết bị này, nên tin nhắn đã không được gửi.</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="7357"/>
+        <location filename="src/MatrixApi.cpp" line="7448"/>
         <source>Could not load the room's members, so the message was not sent: %1</source>
         <translation>Không thể tải danh sách thành viên của phòng, nên tin nhắn đã không được gửi: %1</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="7388"/>
+        <location filename="src/MatrixApi.cpp" line="7479"/>
         <source>Could not load encryption keys, so the message was not sent: %1</source>
         <translation>Không thể tải các khóa mã hóa, nên tin nhắn đã không được gửi: %1</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="7433"/>
+        <location filename="src/MatrixApi.cpp" line="7524"/>
         <source>Could not set up encryption, so the message was not sent: %1</source>
         <translation>Không thể thiết lập mã hóa, nên tin nhắn đã không được gửi: %1</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="7509"/>
+        <location filename="src/MatrixApi.cpp" line="7600"/>
         <source>Could not create an encryption key, so the message was not sent.</source>
         <translation>Không thể tạo khóa mã hóa, nên tin nhắn đã không được gửi.</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="7596"/>
+        <location filename="src/MatrixApi.cpp" line="7687"/>
         <source>Could not share the encryption key, so the message was not sent: %1</source>
         <translation>Không thể chia sẻ khóa mã hóa, nên tin nhắn đã không được gửi: %1</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="8060"/>
+        <location filename="src/MatrixApi.cpp" line="8151"/>
         <source>This PIN has an account already. Go back and log in with it. If it isn't yours, ask whoever invited you.</source>
         <translation>Mã PIN này đã có tài khoản. Quay lại và đăng nhập bằng nó. Nếu không phải của bạn, hãy hỏi người đã mời bạn.</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="8062"/>
+        <location filename="src/MatrixApi.cpp" line="8153"/>
         <source>This invite code is not right, or it has been used up. Capitals matter.</source>
         <translation>Mã mời này không đúng, hoặc đã được dùng hết. Có phân biệt chữ hoa chữ thường.</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="8064"/>
+        <location filename="src/MatrixApi.cpp" line="8155"/>
         <source>Too many tries. Please wait a few minutes.</source>
         <translation>Quá nhiều lần thử. Vui lòng chờ vài phút.</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="8066"/>
+        <location filename="src/MatrixApi.cpp" line="8157"/>
         <source>New accounts are not possible at the moment.</source>
         <translation>Hiện tại không thể tạo tài khoản mới.</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="8068"/>
+        <location filename="src/MatrixApi.cpp" line="8159"/>
         <source>Could not reach pingberry.online. Check your connection and try again.</source>
         <translation>Không thể kết nối tới pingberry.online. Kiểm tra kết nối của bạn và thử lại.</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="8072"/>
+        <location filename="src/MatrixApi.cpp" line="8163"/>
         <source>Something went wrong at pingberry.online. Please try again later.</source>
         <translation>Đã có lỗi xảy ra tại pingberry.online. Vui lòng thử lại sau.</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="8090"/>
+        <location filename="src/MatrixApi.cpp" line="8181"/>
         <source>Your address:</source>
         <translation>Địa chỉ của bạn:</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="8091"/>
+        <location filename="src/MatrixApi.cpp" line="8182"/>
         <source>Recovery key. It opens your encrypted messages on a new phone or in another app:</source>
         <translation>Khóa khôi phục. Khóa này mở các tin nhắn được mã hóa của bạn trên điện thoại mới hoặc trong ứng dụng khác:</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="8093"/>
+        <location filename="src/MatrixApi.cpp" line="8184"/>
         <source>Keep this file somewhere other than your phone, and show it to nobody. Whoever has it can read your messages. Pingberry never asks for it in a chat.</source>
         <translation>Hãy giữ tệp này ở nơi khác ngoài điện thoại và đừng cho ai xem. Ai có tệp này đều đọc được tin nhắn của bạn. Pingberry không bao giờ hỏi tệp này trong chat.</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="8111"/>
+        <location filename="src/MatrixApi.cpp" line="8202"/>
         <source>This is only possible for a new account.</source>
         <translation>Điều này chỉ áp dụng cho tài khoản mới.</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="8160"/>
-        <location filename="src/MatrixApi.cpp" line="8345"/>
-        <location filename="src/MatrixApi.cpp" line="8459"/>
+        <location filename="src/MatrixApi.cpp" line="8251"/>
+        <location filename="src/MatrixApi.cpp" line="8436"/>
+        <location filename="src/MatrixApi.cpp" line="8550"/>
         <source>Could not reach the server: %1</source>
         <translation>Không thể kết nối tới máy chủ: %1</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="8166"/>
+        <location filename="src/MatrixApi.cpp" line="8257"/>
         <source>Another app has set up recovery for this account already.</source>
         <translation>Một ứng dụng khác đã thiết lập khôi phục cho tài khoản này rồi.</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="8177"/>
+        <location filename="src/MatrixApi.cpp" line="8268"/>
         <source>No secure random source available, so no recovery key can be made.</source>
         <translation>Không có nguồn ngẫu nhiên bảo mật, nên không thể tạo khóa khôi phục.</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="8183"/>
-        <location filename="src/MatrixApi.cpp" line="8202"/>
+        <location filename="src/MatrixApi.cpp" line="8274"/>
+        <location filename="src/MatrixApi.cpp" line="8293"/>
         <source>The recovery key could not be made.</source>
         <translation>Không thể tạo khóa khôi phục.</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="8283"/>
+        <location filename="src/MatrixApi.cpp" line="8374"/>
         <source>The server did not take the keys: %1</source>
         <translation>Máy chủ không nhận các khóa: %1</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="8320"/>
-        <location filename="src/MatrixApi.cpp" line="8420"/>
-        <location filename="src/MatrixApi.cpp" line="9699"/>
+        <location filename="src/MatrixApi.cpp" line="8411"/>
+        <location filename="src/MatrixApi.cpp" line="8511"/>
+        <location filename="src/MatrixApi.cpp" line="9790"/>
         <source>That is not a valid address. It should look like @name:example.org</source>
         <translation>Đó không phải địa chỉ hợp lệ. Địa chỉ phải có dạng @name:example.org</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="8324"/>
+        <location filename="src/MatrixApi.cpp" line="8415"/>
         <source>That is your own address. You are in the room anyway.</source>
         <translation>Đó là địa chỉ của chính bạn. Dù sao bạn cũng đã ở trong phòng.</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="8341"/>
-        <location filename="src/MatrixApi.cpp" line="8455"/>
+        <location filename="src/MatrixApi.cpp" line="8432"/>
+        <location filename="src/MatrixApi.cpp" line="8546"/>
         <source>There is no user %1.</source>
         <translation>Không có người dùng %1.</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="8356"/>
-        <location filename="src/MatrixApi.cpp" line="8413"/>
-        <location filename="src/MatrixApi.cpp" line="8546"/>
+        <location filename="src/MatrixApi.cpp" line="8447"/>
+        <location filename="src/MatrixApi.cpp" line="8504"/>
+        <location filename="src/MatrixApi.cpp" line="8637"/>
         <source>Still working on the last one. Please wait a moment.</source>
         <translation>Vẫn đang xử lý yêu cầu trước. Vui lòng chờ một lát.</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="8400"/>
+        <location filename="src/MatrixApi.cpp" line="8491"/>
         <source>Could not create the room: %1</source>
         <translation>Không thể tạo phòng: %1</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="8424"/>
+        <location filename="src/MatrixApi.cpp" line="8515"/>
         <source>That is your own address.</source>
         <translation>Đó là địa chỉ của chính bạn.</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="8490"/>
+        <location filename="src/MatrixApi.cpp" line="8581"/>
         <source>Could not start the chat: %1</source>
         <translation>Không thể bắt đầu chat: %1</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="8556"/>
+        <location filename="src/MatrixApi.cpp" line="8647"/>
         <source>That is not a valid address. It should look like #room:example.org</source>
         <translation>Đó không phải địa chỉ hợp lệ. Địa chỉ phải có dạng #room:example.org</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="8585"/>
+        <location filename="src/MatrixApi.cpp" line="8676"/>
         <source>Could not join: %1</source>
         <translation>Không thể tham gia: %1</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="8647"/>
+        <location filename="src/MatrixApi.cpp" line="8738"/>
         <source>Unnamed space</source>
         <translation>Không gian không tên</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="8652"/>
+        <location filename="src/MatrixApi.cpp" line="8743"/>
         <source>%1 invited you</source>
         <translation>%1 đã mời bạn</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="8728"/>
+        <location filename="src/MatrixApi.cpp" line="8819"/>
         <source>Could not accept the invite: %1</source>
         <translation>Không thể chấp nhận lời mời: %1</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="8773"/>
+        <location filename="src/MatrixApi.cpp" line="8864"/>
         <source>Could not decline the invite: %1</source>
         <translation>Không thể từ chối lời mời: %1</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="8802"/>
+        <location filename="src/MatrixApi.cpp" line="8893"/>
         <source>Could not leave the chat: %1</source>
         <translation>Không thể rời chat: %1</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="8841"/>
+        <location filename="src/MatrixApi.cpp" line="8932"/>
         <source>The server says you are not in this chat.</source>
         <translation>Máy chủ cho biết bạn không ở trong chat này.</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="8900"/>
+        <location filename="src/MatrixApi.cpp" line="8991"/>
         <source>You were removed from %1.</source>
         <translation>Bạn đã bị xóa khỏi %1.</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="9015"/>
+        <location filename="src/MatrixApi.cpp" line="9106"/>
         <source>Search failed: %1</source>
         <translation>Tìm kiếm không thành công: %1</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="9041"/>
+        <location filename="src/MatrixApi.cpp" line="9132"/>
         <source>%1 members, %2</source>
         <translation>%1 thành viên, %2</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="9045"/>
+        <location filename="src/MatrixApi.cpp" line="9136"/>
         <source>Nothing found on your server.</source>
         <translation>Không tìm thấy gì trên máy chủ của bạn.</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="9141"/>
-        <location filename="src/MatrixApi.cpp" line="9542"/>
+        <location filename="src/MatrixApi.cpp" line="9232"/>
+        <location filename="src/MatrixApi.cpp" line="9633"/>
         <source>Could not load older messages: %1</source>
         <translation>Không thể tải tin nhắn cũ hơn: %1</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="9150"/>
-        <location filename="src/MatrixApi.cpp" line="9553"/>
+        <location filename="src/MatrixApi.cpp" line="9241"/>
+        <location filename="src/MatrixApi.cpp" line="9644"/>
         <source>Could not load older messages.</source>
         <translation>Không thể tải tin nhắn cũ hơn.</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="9232"/>
+        <location filename="src/MatrixApi.cpp" line="9323"/>
         <source>Failed to fetch messages: %1</source>
         <translation>Lấy tin nhắn không thành công: %1</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="9246"/>
+        <location filename="src/MatrixApi.cpp" line="9337"/>
         <source>Failed to parse messages response</source>
         <translation>Phân tích phản hồi tin nhắn không thành công</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="9324"/>
+        <location filename="src/MatrixApi.cpp" line="9415"/>
         <source>Message not available</source>
         <translation>Tin nhắn không khả dụng</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="9325"/>
+        <location filename="src/MatrixApi.cpp" line="9416"/>
         <source>Loading...</source>
         <translation>Đang tải...</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="9333"/>
+        <location filename="src/MatrixApi.cpp" line="9424"/>
         <source>Message from someone you blocked</source>
         <translation>Tin nhắn từ người bạn đã chặn</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="9588"/>
+        <location filename="src/MatrixApi.cpp" line="9679"/>
         <source>Could not load the members: %1</source>
         <translation>Không thể tải thành viên: %1</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="9604"/>
+        <location filename="src/MatrixApi.cpp" line="9695"/>
         <source>Admin</source>
         <translation>Quản trị viên</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="9604"/>
+        <location filename="src/MatrixApi.cpp" line="9695"/>
         <source>Moderator</source>
         <translation>Điều hành viên</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="9687"/>
+        <location filename="src/MatrixApi.cpp" line="9778"/>
         <source>Could not change the notifications of this chat: %1</source>
         <translation>Không thể thay đổi thông báo của chat này: %1</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="9720"/>
+        <location filename="src/MatrixApi.cpp" line="9811"/>
         <source>Could not invite %1: %2</source>
         <translation>Không thể mời %1: %2</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="9793"/>
+        <location filename="src/MatrixApi.cpp" line="9884"/>
         <source>%1 people are typing...</source>
         <translation>%1 người đang nhập...</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="9795"/>
+        <location filename="src/MatrixApi.cpp" line="9886"/>
         <source>%1 and %2 are typing...</source>
         <translation>%1 và %2 đang nhập...</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="9797"/>
+        <location filename="src/MatrixApi.cpp" line="9888"/>
         <source>%1 is typing...</source>
         <translation>%1 đang nhập...</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="9943"/>
+        <location filename="src/MatrixApi.cpp" line="10034"/>
         <source>This file is too large. It has %1 MB, and up to %2 MB can be sent.</source>
         <translation>Tệp này quá lớn. Tệp có dung lượng %1 MB, trong khi chỉ có thể gửi tối đa %2 MB.</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="9987"/>
+        <location filename="src/MatrixApi.cpp" line="10078"/>
         <source>Could not read the file.</source>
         <translation>Không thể đọc tệp.</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="9998"/>
+        <location filename="src/MatrixApi.cpp" line="10089"/>
         <source>The location and camera data could not be removed from this photo, so it was not sent. You can turn that off in Settings, Chats and privacy.</source>
         <translation>Không thể xóa dữ liệu vị trí và camera khỏi ảnh này, nên ảnh đã không được gửi. Bạn có thể tắt tính năng đó trong Cài đặt, mục Chat và quyền riêng tư.</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="10021"/>
-        <location filename="src/MatrixApi.cpp" line="10143"/>
+        <location filename="src/MatrixApi.cpp" line="10112"/>
+        <location filename="src/MatrixApi.cpp" line="10234"/>
         <source>Could not encrypt the attachment, so it was not sent.</source>
         <translation>Không thể mã hóa tệp đính kèm, nên nó đã không được gửi.</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="10120"/>
+        <location filename="src/MatrixApi.cpp" line="10211"/>
         <source>Could not read the recording.</source>
         <translation>Không thể đọc bản ghi âm.</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="10333"/>
+        <location filename="src/MatrixApi.cpp" line="10424"/>
         <source>Your server does not accept files of this size.</source>
         <translation>Máy chủ của bạn không chấp nhận tệp có kích thước này.</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="10334"/>
+        <location filename="src/MatrixApi.cpp" line="10425"/>
         <source>Could not upload the file: %1</source>
         <translation>Không thể tải tệp lên: %1</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="10343"/>
+        <location filename="src/MatrixApi.cpp" line="10434"/>
         <source>Could not upload the file: the server sent an invalid reply.</source>
         <translation>Không thể tải tệp lên: máy chủ gửi phản hồi không hợp lệ.</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="10480"/>
+        <location filename="src/MatrixApi.cpp" line="10571"/>
         <source>Failed to send message: %1</source>
         <translation>Gửi tin nhắn không thành công: %1</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="10556"/>
+        <location filename="src/MatrixApi.cpp" line="10647"/>
         <source>The app could not confirm that it is really talking to %1, so it did not connect.
 
 Check that your phone's date is right, or try another network.
@@ -3773,12 +3758,12 @@ Kiểm tra xem ngày giờ của điện thoại có đúng không, hoặc thử
 Lý do: %2</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="10584"/>
+        <location filename="src/MatrixApi.cpp" line="10675"/>
         <source>Could not open backup file: %1</source>
         <translation>Không thể mở tệp sao lưu: %1</translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="10604"/>
+        <location filename="src/MatrixApi.cpp" line="10695"/>
         <source>Manual backup file import is not yet supported. Please use the cloud backup restore with your recovery key instead.</source>
         <translation>Chưa hỗ trợ nhập tệp sao lưu thủ công. Thay vào đó, hãy dùng khôi phục sao lưu đám mây bằng khóa khôi phục của bạn.</translation>
     </message>
@@ -3786,102 +3771,332 @@ Lý do: %2</translation>
 <context>
     <name>MatrixClient</name>
     <message>
-        <location filename="src/MatrixClient.cpp" line="193"/>
+        <location filename="src/MatrixClient.cpp" line="201"/>
         <source>This photo is on your phone already.</source>
         <translation>Ảnh này đã có trên điện thoại của bạn.</translation>
     </message>
     <message>
-        <location filename="src/MatrixClient.cpp" line="208"/>
+        <location filename="src/MatrixClient.cpp" line="216"/>
         <source>The photo could not be saved. Is there enough space on the phone?</source>
         <translation>Không thể lưu ảnh. Điện thoại có đủ dung lượng trống không?</translation>
     </message>
     <message>
-        <location filename="src/MatrixClient.cpp" line="210"/>
+        <location filename="src/MatrixClient.cpp" line="218"/>
         <source>Saved in Photos, Pingberry.</source>
         <translation>Đã lưu trong Photos, Pingberry.</translation>
     </message>
     <message>
-        <location filename="src/MatrixClient.cpp" line="224"/>
+        <location filename="src/MatrixClient.cpp" line="232"/>
         <source>Saved in Downloads, Pingberry, as pingberry-log.txt.</source>
         <translation>Đã lưu trong Downloads, Pingberry, với tên pingberry-log.txt.</translation>
     </message>
     <message>
-        <location filename="src/MatrixClient.cpp" line="226"/>
+        <location filename="src/MatrixClient.cpp" line="234"/>
         <source>The log could not be saved: %1</source>
         <translation>Không thể lưu nhật ký: %1</translation>
     </message>
     <message>
-        <location filename="src/MatrixClient.cpp" line="250"/>
+        <location filename="src/MatrixClient.cpp" line="258"/>
         <source>The file could not be saved. Is there enough space on the phone?</source>
         <translation>Không thể lưu tệp. Trên điện thoại còn đủ dung lượng không?</translation>
     </message>
     <message>
-        <location filename="src/MatrixClient.cpp" line="260"/>
-        <location filename="src/MatrixClient.cpp" line="276"/>
+        <location filename="src/MatrixClient.cpp" line="268"/>
+        <location filename="src/MatrixClient.cpp" line="284"/>
         <source>The file is saved in Downloads, Pingberry, but could not be opened.</source>
         <translation>Tệp đã được lưu trong Downloads, Pingberry, nhưng không thể mở.</translation>
     </message>
     <message>
-        <location filename="src/MatrixClient.cpp" line="275"/>
+        <location filename="src/MatrixClient.cpp" line="283"/>
         <source>No app on this phone can open this kind of file. It is saved in Downloads, Pingberry.</source>
         <translation>Không ứng dụng nào trên điện thoại này mở được loại tệp này. Tệp đã được lưu trong Downloads, Pingberry.</translation>
     </message>
     <message>
-        <location filename="src/MatrixClient.cpp" line="318"/>
+        <location filename="src/MatrixClient.cpp" line="326"/>
         <source>The licenses could not be read. The app's own is at gnu.org/licenses/gpl-3.0.html</source>
         <translation>Không thể đọc các giấy phép. Giấy phép của ứng dụng ở gnu.org/licenses/gpl-3.0.html</translation>
     </message>
     <message>
-        <location filename="src/MatrixClient.cpp" line="361"/>
+        <location filename="src/MatrixClient.cpp" line="369"/>
         <source>%1 (to %2)</source>
         <translation>%1 (tới %2)</translation>
     </message>
     <message>
-        <location filename="src/MatrixClient.cpp" line="571"/>
+        <location filename="src/MatrixClient.cpp" line="579"/>
         <source>Incoming video call</source>
         <translation>Cuộc gọi video đến</translation>
     </message>
     <message>
-        <location filename="src/MatrixClient.cpp" line="571"/>
+        <location filename="src/MatrixClient.cpp" line="579"/>
         <source>Incoming call</source>
         <translation>Cuộc gọi đến</translation>
     </message>
     <message>
-        <location filename="src/MatrixClient.cpp" line="573"/>
+        <location filename="src/MatrixClient.cpp" line="581"/>
         <source>Calling...</source>
         <translation>Đang gọi...</translation>
     </message>
     <message>
-        <location filename="src/MatrixClient.cpp" line="575"/>
+        <location filename="src/MatrixClient.cpp" line="583"/>
         <source>Call</source>
         <translation>Cuộc gọi</translation>
     </message>
     <message>
-        <location filename="src/MatrixClient.cpp" line="578"/>
+        <location filename="src/MatrixClient.cpp" line="586"/>
         <source>Missed call from %1</source>
         <translation>Cuộc gọi nhỡ từ %1</translation>
     </message>
     <message>
-        <location filename="src/MatrixClient.cpp" line="584"/>
+        <location filename="src/MatrixClient.cpp" line="592"/>
         <source>%1 unread
 %2 invites</source>
         <translation>%1 chưa đọc
 %2 lời mời</translation>
     </message>
     <message>
-        <location filename="src/MatrixClient.cpp" line="586"/>
+        <location filename="src/MatrixClient.cpp" line="594"/>
         <source>%1 unread</source>
         <translation>%1 chưa đọc</translation>
     </message>
     <message>
-        <location filename="src/MatrixClient.cpp" line="588"/>
+        <location filename="src/MatrixClient.cpp" line="596"/>
         <source>%1 invites</source>
         <translation>%1 lời mời</translation>
     </message>
     <message>
-        <location filename="src/MatrixClient.cpp" line="590"/>
+        <location filename="src/MatrixClient.cpp" line="598"/>
         <source>No new messages</source>
         <translation>Không có tin nhắn mới</translation>
+    </message>
+</context>
+<context>
+    <name>MessageItem</name>
+    <message>
+        <location filename="assets/MessageItem.qml" line="163"/>
+        <source>Reply</source>
+        <translation>Trả lời</translation>
+    </message>
+    <message>
+        <location filename="assets/MessageItem.qml" line="169"/>
+        <source>React</source>
+        <translation>Phản ứng</translation>
+    </message>
+    <message>
+        <location filename="assets/MessageItem.qml" line="174"/>
+        <source>Thread</source>
+        <translation>Luồng</translation>
+    </message>
+    <message>
+        <location filename="assets/MessageItem.qml" line="180"/>
+        <source>Copy</source>
+        <translation>Sao chép</translation>
+    </message>
+    <message>
+        <location filename="assets/MessageItem.qml" line="186"/>
+        <source>Edit</source>
+        <translation>Sửa</translation>
+    </message>
+    <message>
+        <location filename="assets/MessageItem.qml" line="192"/>
+        <source>Unpin</source>
+        <translation>Bỏ ghim</translation>
+    </message>
+    <message>
+        <location filename="assets/MessageItem.qml" line="192"/>
+        <source>Pin</source>
+        <translation>Pin</translation>
+    </message>
+    <message>
+        <location filename="assets/MessageItem.qml" line="197"/>
+        <source>Profile</source>
+        <translation>Hồ sơ</translation>
+    </message>
+    <message>
+        <location filename="assets/MessageItem.qml" line="203"/>
+        <source>Report</source>
+        <translation>Báo cáo</translation>
+    </message>
+    <message>
+        <location filename="assets/MessageItem.qml" line="209"/>
+        <location filename="assets/MessageItem.qml" line="419"/>
+        <source>Delete</source>
+        <translation>Xóa</translation>
+    </message>
+    <message>
+        <location filename="assets/MessageItem.qml" line="261"/>
+        <source>Photo</source>
+        <translation>Ảnh</translation>
+    </message>
+    <message>
+        <location filename="assets/MessageItem.qml" line="305"/>
+        <location filename="assets/MessageItem.qml" line="351"/>
+        <source>Downloading...</source>
+        <translation>Đang tải xuống...</translation>
+    </message>
+    <message>
+        <location filename="assets/MessageItem.qml" line="351"/>
+        <source>Video  %1</source>
+        <translation>Video  %1</translation>
+    </message>
+    <message>
+        <location filename="assets/MessageItem.qml" line="390"/>
+        <source>Voice message</source>
+        <translation>Tin nhắn thoại</translation>
+    </message>
+    <message>
+        <location filename="assets/MessageItem.qml" line="407"/>
+        <source>Try again</source>
+        <translation>Thử lại</translation>
+    </message>
+    <message>
+        <location filename="assets/MessageItem.qml" line="463"/>
+        <source>Custom</source>
+        <translation>Tùy chỉnh</translation>
+    </message>
+    <message>
+        <location filename="assets/MessageItem.qml" line="644"/>
+        <source>Edited</source>
+        <translation>Đã chỉnh sửa</translation>
+    </message>
+    <message>
+        <location filename="assets/MessageItem.qml" line="666"/>
+        <source>Edited  %1</source>
+        <translation>Đã chỉnh sửa  %1</translation>
+    </message>
+    <message>
+        <location filename="assets/MessageItem.qml" line="714"/>
+        <location filename="assets/MessageItem.qml" line="754"/>
+        <source>Thread: %1 reply</source>
+        <translation>Luồng: %1 trả lời</translation>
+    </message>
+    <message>
+        <location filename="assets/MessageItem.qml" line="714"/>
+        <location filename="assets/MessageItem.qml" line="754"/>
+        <source>Thread: %1 replies</source>
+        <translation>Luồng: %1 trả lời</translation>
+    </message>
+</context>
+<context>
+    <name>MessageList</name>
+    <message>
+        <location filename="assets/MessageList.qml" line="110"/>
+        <source>Loading...</source>
+        <translation>Đang tải...</translation>
+    </message>
+    <message>
+        <location filename="assets/MessageList.qml" line="110"/>
+        <source>Load older messages</source>
+        <translation>Tải tin nhắn cũ hơn</translation>
+    </message>
+    <message>
+        <location filename="assets/MessageList.qml" line="318"/>
+        <source>Now</source>
+        <translation>Bây giờ</translation>
+    </message>
+    <message>
+        <location filename="assets/MessageList.qml" line="322"/>
+        <source> PM</source>
+        <translation> CH</translation>
+    </message>
+    <message>
+        <location filename="assets/MessageList.qml" line="322"/>
+        <source> AM</source>
+        <translation> SA</translation>
+    </message>
+    <message>
+        <location filename="assets/MessageList.qml" line="327"/>
+        <source>%1 bytes</source>
+        <translation>%1 byte</translation>
+    </message>
+    <message>
+        <location filename="assets/MessageList.qml" line="328"/>
+        <source>%1 KB</source>
+        <translation>%1 KB</translation>
+    </message>
+    <message>
+        <location filename="assets/MessageList.qml" line="329"/>
+        <source>%1 MB</source>
+        <translation>%1 MB</translation>
+    </message>
+    <message>
+        <location filename="assets/MessageList.qml" line="336"/>
+        <source>Today</source>
+        <translation>Hôm nay</translation>
+    </message>
+    <message>
+        <location filename="assets/MessageList.qml" line="337"/>
+        <source>Yesterday</source>
+        <translation>Hôm qua</translation>
+    </message>
+    <message>
+        <location filename="assets/MessageList.qml" line="338"/>
+        <source>January</source>
+        <translation>Tháng 1</translation>
+    </message>
+    <message>
+        <location filename="assets/MessageList.qml" line="338"/>
+        <source>February</source>
+        <translation>Tháng 2</translation>
+    </message>
+    <message>
+        <location filename="assets/MessageList.qml" line="338"/>
+        <source>March</source>
+        <translation>Tháng 3</translation>
+    </message>
+    <message>
+        <location filename="assets/MessageList.qml" line="338"/>
+        <source>April</source>
+        <translation>Tháng 4</translation>
+    </message>
+    <message>
+        <location filename="assets/MessageList.qml" line="338"/>
+        <source>May</source>
+        <translation>Tháng 5</translation>
+    </message>
+    <message>
+        <location filename="assets/MessageList.qml" line="338"/>
+        <source>June</source>
+        <translation>Tháng 6</translation>
+    </message>
+    <message>
+        <location filename="assets/MessageList.qml" line="338"/>
+        <source>July</source>
+        <translation>Tháng 7</translation>
+    </message>
+    <message>
+        <location filename="assets/MessageList.qml" line="339"/>
+        <source>August</source>
+        <translation>Tháng 8</translation>
+    </message>
+    <message>
+        <location filename="assets/MessageList.qml" line="339"/>
+        <source>September</source>
+        <translation>Tháng 9</translation>
+    </message>
+    <message>
+        <location filename="assets/MessageList.qml" line="339"/>
+        <source>October</source>
+        <translation>Tháng 10</translation>
+    </message>
+    <message>
+        <location filename="assets/MessageList.qml" line="339"/>
+        <source>November</source>
+        <translation>Tháng 11</translation>
+    </message>
+    <message>
+        <location filename="assets/MessageList.qml" line="339"/>
+        <source>December</source>
+        <translation>Tháng 12</translation>
+    </message>
+    <message>
+        <location filename="assets/MessageList.qml" line="431"/>
+        <source>In thread: %1</source>
+        <translation>Trong luồng: %1</translation>
+    </message>
+    <message>
+        <location filename="assets/MessageList.qml" line="431"/>
+        <source>In thread</source>
+        <translation>Trong luồng</translation>
     </message>
 </context>
 <context>
@@ -3915,24 +4130,24 @@ Lý do: %2</translation>
 <context>
     <name>RoomCall</name>
     <message>
-        <location filename="src/RoomCall.cpp" line="99"/>
-        <location filename="src/RoomCall.cpp" line="176"/>
-        <location filename="src/RoomCall.cpp" line="216"/>
+        <location filename="src/RoomCall.cpp" line="100"/>
+        <location filename="src/RoomCall.cpp" line="177"/>
+        <location filename="src/RoomCall.cpp" line="217"/>
         <source>The call could not be set up.</source>
         <translation>Không thể thiết lập cuộc gọi.</translation>
     </message>
     <message>
-        <location filename="src/RoomCall.cpp" line="166"/>
+        <location filename="src/RoomCall.cpp" line="167"/>
         <source>Your server has nothing for calls with several people.</source>
         <translation>Máy chủ của bạn không hỗ trợ cuộc gọi nhiều người.</translation>
     </message>
     <message>
-        <location filename="src/RoomCall.cpp" line="192"/>
+        <location filename="src/RoomCall.cpp" line="193"/>
         <source>The server for calls did not let us in.</source>
         <translation>Máy chủ cuộc gọi không cho phép tham gia.</translation>
     </message>
     <message>
-        <location filename="src/RoomCall.cpp" line="216"/>
+        <location filename="src/RoomCall.cpp" line="217"/>
         <source>You are not allowed to join calls in this chat.</source>
         <translation>Bạn không được phép tham gia cuộc gọi trong cuộc trò chuyện này.</translation>
     </message>

@@ -50,6 +50,8 @@ public:
 
     // Emits waited() after a moment. Cascades has no timer for QML.
     Q_INVOKABLE void wait(int ms, const QString &what);
+    // Into the phone's clipboard, for the menu of a message
+    Q_INVOKABLE void copyText(const QString &text);
     // Save a photo among the phone's own. fileSaved() or fileFailed() follows.
     Q_INVOKABLE void savePhoto(const QString &path, const QString &name);
     // Save the debug log in the phone's downloads, over the one before. Only when the user
