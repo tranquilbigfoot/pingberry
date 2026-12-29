@@ -46,6 +46,8 @@ mkdir -p arm/o.le-v7/.obj
  qmake -spec $QNX_TARGET/usr/share/qt4/mkspecs/blackberry-armv7le-qcc \
      CONFIG+=debug_and_release CONFIG+=device -o Makefile ../MatrixClient.pro
  make -j"$(nproc)" release)
+# What starts the app, see there
+qcc -Vgcc_ntoarmv7le -Os -Wall -fPIE -pie -o arm/o.le-v7/Pingberry start/start.c
 # The background program
 mkdir -p arm/service
 (cd arm/service
