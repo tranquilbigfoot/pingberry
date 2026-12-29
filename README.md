@@ -244,4 +244,5 @@ libolm (Apache 2.0), h264swdec from Android (Apache 2.0), libvpx (BSD), Opus, Og
 
 ## Thanks
 
-To [JBraddockm](https://github.com/JBraddockm), the maker of [Trellis](https://github.com/JBraddockm/trellis), which brings TLS 1.3 to BlackBerry 10. On a phone where Trellis is active, Pingberry's connections use it too.
+- To [JBraddockm](https://github.com/JBraddockm), the maker of [Trellis](https://github.com/JBraddockm/trellis), which brings TLS 1.3 to BlackBerry 10. On a phone where Trellis is active, Pingberry's connections use it too.
+- To [Oleksandr (bb10root)](https://github.com/bb10root), for making [Autoroot V4](https://bb10.root.sx/blog/autoroot-v4), the root for BlackBerry 10. Pingberry works without it, but a rooted phone takes unsigned apps such as this one, and Trellis needs root.
