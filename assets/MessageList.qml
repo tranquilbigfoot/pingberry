@@ -46,11 +46,30 @@ ListView {
     property int audioAt: matrixApi.audioPositionMs
     property string foundId: ""     // the message that was jumped to
 
+    // The message with the frame, where the trackpad is. Between two messages, or a message and
+    // its button, nothing has the highlight for a moment, and the frame would flicker. So it
+    // only goes when that lasts.
+    property string litKey: ""
+    property int litTimes: 0
+    property variant frameColor: Color.create("#80" + accent.substring(1))
+    function light(key, on) {
+        if (key === "") return;
+        if (on) {
+            litTimes++;
+            litKey = key;
+        } else if (key === litKey) {
+            accountService.wait(200, "unlight " + roomId + " " + (++litTimes));
+        }
+    }
+    function shownEmoji(key) {
+        return emoji.shown(key);
+    }
+
     onNativeStyleChanged: { restyle(); }
 
     layout: StackListLayout { orientation: LayoutOrientation.BottomToTop }
     // Between the newest bubble and the message box. A card has room below it already.
-    bottomPadding: nativeStyle ? 0 : 20
+    bottomPadding: nativeStyle ? 0 : 16 // and 4 in the item
     // The beginning is at the bottom. Reading older messages isn't interrupted by new ones.
     stickToEdgePolicy: ListViewStickToEdgePolicy.Beginning
     dataModel: ArrayDataModel { id: rows }
@@ -130,6 +149,7 @@ ListView {
         accountService.waited.connect(function(what) {
             if (!roomId) return;
             if (what === "fill " + roomId) fillIfNear();
+            if (what === "unlight " + roomId + " " + litTimes) litKey = "";
             if (jumpingTo !== "" && what === "jump " + jumpingTo) jump();
             if (foundId !== "" && what === "found " + foundId) foundId = "";
             if (what.indexOf("unsent ") === 0) removeUnsent(what.substring(7));

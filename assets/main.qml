@@ -6481,6 +6481,20 @@ TabbedPane {
 
                 // The message that is being reacted to, while the picker is open
                 property string reactTo: ""
+                onReactToChanged: { if (reactTo !== "") fillQuick(); }
+
+                // The usual reactions are made each time the picker opens. Made with the page, while
+                // they were hidden, some had the phone's old emoji or boxes instead of our font.
+                function fillQuick() {
+                    quickRow.removeAll();
+                    var usual = matrixApi.quickReactions;
+                    for (var i = 0; i < usual.length; i++) {
+                        var quick = quickDef.createObject();
+                        quick.key = usual[i];
+                        quick.place = i;
+                        quickRow.add(quick);
+                    }
+                }
 
                 property int pinCount: 0        // pinned messages of the room
                 property bool canCall: false    // one other person
@@ -7306,13 +7320,6 @@ TabbedPane {
                 onCreationCompleted: {
                     console.log("QML: chatPage.onCreationCompleted roomId=" + roomId);
                     
-                    var usual = matrixApi.quickReactions;
-                    for (var i = 0; i < usual.length; i++) {
-                        var quick = quickDef.createObject();
-                        quick.key = usual[i];
-                        quick.place = i;
-                        quickRow.add(quick);
-                    }
                     owner = matrixApi.userId;
                     matrixApi.wentToBackground.connect(function() {
                         if (roomId) saveDraft();

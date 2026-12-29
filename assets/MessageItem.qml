@@ -1,4 +1,4 @@
-import bb.cascades 1.0
+import bb.cascades 1.4
 
 // One message in a MessageList. It is used for other messages of the same kind while the list
 // scrolls, so everything about the message is set again in fill(). Parts that are made once are
@@ -45,6 +45,17 @@ Container {
     property bool pinned: false     // only known while the menu is open
 
     property variant smallColor: isOwn && !root.ListItem.view.nativeStyle ? root.ListItem.view.ownMetaColor : root.ListItem.view.metaColor
+
+    // The trackpad is on it, or on the button of a voice message. BB10's own highlight would lie
+    // over the text, so there is a frame behind the card or bubble instead.
+    property bool buttonLit: false
+    property bool lit: root.navigation.wantsHighlight || buttonLit
+    property string key: eventId !== "" ? eventId : txnId
+    navigation.defaultHighlightEnabled: false
+    property bool framed: key !== "" && root.ListItem.view.litKey === key
+    background: framed && root.ListItem.view.nativeStyle ? root.ListItem.view.frameColor : Color.Transparent
+    onLitChanged: { root.ListItem.view.light(key, lit); }
+    onKeyChanged: { if (lit) root.ListItem.view.light(key, true); }
 
     onMChanged: { fill(); }
     onCreationCompleted: { fill(); }
@@ -105,6 +116,7 @@ Container {
             if (place.at(at).count() <= i % 4) place.at(at).add(reactionDef.createObject());
             var item = place.at(at).at(i % 4);
             item.key = reactions[i].key;
+            item.shown = root.ListItem.view.shownEmoji(reactions[i].key);
             item.count = reactions[i].count;
             item.mine = reactions[i].mine;
         }
@@ -366,6 +378,9 @@ Container {
                 preferredWidth: root.ListItem.view.contentWidth
                 layout: StackLayout { orientation: LayoutOrientation.LeftToRight }
                 ImageButton {
+                    id: voiceButton
+                    property bool lit: voiceButton.navigation.wantsHighlight
+                    onLitChanged: { root.buttonLit = lit; }
                     defaultImageSource: root.ListItem.view.art + (voice.playing ? "btn_pause.png" : "btn_play.png")
                     disabledImageSource: "asset:///images/btn_play_off.png"
                     preferredWidth: 80; preferredHeight: 80
@@ -448,6 +463,7 @@ Container {
             Container {
                 id: reaction
                 property string key: ""
+                property string shown: ""   // the same, as our fonts have it
                 property int count: 0
                 property bool mine: false
                 // The outer color is visible as a border
@@ -460,7 +476,7 @@ Container {
                     leftPadding: 12; rightPadding: 12; topPadding: 6; bottomPadding: 6
                     Label {
                         // Some apps allow any text, or their own pictures
-                        text: reaction.key.indexOf("mxc://") === 0 ? qsTr("Custom") : reaction.key.substring(0, 20)
+                        text: reaction.key.indexOf("mxc://") === 0 ? qsTr("Custom") : reaction.shown.substring(0, 20)
                         textFormat: TextFormat.Plain
                         textStyle.base: root.ListItem.view.emojiStyle
                         textStyle.fontSize: FontSize.Small
@@ -496,268 +512,277 @@ Container {
     // An item is only as wide as what is in it otherwise, and ours belong on the right
     minWidth: root.ListItem.view.rowWidth
     horizontalAlignment: HorizontalAlignment.Fill
-    leftPadding: root.ListItem.view.compact ? 8 : 16; rightPadding: root.ListItem.view.compact ? 8 : 16
     topPadding: root.ListItem.view.nativeStyle ? (!firstInGroup ? 0 : root.ListItem.view.compact ? 4 : 8)
-                                               : (!firstInGroup ? 4 : root.ListItem.view.compact ? 10 : 16)
+                                               : (!firstInGroup ? 0 : root.ListItem.view.compact ? 2 : 8)
 
+    // Around a bubble, the frame is as high above it as below, and the space to the message
+    // before is outside of it. Cards are close together, so theirs is the whole item.
     Container {
-        // In the Native style our own are on the left
-        horizontalAlignment: root.isOwn !== root.ListItem.view.nativeStyle ? HorizontalAlignment.Right : HorizontalAlignment.Left
-        // Cards all have the same width, bubbles are as wide as they need
-        minWidth: root.ListItem.view.nativeStyle ? root.ListItem.view.cardWidth : 0
-        maxWidth: root.ListItem.view.nativeStyle ? root.ListItem.view.cardWidth : root.ListItem.view.bubbleWidth
-        layout: DockLayout {}
-        // While it is pressed, and while its menu is open
-        opacity: root.ListItem.active || root.ListItem.selected ? 0.7 : 1
-
-        // The card or bubble, stretched behind the content. Messages in a row share a card, and
-        // only the last of them has the edge. It has the color of the theme for others, and is
-        // grey for us.
-        ImageView {
-            horizontalAlignment: HorizontalAlignment.Fill
-            verticalAlignment: VerticalAlignment.Fill
-            imageSource: (!root.ListItem.view.nativeStyle ? (root.isOwn ? root.ListItem.view.art + "bubble_out" : "asset:///images/bubble_in")
-                          : !root.lastInGroup ? "asset:///images/card_mid"
-                          : root.isOwn ? "asset:///images/card_out" : root.ListItem.view.art + "card_in") +
-                         (root.ListItem.view.dark ? "_dark" : "_light") + ".amd"
-        }
+        minWidth: root.ListItem.view.rowWidth
+        horizontalAlignment: HorizontalAlignment.Fill
+        background: root.framed && !root.ListItem.view.nativeStyle ? root.ListItem.view.frameColor : Color.Transparent
+        leftPadding: root.ListItem.view.compact ? 8 : 16; rightPadding: root.ListItem.view.compact ? 8 : 16
+        topPadding: root.ListItem.view.nativeStyle ? 0 : 4; bottomPadding: root.ListItem.view.nativeStyle ? 0 : 4
 
         Container {
-            horizontalAlignment: root.ListItem.view.nativeStyle ? HorizontalAlignment.Fill : HorizontalAlignment.Left
-            layout: StackLayout { orientation: LayoutOrientation.LeftToRight }
-            leftPadding: root.ListItem.view.nativeStyle ? root.ListItem.view.cardPadding : 20
-            rightPadding: root.ListItem.view.nativeStyle ? root.ListItem.view.cardPadding : 20
-            topPadding: root.ListItem.view.nativeStyle && !root.firstInGroup ? 2 : root.ListItem.view.compact ? 8 : root.ListItem.view.nativeStyle ? 14 : 12
-            // The colored edge is part of the picture behind it
-            bottomPadding: !root.ListItem.view.nativeStyle ? (root.ListItem.view.compact ? 8 : 10)
-                         : !root.lastInGroup ? 2 : root.ListItem.view.compact ? 22 : 28
+            // In the Native style our own are on the left
+            horizontalAlignment: root.isOwn !== root.ListItem.view.nativeStyle ? HorizontalAlignment.Right : HorizontalAlignment.Left
+            // Cards all have the same width, bubbles are as wide as they need
+            minWidth: root.ListItem.view.nativeStyle ? root.ListItem.view.cardWidth : 0
+            maxWidth: root.ListItem.view.nativeStyle ? root.ListItem.view.cardWidth : root.ListItem.view.bubbleWidth
+            layout: DockLayout {}
+            // While it is pressed, and while its menu is open
+            opacity: root.ListItem.active || root.ListItem.selected ? 0.7 : 1
 
-            // Our picture is on the left, theirs on the right
-            Container {
-                visible: root.ListItem.view.nativeStyle && root.isOwn
-                minWidth: root.ListItem.view.faceSize; maxWidth: root.ListItem.view.faceSize
-                rightMargin: root.ListItem.view.cardPadding
-                verticalAlignment: VerticalAlignment.Top
-                ImageView {
-                    visible: root.firstInGroup
-                    imageSource: root.facePath !== "" ? root.facePath : "asset:///images/default_avatar.png"
-                    preferredWidth: root.ListItem.view.faceSize; preferredHeight: root.ListItem.view.faceSize
-                    scalingMethod: ScalingMethod.AspectFill
-                }
+            // The card or bubble, stretched behind the content. Messages in a row share a card, and
+            // only the last of them has the edge. It has the color of the theme for others, and is
+            // grey for us.
+            ImageView {
+                horizontalAlignment: HorizontalAlignment.Fill
+                verticalAlignment: VerticalAlignment.Fill
+                imageSource: (!root.ListItem.view.nativeStyle ? (root.isOwn ? root.ListItem.view.art + "bubble_out" : "asset:///images/bubble_in")
+                              : !root.lastInGroup ? "asset:///images/card_mid"
+                              : root.isOwn ? "asset:///images/card_out" : root.ListItem.view.art + "card_in") +
+                             (root.ListItem.view.dark ? "_dark" : "_light") + ".amd"
             }
 
             Container {
-                // Negative: as wide as it needs to be
-                layoutProperties: StackLayoutProperties { spaceQuota: root.ListItem.view.nativeStyle ? 1 : -1 }
+                horizontalAlignment: root.ListItem.view.nativeStyle ? HorizontalAlignment.Fill : HorizontalAlignment.Left
+                layout: StackLayout { orientation: LayoutOrientation.LeftToRight }
+                leftPadding: root.ListItem.view.nativeStyle ? root.ListItem.view.cardPadding : 20
+                rightPadding: root.ListItem.view.nativeStyle ? root.ListItem.view.cardPadding : 20
+                topPadding: root.ListItem.view.nativeStyle && !root.firstInGroup ? 2 : root.ListItem.view.compact ? 8 : root.ListItem.view.nativeStyle ? 14 : 12
+                // The colored edge is part of the picture behind it
+                bottomPadding: !root.ListItem.view.nativeStyle ? (root.ListItem.view.compact ? 8 : 10)
+                             : !root.lastInGroup ? 2 : root.ListItem.view.compact ? 22 : 28
 
-                // A bubble only has the name, and only if it isn't clear who it is
-                Label {
-                    visible: !root.ListItem.view.nativeStyle && !root.isOwn && root.firstInGroup && root.ListItem.view.showNames
-                    text: root.senderName
-                    textFormat: TextFormat.Plain
-                    textStyle.fontSize: FontSize.XSmall
-                    textStyle.fontWeight: FontWeight.Bold
-                    textStyle.color: Color.create(root.nameColor(root.sender, root.ListItem.view.dark))
-                    bottomMargin: 2
-                    gestureHandlers: [
-                        TapHandler { onTapped: { root.ListItem.view.showPerson(root.sender); } }
-                    ]
-                }
+                // Our picture is on the left, theirs on the right
                 Container {
-                    visible: root.ListItem.view.nativeStyle && root.firstInGroup
-                    horizontalAlignment: HorizontalAlignment.Fill
-                    layout: StackLayout { orientation: LayoutOrientation.LeftToRight }
-                    bottomMargin: 2
+                    visible: root.ListItem.view.nativeStyle && root.isOwn
+                    minWidth: root.ListItem.view.faceSize; maxWidth: root.ListItem.view.faceSize
+                    rightMargin: root.ListItem.view.cardPadding
+                    verticalAlignment: VerticalAlignment.Top
+                    ImageView {
+                        visible: root.firstInGroup
+                        imageSource: root.facePath !== "" ? root.facePath : "asset:///images/default_avatar.png"
+                        preferredWidth: root.ListItem.view.faceSize; preferredHeight: root.ListItem.view.faceSize
+                        scalingMethod: ScalingMethod.AspectFill
+                    }
+                }
+
+                Container {
+                    // Negative: as wide as it needs to be
+                    layoutProperties: StackLayoutProperties { spaceQuota: root.ListItem.view.nativeStyle ? 1 : -1 }
+
+                    // A bubble only has the name, and only if it isn't clear who it is
                     Label {
+                        visible: !root.ListItem.view.nativeStyle && !root.isOwn && root.firstInGroup && root.ListItem.view.showNames
                         text: root.senderName
                         textFormat: TextFormat.Plain
-                        textStyle.base: root.ListItem.view.emojiStyle
-                        textStyle.fontSize: FontSize.Small
+                        textStyle.fontSize: FontSize.XSmall
                         textStyle.fontWeight: FontWeight.Bold
-                        textStyle.color: !root.isOwn && root.ListItem.view.showNames ? Color.create(root.nameColor(root.sender, root.ListItem.view.dark))
-                                                                                     : root.ListItem.view.textColor
-                        verticalAlignment: VerticalAlignment.Center
-                        layoutProperties: StackLayoutProperties { spaceQuota: 1 }
+                        textStyle.color: Color.create(root.nameColor(root.sender, root.ListItem.view.dark))
+                        bottomMargin: 2
                         gestureHandlers: [
                             TapHandler { onTapped: { root.ListItem.view.showPerson(root.sender); } }
                         ]
                     }
-                    Label {
-                        text: root.time
-                        textStyle.fontSize: FontSize.XSmall
-                        textStyle.color: root.ListItem.view.metaColor
-                        verticalAlignment: VerticalAlignment.Center
-                        leftMargin: 12
-                    }
-                }
-
-                Container {
-                    id: quotePlace
-                    bottomMargin: root.quoteId !== "" ? 8 : 0
-                }
-                Container { id: mediaPlace }
-
-                // The text. On a card it has a mark in front: how far ours got, or a dot.
-                // Tapping it shows who has read it.
-                Container {
-                    visible: root.written !== "" || (root.ListItem.view.nativeStyle && root.isOwn)
-                    horizontalAlignment: root.ListItem.view.nativeStyle ? HorizontalAlignment.Fill : HorizontalAlignment.Left
-                    layout: StackLayout { orientation: LayoutOrientation.LeftToRight }
                     Container {
-                        visible: root.ListItem.view.nativeStyle
-                        topPadding: 10
-                        rightPadding: 10; bottomPadding: 10 // room for the finger
-                        rightMargin: 0
-                        verticalAlignment: VerticalAlignment.Top
-                        gestureHandlers: [
-                            TapHandler { onTapped: { if (root.isOwn) root.ListItem.view.showReaders(root.eventId); } }
-                        ]
-                        ImageView {
-                            imageSource: "asset:///images/" + (root.isOwn ? ["clock", "sent", "read", "failed"][root.status] : "dot") + ".png"
-                            preferredWidth: 28; preferredHeight: 28
-                        }
-                    }
-                    Container {
-                        layoutProperties: StackLayoutProperties { spaceQuota: root.ListItem.view.nativeStyle ? 1 : -1 }
-                        Label {
-                            text: root.html !== "" ? root.html : root.written
-                            textFormat: root.html !== "" ? TextFormat.Html : TextFormat.Plain
-                            content.flags: root.html !== "" ? TextContentFlag.ActiveText : TextContentFlag.Default
-                            activeTextHandler: ActiveTextHandler {
-                                onTriggered: { if (root.ListItem.view.openLink(event.href)) event.abort(); }
-                            }
-                            visible: root.written !== ""
-                            multiline: true
-                            autoSize.maxLineCount: 200
-                            textStyle.base: root.ListItem.view.emojiStyle
-                            textStyle.fontSize: root.isPing ? FontSize.XLarge : FontSize.Medium
-                            textStyle.fontWeight: root.isPing ? FontWeight.Bold : FontWeight.Default
-                            textStyle.color: root.isPing ? Color.create(root.ListItem.view.dark ? "#FF5C6C" : "#D01530")
-                                           : root.isDeleted ? root.ListItem.view.metaColor : root.ListItem.view.textColor
-                            textStyle.fontStyle: root.isDeleted ? FontStyle.Italic : FontStyle.Default
-                        }
-                    }
-                }
-
-                Label {
-                    visible: root.ListItem.view.nativeStyle && root.edited
-                    text: qsTr("Edited")
-                    textStyle.fontSize: FontSize.XXSmall
-                    textStyle.color: root.ListItem.view.metaColor
-                    topMargin: 0
-                }
-
-                Label {
-                    visible: root.warning !== ""
-                    text: root.warning
-                    textStyle.fontSize: FontSize.XXSmall
-                    textStyle.fontWeight: FontWeight.Bold
-                    textStyle.color: Color.create(root.ListItem.view.dark ? "#FF9A8A" : "#B3261E")
-                    topMargin: 2
-                }
-
-                // Below the text in a bubble. The faces take the place of the ticks.
-                Container {
-                    visible: !root.ListItem.view.nativeStyle
-                    horizontalAlignment: HorizontalAlignment.Right
-                    layout: StackLayout { orientation: LayoutOrientation.LeftToRight }
-                    topMargin: 2
-                    Label {
-                        text: root.edited ? qsTr("Edited  %1").arg(root.time) : root.time
-                        textStyle.fontSize: FontSize.XXSmall
-                        textStyle.color: root.smallColor
-                        verticalAlignment: VerticalAlignment.Center
-                    }
-                    ImageView {
-                        visible: root.isOwn && root.faceCount === 0
-                        imageSource: "asset:///images/" + ["clock", "sent", "read", "failed"][root.status] + ".png"
-                        preferredWidth: 28; preferredHeight: 28
-                        leftMargin: 8
-                        verticalAlignment: VerticalAlignment.Center
-                    }
-                    Container {
-                        visible: root.faceCount > 0
+                        visible: root.ListItem.view.nativeStyle && root.firstInGroup
+                        horizontalAlignment: HorizontalAlignment.Fill
                         layout: StackLayout { orientation: LayoutOrientation.LeftToRight }
-                        verticalAlignment: VerticalAlignment.Center
-                        // Also room for the finger
-                        leftPadding: 14; topPadding: 4; bottomPadding: 4
+                        bottomMargin: 2
+                        Label {
+                            text: root.senderName
+                            textFormat: TextFormat.Plain
+                            textStyle.base: root.ListItem.view.emojiStyle
+                            textStyle.fontSize: FontSize.Small
+                            textStyle.fontWeight: FontWeight.Bold
+                            textStyle.color: !root.isOwn && root.ListItem.view.showNames ? Color.create(root.nameColor(root.sender, root.ListItem.view.dark))
+                                                                                         : root.ListItem.view.textColor
+                            verticalAlignment: VerticalAlignment.Center
+                            layoutProperties: StackLayoutProperties { spaceQuota: 1 }
+                            gestureHandlers: [
+                                TapHandler { onTapped: { root.ListItem.view.showPerson(root.sender); } }
+                            ]
+                        }
+                        Label {
+                            text: root.time
+                            textStyle.fontSize: FontSize.XSmall
+                            textStyle.color: root.ListItem.view.metaColor
+                            verticalAlignment: VerticalAlignment.Center
+                            leftMargin: 12
+                        }
+                    }
+
+                    Container {
+                        id: quotePlace
+                        bottomMargin: root.quoteId !== "" ? 8 : 0
+                    }
+                    Container { id: mediaPlace }
+
+                    // The text. On a card it has a mark in front: how far ours got, or a dot.
+                    // Tapping it shows who has read it.
+                    Container {
+                        visible: root.written !== "" || (root.ListItem.view.nativeStyle && root.isOwn)
+                        horizontalAlignment: root.ListItem.view.nativeStyle ? HorizontalAlignment.Fill : HorizontalAlignment.Left
+                        layout: StackLayout { orientation: LayoutOrientation.LeftToRight }
                         Container {
-                            id: facePlace
+                            visible: root.ListItem.view.nativeStyle
+                            topPadding: 10
+                            rightPadding: 10; bottomPadding: 10 // room for the finger
+                            rightMargin: 0
+                            verticalAlignment: VerticalAlignment.Top
+                            gestureHandlers: [
+                                TapHandler { onTapped: { if (root.isOwn) root.ListItem.view.showReaders(root.eventId); } }
+                            ]
+                            ImageView {
+                                imageSource: "asset:///images/" + (root.isOwn ? ["clock", "sent", "read", "failed"][root.status] : "dot") + ".png"
+                                preferredWidth: 28; preferredHeight: 28
+                            }
+                        }
+                        Container {
+                            layoutProperties: StackLayoutProperties { spaceQuota: root.ListItem.view.nativeStyle ? 1 : -1 }
+                            Label {
+                                text: root.html !== "" ? root.html : root.written
+                                textFormat: root.html !== "" ? TextFormat.Html : TextFormat.Plain
+                                content.flags: root.html !== "" ? TextContentFlag.ActiveText : TextContentFlag.Default
+                                activeTextHandler: ActiveTextHandler {
+                                    onTriggered: { if (root.ListItem.view.openLink(event.href)) event.abort(); }
+                                }
+                                visible: root.written !== ""
+                                multiline: true
+                                autoSize.maxLineCount: 200
+                                textStyle.base: root.ListItem.view.emojiStyle
+                                textStyle.fontSize: root.isPing ? FontSize.XLarge : FontSize.Medium
+                                textStyle.fontWeight: root.isPing ? FontWeight.Bold : FontWeight.Default
+                                textStyle.color: root.isPing ? Color.create(root.ListItem.view.dark ? "#FF5C6C" : "#D01530")
+                                               : root.isDeleted ? root.ListItem.view.metaColor : root.ListItem.view.textColor
+                                textStyle.fontStyle: root.isDeleted ? FontStyle.Italic : FontStyle.Default
+                            }
+                        }
+                    }
+
+                    Label {
+                        visible: root.ListItem.view.nativeStyle && root.edited
+                        text: qsTr("Edited")
+                        textStyle.fontSize: FontSize.XXSmall
+                        textStyle.color: root.ListItem.view.metaColor
+                        topMargin: 0
+                    }
+
+                    Label {
+                        visible: root.warning !== ""
+                        text: root.warning
+                        textStyle.fontSize: FontSize.XXSmall
+                        textStyle.fontWeight: FontWeight.Bold
+                        textStyle.color: Color.create(root.ListItem.view.dark ? "#FF9A8A" : "#B3261E")
+                        topMargin: 2
+                    }
+
+                    // Below the text in a bubble. The faces take the place of the ticks.
+                    Container {
+                        visible: !root.ListItem.view.nativeStyle
+                        horizontalAlignment: HorizontalAlignment.Right
+                        layout: StackLayout { orientation: LayoutOrientation.LeftToRight }
+                        topMargin: 2
+                        Label {
+                            text: root.edited ? qsTr("Edited  %1").arg(root.time) : root.time
+                            textStyle.fontSize: FontSize.XXSmall
+                            textStyle.color: root.smallColor
+                            verticalAlignment: VerticalAlignment.Center
+                        }
+                        ImageView {
+                            visible: root.isOwn && root.faceCount === 0
+                            imageSource: "asset:///images/" + ["clock", "sent", "read", "failed"][root.status] + ".png"
+                            preferredWidth: 28; preferredHeight: 28
+                            leftMargin: 8
+                            verticalAlignment: VerticalAlignment.Center
+                        }
+                        Container {
+                            visible: root.faceCount > 0
                             layout: StackLayout { orientation: LayoutOrientation.LeftToRight }
                             verticalAlignment: VerticalAlignment.Center
+                            // Also room for the finger
+                            leftPadding: 14; topPadding: 4; bottomPadding: 4
+                            Container {
+                                id: facePlace
+                                layout: StackLayout { orientation: LayoutOrientation.LeftToRight }
+                                verticalAlignment: VerticalAlignment.Center
+                            }
+                            Label {
+                                id: moreFaces
+                                visible: text !== ""
+                                textStyle.fontSize: FontSize.XXSmall
+                                textStyle.fontWeight: FontWeight.Bold
+                                textStyle.color: root.ListItem.view.ownMetaColor
+                                verticalAlignment: VerticalAlignment.Center
+                                leftMargin: 2; rightMargin: 0
+                            }
+                            gestureHandlers: [
+                                TapHandler { onTapped: { root.ListItem.view.showReaders(root.eventId); } }
+                            ]
                         }
+                    }
+
+                    Container { id: failedPlace }
+
+                    // Reactions and the thread are on the card, but below a bubble
+                    Container { id: reactionRows }
+                    Container {
+                        visible: root.ListItem.view.nativeStyle && root.threadSize > 0
+                        background: root.ListItem.view.barColor
+                        topMargin: 6
+                        leftPadding: 18; rightPadding: 18; topPadding: 10; bottomPadding: 10
                         Label {
-                            id: moreFaces
-                            visible: text !== ""
-                            textStyle.fontSize: FontSize.XXSmall
+                            text: root.threadSize === 1 ? qsTr("Thread: %1 reply").arg(root.threadSize) : qsTr("Thread: %1 replies").arg(root.threadSize)
+                            textStyle.fontSize: FontSize.XSmall
                             textStyle.fontWeight: FontWeight.Bold
-                            textStyle.color: root.ListItem.view.ownMetaColor
-                            verticalAlignment: VerticalAlignment.Center
-                            leftMargin: 2; rightMargin: 0
+                            textStyle.color: Color.create(root.ListItem.view.accent)
                         }
                         gestureHandlers: [
-                            TapHandler { onTapped: { root.ListItem.view.showReaders(root.eventId); } }
+                            TapHandler { onTapped: { root.ListItem.view.openThread(root.eventId); } }
                         ]
                     }
                 }
 
-                Container { id: failedPlace }
-
-                // Reactions and the thread are on the card, but below a bubble
-                Container { id: reactionRows }
+                // Only the first of theirs keeps room for it, to have more for the text of the
+                // others. Ours all do, to line up below the name.
                 Container {
-                    visible: root.ListItem.view.nativeStyle && root.threadSize > 0
-                    background: root.ListItem.view.barColor
-                    topMargin: 6
-                    leftPadding: 18; rightPadding: 18; topPadding: 10; bottomPadding: 10
-                    Label {
-                        text: root.threadSize === 1 ? qsTr("Thread: %1 reply").arg(root.threadSize) : qsTr("Thread: %1 replies").arg(root.threadSize)
-                        textStyle.fontSize: FontSize.XSmall
-                        textStyle.fontWeight: FontWeight.Bold
-                        textStyle.color: Color.create(root.ListItem.view.accent)
-                    }
+                    visible: root.ListItem.view.nativeStyle && !root.isOwn && root.firstInGroup
+                    minWidth: root.ListItem.view.faceSize; maxWidth: root.ListItem.view.faceSize
+                    leftMargin: root.ListItem.view.cardPadding
+                    verticalAlignment: VerticalAlignment.Top
                     gestureHandlers: [
-                        TapHandler { onTapped: { root.ListItem.view.openThread(root.eventId); } }
+                        TapHandler { onTapped: { root.ListItem.view.showPerson(root.sender); } }
                     ]
-                }
-            }
-
-            // Only the first of theirs keeps room for it, to have more for the text of the
-            // others. Ours all do, to line up below the name.
-            Container {
-                visible: root.ListItem.view.nativeStyle && !root.isOwn && root.firstInGroup
-                minWidth: root.ListItem.view.faceSize; maxWidth: root.ListItem.view.faceSize
-                leftMargin: root.ListItem.view.cardPadding
-                verticalAlignment: VerticalAlignment.Top
-                gestureHandlers: [
-                    TapHandler { onTapped: { root.ListItem.view.showPerson(root.sender); } }
-                ]
-                ImageView {
-                    imageSource: root.facePath !== "" ? root.facePath : "asset:///images/default_avatar.png"
-                    preferredWidth: root.ListItem.view.faceSize; preferredHeight: root.ListItem.view.faceSize
-                    scalingMethod: ScalingMethod.AspectFill
+                    ImageView {
+                        imageSource: root.facePath !== "" ? root.facePath : "asset:///images/default_avatar.png"
+                        preferredWidth: root.ListItem.view.faceSize; preferredHeight: root.ListItem.view.faceSize
+                        scalingMethod: ScalingMethod.AspectFill
+                    }
                 }
             }
         }
-    }
-    Container {
-        id: reactionsBelow
-        horizontalAlignment: root.isOwn ? HorizontalAlignment.Right : HorizontalAlignment.Left
-    }
-    Container {
-        visible: !root.ListItem.view.nativeStyle && root.threadSize > 0
-        horizontalAlignment: root.isOwn ? HorizontalAlignment.Right : HorizontalAlignment.Left
-        background: root.ListItem.view.barColor
-        topMargin: 6
-        leftPadding: 18; rightPadding: 18; topPadding: 10; bottomPadding: 10
-        Label {
-            text: root.threadSize === 1 ? qsTr("Thread: %1 reply").arg(root.threadSize) : qsTr("Thread: %1 replies").arg(root.threadSize)
-            textStyle.fontSize: FontSize.XSmall
-            textStyle.fontWeight: FontWeight.Bold
-            textStyle.color: Color.create(root.ListItem.view.accent)
+        Container {
+            id: reactionsBelow
+            horizontalAlignment: root.isOwn ? HorizontalAlignment.Right : HorizontalAlignment.Left
         }
-        gestureHandlers: [
-            TapHandler { onTapped: { root.ListItem.view.openThread(root.eventId); } }
-        ]
+        Container {
+            visible: !root.ListItem.view.nativeStyle && root.threadSize > 0
+            horizontalAlignment: root.isOwn ? HorizontalAlignment.Right : HorizontalAlignment.Left
+            background: root.ListItem.view.barColor
+            topMargin: 6
+            leftPadding: 18; rightPadding: 18; topPadding: 10; bottomPadding: 10
+            Label {
+                text: root.threadSize === 1 ? qsTr("Thread: %1 reply").arg(root.threadSize) : qsTr("Thread: %1 replies").arg(root.threadSize)
+                textStyle.fontSize: FontSize.XSmall
+                textStyle.fontWeight: FontWeight.Bold
+                textStyle.color: Color.create(root.ListItem.view.accent)
+            }
+            gestureHandlers: [
+                TapHandler { onTapped: { root.ListItem.view.openThread(root.eventId); } }
+            ]
+        }
     }
 }

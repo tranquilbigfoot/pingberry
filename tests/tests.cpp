@@ -2,6 +2,7 @@
 // which gives each a server and a home folder of its own.
 #include "CallLink.hpp"
 #include "Database.hpp"
+#include "Emoji.hpp"
 #include "FrameKeys.hpp"
 #include "LockedPicture.hpp"
 #include "LogFile.hpp"
@@ -526,6 +527,36 @@ private slots:
         QTest::qWait(300);
         api->listPicture("mxc://x/busy");
         WAIT(times("download/x/busy").size() == 2, 5000);
+    }
+
+    // Reactions of other apps, in the form that our fonts have
+    void reactionForms()
+    {
+        const QString before = QDir::currentPath(), place = QDir::homePath() + "/files";
+        QVERIFY(QDir().mkpath(place + "/app/native") && QFile::link("/src/assets", place + "/app/native/assets"));
+        QDir::setCurrent(place);
+        Emoji emoji;
+        const QString joy = QString::fromUtf8("\xF0\x9F\x98\x82"), thumb = QString::fromUtf8("\xF0\x9F\x91\x8D"),
+                      tone = QString::fromUtf8("\xF0\x9F\x8F\xBD"), heart = QString(QChar(0x2764)), picture = QString(QChar(0xFE0F));
+        QCOMPARE(emoji.shown(joy), joy);
+        QCOMPARE(emoji.shown(joy + picture), joy);
+        QCOMPARE(emoji.shown(thumb + picture), thumb);
+        QCOMPARE(emoji.shown(heart), heart + picture);
+        QCOMPARE(emoji.shown(heart + picture), heart + picture);
+        QCOMPARE(emoji.shown("1" + picture + QChar(0x20E3)), "1" + picture + QChar(0x20E3));
+        QCOMPARE(emoji.shown(thumb + tone + picture), thumb + tone);
+        QCOMPARE(emoji.shown("+1 yes"), QString("+1 yes"));
+        // All that can be chosen stay as they are
+        QFile list("/src/assets/emoji/list.txt");
+        QVERIFY(list.open(QIODevice::ReadOnly));
+        int count = 0;
+        foreach (const QString &line, QString::fromUtf8(list.readAll()).split('\n', QString::SkipEmptyParts)) {
+            if (line.startsWith("# ")) continue;
+            QCOMPARE(emoji.shown(line), line);
+            count++;
+        }
+        QVERIFY(count > 1800);
+        QDir::setCurrent(before);
     }
 
     // Older builds called groups after the first who joined. That is put right at the next start.
