@@ -255,20 +255,17 @@
     <message>
         <location filename="assets/main.qml" line="89"/>
         <location filename="assets/main.qml" line="1995"/>
-        <location filename="assets/main.qml" line="8394"/>
         <source> PM</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="assets/main.qml" line="89"/>
         <location filename="assets/main.qml" line="1995"/>
-        <location filename="assets/main.qml" line="8394"/>
         <source> AM</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="assets/main.qml" line="91"/>
-        <location filename="assets/main.qml" line="7275"/>
         <source>Yesterday</source>
         <translation type="unfinished"></translation>
     </message>
@@ -329,7 +326,6 @@
     </message>
     <message>
         <location filename="assets/main.qml" line="93"/>
-        <location filename="assets/main.qml" line="7276"/>
         <source>May</source>
         <translation type="unfinished"></translation>
     </message>
@@ -375,15 +371,14 @@
     </message>
     <message>
         <location filename="assets/main.qml" line="101"/>
-        <location filename="assets/main.qml" line="7674"/>
-        <location filename="assets/main.qml" line="8086"/>
-        <location filename="assets/main.qml" line="9432"/>
+        <location filename="assets/main.qml" line="7164"/>
+        <location filename="assets/main.qml" line="7783"/>
         <source>Photo</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="assets/main.qml" line="102"/>
-        <location filename="assets/main.qml" line="9440"/>
+        <location filename="assets/main.qml" line="7791"/>
         <source>Video</source>
         <translation type="unfinished"></translation>
     </message>
@@ -396,7 +391,6 @@
     </message>
     <message>
         <location filename="assets/main.qml" line="104"/>
-        <location filename="assets/main.qml" line="8238"/>
         <source>Voice message</source>
         <translation type="unfinished"></translation>
     </message>
@@ -501,7 +495,7 @@ If you don't know one, log it out from another app and change your password.</so
         <location filename="assets/main.qml" line="5454"/>
         <location filename="assets/main.qml" line="5540"/>
         <location filename="assets/main.qml" line="5654"/>
-        <location filename="assets/main.qml" line="7680"/>
+        <location filename="assets/main.qml" line="7170"/>
         <source>Close</source>
         <translation type="unfinished"></translation>
     </message>
@@ -527,12 +521,12 @@ If you don't know one, log it out from another app and change your password.</so
         <location filename="assets/main.qml" line="5724"/>
         <location filename="assets/main.qml" line="5738"/>
         <location filename="assets/main.qml" line="5757"/>
-        <location filename="assets/main.qml" line="7733"/>
-        <location filename="assets/main.qml" line="9397"/>
-        <location filename="assets/main.qml" line="9493"/>
-        <location filename="assets/main.qml" line="9545"/>
-        <location filename="assets/main.qml" line="9566"/>
-        <location filename="assets/main.qml" line="9586"/>
+        <location filename="assets/main.qml" line="7223"/>
+        <location filename="assets/main.qml" line="7748"/>
+        <location filename="assets/main.qml" line="7844"/>
+        <location filename="assets/main.qml" line="7896"/>
+        <location filename="assets/main.qml" line="7917"/>
+        <location filename="assets/main.qml" line="7937"/>
         <source>Cancel</source>
         <translation type="unfinished"></translation>
     </message>
@@ -554,7 +548,6 @@ If you don't know one, log it out from another app and change your password.</so
     <message>
         <location filename="assets/main.qml" line="1060"/>
         <location filename="assets/main.qml" line="1093"/>
-        <location filename="assets/main.qml" line="9154"/>
         <source>Loading...</source>
         <translation type="unfinished"></translation>
     </message>
@@ -582,7 +575,6 @@ If you don't know one, log it out from another app and change your password.</so
     <message>
         <location filename="assets/main.qml" line="1265"/>
         <location filename="assets/main.qml" line="4715"/>
-        <location filename="assets/main.qml" line="9343"/>
         <source>Profile</source>
         <translation type="unfinished"></translation>
     </message>
@@ -772,13 +764,11 @@ If you don't know one, log it out from another app and change your password.</so
     </message>
     <message>
         <location filename="assets/main.qml" line="1781"/>
-        <location filename="assets/main.qml" line="8400"/>
         <source>%1 KB</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="assets/main.qml" line="1781"/>
-        <location filename="assets/main.qml" line="8401"/>
         <source>%1 MB</source>
         <translation type="unfinished"></translation>
     </message>
@@ -795,8 +785,6 @@ If you don't know one, log it out from another app and change your password.</so
     <message>
         <location filename="assets/main.qml" line="1790"/>
         <location filename="assets/main.qml" line="5737"/>
-        <location filename="assets/main.qml" line="7849"/>
-        <location filename="assets/main.qml" line="9367"/>
         <source>Delete</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1088,7 +1076,6 @@ You need an invite code to sign up.</source>
         <location filename="assets/main.qml" line="2565"/>
         <location filename="assets/main.qml" line="2780"/>
         <location filename="assets/main.qml" line="3967"/>
-        <location filename="assets/main.qml" line="7837"/>
         <source>Try again</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1412,7 +1399,7 @@ Copy it off your phone soon: if you lose the phone, you lose the file with it. O
     </message>
     <message>
         <location filename="assets/main.qml" line="3424"/>
-        <location filename="assets/main.qml" line="9582"/>
+        <location filename="assets/main.qml" line="7933"/>
         <source>Recording  %1</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1446,7 +1433,7 @@ Copy it off your phone soon: if you lose the phone, you lose the file with it. O
         <location filename="assets/main.qml" line="3685"/>
         <location filename="assets/main.qml" line="4089"/>
         <location filename="assets/main.qml" line="5916"/>
-        <location filename="assets/main.qml" line="6691"/>
+        <location filename="assets/main.qml" line="6675"/>
         <source>Join Room</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1495,7 +1482,7 @@ Copy it off your phone soon: if you lose the phone, you lose the file with it. O
         <location filename="assets/main.qml" line="3865"/>
         <location filename="assets/main.qml" line="3978"/>
         <location filename="assets/main.qml" line="5922"/>
-        <location filename="assets/main.qml" line="6660"/>
+        <location filename="assets/main.qml" line="6644"/>
         <source>New Room</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1589,7 +1576,7 @@ If that doesn't help, log out and log in again. For your old messages you then n
     </message>
     <message>
         <location filename="assets/main.qml" line="4090"/>
-        <location filename="assets/main.qml" line="6694"/>
+        <location filename="assets/main.qml" line="6678"/>
         <source>Join %1?</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1746,7 +1733,7 @@ This phone has no recovery key for this account. Unless you have the key yoursel
     </message>
     <message>
         <location filename="assets/main.qml" line="4470"/>
-        <location filename="assets/main.qml" line="7676"/>
+        <location filename="assets/main.qml" line="7166"/>
         <source>Save</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1813,7 +1800,6 @@ This phone has no recovery key for this account. Unless you have the key yoursel
     </message>
     <message>
         <location filename="assets/main.qml" line="4578"/>
-        <location filename="assets/main.qml" line="9334"/>
         <source>Report</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1859,7 +1845,7 @@ This phone has no recovery key for this account. Unless you have the key yoursel
     </message>
     <message>
         <location filename="assets/main.qml" line="4791"/>
-        <location filename="assets/main.qml" line="9661"/>
+        <location filename="assets/main.qml" line="8012"/>
         <source>Send a message</source>
         <translation type="unfinished"></translation>
     </message>
@@ -2079,7 +2065,6 @@ Searched back to %1.</source>
     </message>
     <message>
         <location filename="assets/main.qml" line="5487"/>
-        <location filename="assets/main.qml" line="9389"/>
         <source>Unpin</source>
         <translation type="unfinished"></translation>
     </message>
@@ -2306,288 +2291,288 @@ The server can still see who is in the chat and when messages are sent.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="6608"/>
-        <location filename="assets/main.qml" line="6873"/>
+        <location filename="assets/main.qml" line="6593"/>
+        <location filename="assets/main.qml" line="6806"/>
         <source>yourself</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="6663"/>
+        <location filename="assets/main.qml" line="6647"/>
         <source>Join the room that replaces %1?</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="7131"/>
+        <location filename="assets/main.qml" line="6864"/>
         <source>Give them a moment before the next ping.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="assets/main.qml" line="7160"/>
+        <location filename="assets/main.qml" line="6893"/>
         <source>Only the first %1 photos were taken. Send the others after these.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="assets/main.qml" line="7066"/>
+        <source>Thread in %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="assets/main.qml" line="7066"/>
+        <source>Earlier in %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="assets/main.qml" line="7073"/>
+        <source>In a call: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="assets/main.qml" line="7221"/>
+        <source>React</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="assets/main.qml" line="7339"/>
+        <source>This message is not available.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="assets/main.qml" line="7533"/>
+        <source>The file could not be downloaded.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="assets/main.qml" line="7641"/>
+        <source>Tap to read what this means</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="assets/main.qml" line="7671"/>
+        <source>This room was replaced by a newer one</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="assets/main.qml" line="7678"/>
+        <source>Tap here to go to the new room</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="assets/main.qml" line="7678"/>
+        <source>It doesn't say where the new room is</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="assets/main.qml" line="7700"/>
+        <source>New in %1 threads</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="assets/main.qml" line="7700"/>
+        <source>New in thread</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="assets/main.qml" line="7740"/>
+        <source>More</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="assets/main.qml" line="7768"/>
+        <source>Preparing video...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="assets/main.qml" line="7799"/>
+        <source>File</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="assets/main.qml" line="7827"/>
+        <source>Replying to %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="assets/main.qml" line="7880"/>
+        <source>%1 photos</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="assets/main.qml" line="7888"/>
+        <source>Not sent yet. A caption goes with the first.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="assets/main.qml" line="7888"/>
+        <source>Not sent yet</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="assets/main.qml" line="7911"/>
+        <source>Editing message</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="assets/main.qml" line="8009"/>
+        <source>Add a caption (unencrypted)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="assets/main.qml" line="8009"/>
+        <source>Add a caption</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="assets/main.qml" line="8010"/>
+        <source>Send an encrypted message</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="assets/main.qml" line="8011"/>
+        <source>Send an unencrypted message</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="assets/main.qml" line="7274"/>
         <source>Today</source>
-        <translation type="unfinished"></translation>
+        <translation type="vanished"></translation>
     </message>
     <message>
         <location filename="assets/main.qml" line="7276"/>
         <source>January</source>
-        <translation type="unfinished"></translation>
+        <translation type="vanished"></translation>
     </message>
     <message>
         <location filename="assets/main.qml" line="7276"/>
         <source>February</source>
-        <translation type="unfinished"></translation>
+        <translation type="vanished"></translation>
     </message>
     <message>
         <location filename="assets/main.qml" line="7276"/>
         <source>March</source>
-        <translation type="unfinished"></translation>
+        <translation type="vanished"></translation>
     </message>
     <message>
         <location filename="assets/main.qml" line="7276"/>
         <source>April</source>
-        <translation type="unfinished"></translation>
+        <translation type="vanished"></translation>
     </message>
     <message>
         <location filename="assets/main.qml" line="7276"/>
         <source>June</source>
-        <translation type="unfinished"></translation>
+        <translation type="vanished"></translation>
     </message>
     <message>
         <location filename="assets/main.qml" line="7276"/>
         <source>July</source>
-        <translation type="unfinished"></translation>
+        <translation type="vanished"></translation>
     </message>
     <message>
         <location filename="assets/main.qml" line="7277"/>
         <source>August</source>
-        <translation type="unfinished"></translation>
+        <translation type="vanished"></translation>
     </message>
     <message>
         <location filename="assets/main.qml" line="7277"/>
         <source>September</source>
-        <translation type="unfinished"></translation>
+        <translation type="vanished"></translation>
     </message>
     <message>
         <location filename="assets/main.qml" line="7277"/>
         <source>October</source>
-        <translation type="unfinished"></translation>
+        <translation type="vanished"></translation>
     </message>
     <message>
         <location filename="assets/main.qml" line="7277"/>
         <source>November</source>
-        <translation type="unfinished"></translation>
+        <translation type="vanished"></translation>
     </message>
     <message>
         <location filename="assets/main.qml" line="7277"/>
         <source>December</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="assets/main.qml" line="7576"/>
-        <source>Thread in %1</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="assets/main.qml" line="7576"/>
-        <source>Earlier in %1</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="assets/main.qml" line="7583"/>
-        <source>In a call: %1</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="assets/main.qml" line="7731"/>
-        <source>React</source>
-        <translation type="unfinished"></translation>
+        <translation type="vanished"></translation>
     </message>
     <message>
         <location filename="assets/main.qml" line="7905"/>
         <source>Custom</source>
-        <translation type="unfinished"></translation>
+        <translation type="vanished"></translation>
     </message>
     <message>
         <location filename="assets/main.qml" line="8130"/>
         <location filename="assets/main.qml" line="8178"/>
         <source>Downloading...</source>
-        <translation type="unfinished"></translation>
+        <translation type="vanished"></translation>
     </message>
     <message>
         <location filename="assets/main.qml" line="8179"/>
         <source>Video  %1</source>
-        <translation type="unfinished"></translation>
+        <translation type="vanished"></translation>
     </message>
     <message>
         <location filename="assets/main.qml" line="8274"/>
         <source>In thread: %1</source>
-        <translation type="unfinished"></translation>
+        <translation type="vanished"></translation>
     </message>
     <message>
         <location filename="assets/main.qml" line="8274"/>
         <source>In thread</source>
-        <translation type="unfinished"></translation>
+        <translation type="vanished"></translation>
     </message>
     <message>
         <location filename="assets/main.qml" line="8390"/>
         <source>Now</source>
-        <translation type="unfinished"></translation>
+        <translation type="vanished"></translation>
     </message>
     <message>
         <location filename="assets/main.qml" line="8399"/>
         <source>%1 bytes</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="assets/main.qml" line="8463"/>
-        <source>The file could not be downloaded.</source>
-        <translation type="unfinished"></translation>
+        <translation type="vanished"></translation>
     </message>
     <message>
         <location filename="assets/main.qml" line="8630"/>
         <source>Edited</source>
-        <translation type="unfinished"></translation>
+        <translation type="vanished"></translation>
     </message>
     <message>
         <location filename="assets/main.qml" line="8654"/>
         <source>Edited  %1</source>
-        <translation type="unfinished"></translation>
+        <translation type="vanished"></translation>
     </message>
     <message>
         <location filename="assets/main.qml" line="8678"/>
         <location filename="assets/main.qml" line="8720"/>
         <source>Thread: %1 reply</source>
-        <translation type="unfinished"></translation>
+        <translation type="vanished"></translation>
     </message>
     <message>
         <location filename="assets/main.qml" line="8678"/>
         <location filename="assets/main.qml" line="8720"/>
         <source>Thread: %1 replies</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="assets/main.qml" line="8773"/>
-        <source>This message is not available.</source>
-        <translation type="unfinished"></translation>
+        <translation type="vanished"></translation>
     </message>
     <message>
         <location filename="assets/main.qml" line="9154"/>
         <source>Load older messages</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="assets/main.qml" line="9209"/>
-        <source>Tap to read what this means</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="assets/main.qml" line="9239"/>
-        <source>This room was replaced by a newer one</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="assets/main.qml" line="9246"/>
-        <source>Tap here to go to the new room</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="assets/main.qml" line="9246"/>
-        <source>It doesn't say where the new room is</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="assets/main.qml" line="9268"/>
-        <source>New in %1 threads</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="assets/main.qml" line="9268"/>
-        <source>New in thread</source>
-        <translation type="unfinished"></translation>
+        <translation type="vanished"></translation>
     </message>
     <message>
         <location filename="assets/main.qml" line="9309"/>
         <source>Reply</source>
-        <translation type="unfinished"></translation>
+        <translation type="vanished"></translation>
     </message>
     <message>
         <location filename="assets/main.qml" line="9319"/>
         <source>Thread</source>
-        <translation type="unfinished"></translation>
+        <translation type="vanished"></translation>
     </message>
     <message>
         <location filename="assets/main.qml" line="9358"/>
         <source>Edit</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="assets/main.qml" line="9381"/>
-        <source>More</source>
-        <translation type="unfinished"></translation>
+        <translation type="vanished"></translation>
     </message>
     <message>
         <location filename="assets/main.qml" line="9389"/>
         <source>Pin</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="assets/main.qml" line="9417"/>
-        <source>Preparing video...</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="assets/main.qml" line="9448"/>
-        <source>File</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="assets/main.qml" line="9476"/>
-        <source>Replying to %1</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="assets/main.qml" line="9529"/>
-        <source>%1 photos</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="assets/main.qml" line="9537"/>
-        <source>Not sent yet. A caption goes with the first.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="assets/main.qml" line="9537"/>
-        <source>Not sent yet</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="assets/main.qml" line="9560"/>
-        <source>Editing message</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="assets/main.qml" line="9658"/>
-        <source>Add a caption (unencrypted)</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="assets/main.qml" line="9658"/>
-        <source>Add a caption</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="assets/main.qml" line="9659"/>
-        <source>Send an encrypted message</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="assets/main.qml" line="9660"/>
-        <source>Send an unencrypted message</source>
-        <translation type="unfinished"></translation>
+        <translation type="vanished"></translation>
     </message>
     <message>
         <location filename="assets/main.qml" line="1606"/>
@@ -2600,7 +2585,7 @@ The server can still see who is in the chat and when messages are sent.</source>
     <message>
         <location filename="src/MatrixApi.cpp" line="81"/>
         <location filename="src/MatrixApi.cpp" line="92"/>
-        <location filename="src/MatrixApi.cpp" line="4888"/>
+        <location filename="src/MatrixApi.cpp" line="4891"/>
         <source>File</source>
         <translation type="unfinished"></translation>
     </message>
@@ -2615,1105 +2600,1105 @@ The server can still see who is in the chat and when messages are sent.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="864"/>
-        <location filename="src/MatrixApi.cpp" line="933"/>
-        <location filename="src/MatrixApi.cpp" line="1102"/>
+        <location filename="src/MatrixApi.cpp" line="867"/>
+        <location filename="src/MatrixApi.cpp" line="936"/>
+        <location filename="src/MatrixApi.cpp" line="1105"/>
         <source>Please log in first.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="868"/>
+        <location filename="src/MatrixApi.cpp" line="871"/>
         <source>That is not a valid recovery key. Please check it for typos.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="892"/>
+        <location filename="src/MatrixApi.cpp" line="895"/>
         <source>Your other device shared the key to your message backup.
 
 %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="937"/>
+        <location filename="src/MatrixApi.cpp" line="940"/>
         <source>Enter your recovery key first, under Restore encrypted messages.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="941"/>
+        <location filename="src/MatrixApi.cpp" line="944"/>
         <source>This device was not verified, because its key was made by an older, less secure version of the app. Log out, log in again and enter your recovery key to get a new one.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="986"/>
+        <location filename="src/MatrixApi.cpp" line="989"/>
         <source>This device was not verified: your account has no saved signing key. Set up recovery in Element first.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="990"/>
-        <location filename="src/MatrixApi.cpp" line="1025"/>
+        <location filename="src/MatrixApi.cpp" line="993"/>
+        <location filename="src/MatrixApi.cpp" line="1028"/>
         <source>This device was not verified: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="1005"/>
+        <location filename="src/MatrixApi.cpp" line="1008"/>
         <source>This device was not verified: your recovery key does not unlock your account's signing key.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="1034"/>
+        <location filename="src/MatrixApi.cpp" line="1037"/>
         <source>This device was not verified: the saved signing key is out of date. Reset recovery in Element, then try again.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="1049"/>
+        <location filename="src/MatrixApi.cpp" line="1052"/>
         <source>This device was not verified: the server does not have this phone's keys. Please try again in a minute.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="1057"/>
+        <location filename="src/MatrixApi.cpp" line="1060"/>
         <source>This device was not verified: signing failed.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="1085"/>
+        <location filename="src/MatrixApi.cpp" line="1088"/>
         <source>This device was not verified: the server rejected the signature.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="1088"/>
-        <location filename="src/MatrixApi.cpp" line="1315"/>
+        <location filename="src/MatrixApi.cpp" line="1091"/>
+        <location filename="src/MatrixApi.cpp" line="1318"/>
         <source>This device is now verified.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="1106"/>
+        <location filename="src/MatrixApi.cpp" line="1109"/>
         <source>This device can't be verified, because its key was made by an older, less secure version of the app. Log out and log in again to get a new one.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="1158"/>
+        <location filename="src/MatrixApi.cpp" line="1161"/>
         <source>Could not reach your other device: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="1181"/>
+        <location filename="src/MatrixApi.cpp" line="1184"/>
         <source>Could not look up your devices: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="1202"/>
-        <location filename="src/MatrixApi.cpp" line="1251"/>
+        <location filename="src/MatrixApi.cpp" line="1205"/>
+        <location filename="src/MatrixApi.cpp" line="1254"/>
         <source>this phone</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="1206"/>
+        <location filename="src/MatrixApi.cpp" line="1209"/>
         <source>a stand-in made by another app, not a real device</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="1208"/>
+        <location filename="src/MatrixApi.cpp" line="1211"/>
         <source>its keys are incomplete</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="1210"/>
+        <location filename="src/MatrixApi.cpp" line="1213"/>
         <source>its keys name another device</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="1212"/>
+        <location filename="src/MatrixApi.cpp" line="1215"/>
         <source>its keys have no valid signature</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="1248"/>
+        <location filename="src/MatrixApi.cpp" line="1251"/>
         <source>has not set up encryption</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="1251"/>
+        <location filename="src/MatrixApi.cpp" line="1254"/>
         <source>this phone, but the server does not have its keys</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="src/MatrixApi.cpp" line="1254"/>
-        <source>
-
-%1 (%2): %3</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="src/MatrixApi.cpp" line="1254"/>
-        <source>Unnamed device</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="src/MatrixApi.cpp" line="1256"/>
-        <source>None of your other devices can be used to verify this one. The server lists these for %1:%2</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="src/MatrixApi.cpp" line="1257"/>
         <source>
 
+%1 (%2): %3</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="src/MatrixApi.cpp" line="1257"/>
+        <source>Unnamed device</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="src/MatrixApi.cpp" line="1259"/>
+        <source>None of your other devices can be used to verify this one. The server lists these for %1:%2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="src/MatrixApi.cpp" line="1260"/>
+        <source>
+
 none</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="1317"/>
+        <location filename="src/MatrixApi.cpp" line="1320"/>
         <source>The devices match, but the other one did not sign this phone. Check that it is verified itself, and try again.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="1319"/>
+        <location filename="src/MatrixApi.cpp" line="1322"/>
         <source>
 
 Your other device did not share a backup key, so older messages may stay locked.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="1320"/>
+        <location filename="src/MatrixApi.cpp" line="1323"/>
         <source>
 
 Waiting for the key to your older messages...</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="1412"/>
+        <location filename="src/MatrixApi.cpp" line="1415"/>
         <source>Your account has no key backup</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="1412"/>
+        <location filename="src/MatrixApi.cpp" line="1415"/>
         <source>Waiting for the server</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="1418"/>
+        <location filename="src/MatrixApi.cpp" line="1421"/>
         <source>Your account has no key backup. Turn it on in Element first.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="1419"/>
+        <location filename="src/MatrixApi.cpp" line="1422"/>
         <source>Could not check for a key backup: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="1426"/>
+        <location filename="src/MatrixApi.cpp" line="1429"/>
         <source>The server sent an invalid reply. Please try again.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="1432"/>
+        <location filename="src/MatrixApi.cpp" line="1435"/>
         <source>This key backup uses an unsupported format.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="1441"/>
+        <location filename="src/MatrixApi.cpp" line="1444"/>
         <source>The recovery key does not fit the key backup</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="1449"/>
+        <location filename="src/MatrixApi.cpp" line="1452"/>
         <source>The recovery key provided is invalid.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="1476"/>
+        <location filename="src/MatrixApi.cpp" line="1479"/>
         <source>Could not reach secret storage. Please try again.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="1503"/>
+        <location filename="src/MatrixApi.cpp" line="1506"/>
         <source>This recovery key does not match your account's key backup.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="1535"/>
+        <location filename="src/MatrixApi.cpp" line="1538"/>
         <source>Could not download the key backup. Please try again.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="1632"/>
+        <location filename="src/MatrixApi.cpp" line="1635"/>
         <source>Imported %1 keys from backup</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="1634"/>
+        <location filename="src/MatrixApi.cpp" line="1637"/>
         <source>Imported %1 keys from backup.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="1636"/>
+        <location filename="src/MatrixApi.cpp" line="1639"/>
         <source>No keys could be imported from the backup.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="1638"/>
+        <location filename="src/MatrixApi.cpp" line="1641"/>
         <source>All backed up keys are already on this device.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="1639"/>
+        <location filename="src/MatrixApi.cpp" line="1642"/>
         <source>The key backup is empty.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="1676"/>
+        <location filename="src/MatrixApi.cpp" line="1679"/>
         <source>New message keys are only on this phone. Enter your recovery key to back them up.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="1677"/>
+        <location filename="src/MatrixApi.cpp" line="1680"/>
         <source>Key backup: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="1678"/>
+        <location filename="src/MatrixApi.cpp" line="1681"/>
         <source>Key backup: checking...</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="1680"/>
+        <location filename="src/MatrixApi.cpp" line="1683"/>
         <source>All message keys are backed up</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="1681"/>
+        <location filename="src/MatrixApi.cpp" line="1684"/>
         <source>%1 message key is waiting to be backed up</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="1682"/>
+        <location filename="src/MatrixApi.cpp" line="1685"/>
         <source>%1 message keys are waiting to be backed up</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="1711"/>
+        <location filename="src/MatrixApi.cpp" line="1714"/>
         <source>Encrypting the keys failed</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="1761"/>
+        <location filename="src/MatrixApi.cpp" line="1764"/>
         <source>The backup was replaced</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="1819"/>
+        <location filename="src/MatrixApi.cpp" line="1822"/>
         <source>Not logged in or encryption not initialized</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="1839"/>
+        <location filename="src/MatrixApi.cpp" line="1842"/>
         <source>Your account already has a key backup. Restore it with your recovery key instead.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="1843"/>
+        <location filename="src/MatrixApi.cpp" line="1846"/>
         <source>Could not check for an existing key backup: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="1849"/>
+        <location filename="src/MatrixApi.cpp" line="1852"/>
         <source>No secure random source available, cannot create a backup key.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="1854"/>
+        <location filename="src/MatrixApi.cpp" line="1857"/>
         <source>Failed to generate backup key</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="1886"/>
+        <location filename="src/MatrixApi.cpp" line="1889"/>
         <source>Failed to create key backup: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="1928"/>
+        <location filename="src/MatrixApi.cpp" line="1931"/>
         <source>Key backup created with %1 keys</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="1961"/>
+        <location filename="src/MatrixApi.cpp" line="1964"/>
         <source>The key backup was created, but not all keys could be uploaded: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="2219"/>
+        <location filename="src/MatrixApi.cpp" line="2222"/>
         <source>%1 is logged out on this phone, but the server could not be told. Remove this session on another device.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="2293"/>
-        <location filename="src/MatrixApi.cpp" line="2332"/>
+        <location filename="src/MatrixApi.cpp" line="2296"/>
+        <location filename="src/MatrixApi.cpp" line="2335"/>
         <source>Something is still being sent. Please try again in a moment.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="2375"/>
+        <location filename="src/MatrixApi.cpp" line="2378"/>
         <source>There is no Matrix server at %1. Please check the homeserver address.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="2386"/>
+        <location filename="src/MatrixApi.cpp" line="2389"/>
         <source>No access token in response</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="2398"/>
+        <location filename="src/MatrixApi.cpp" line="2401"/>
         <source>%1 is already logged in on this phone.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="2845"/>
+        <location filename="src/MatrixApi.cpp" line="2848"/>
         <source>Online</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="2847"/>
+        <location filename="src/MatrixApi.cpp" line="2850"/>
         <source>Away</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="2851"/>
+        <location filename="src/MatrixApi.cpp" line="2854"/>
         <source>just now</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="2852"/>
+        <location filename="src/MatrixApi.cpp" line="2855"/>
         <source>%1 min ago</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="2853"/>
+        <location filename="src/MatrixApi.cpp" line="2856"/>
         <source>%1 h ago</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="2854"/>
+        <location filename="src/MatrixApi.cpp" line="2857"/>
         <source>yesterday</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="2855"/>
+        <location filename="src/MatrixApi.cpp" line="2858"/>
         <source>%1 days ago</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="2856"/>
+        <location filename="src/MatrixApi.cpp" line="2859"/>
         <source>Last seen %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="2857"/>
+        <location filename="src/MatrixApi.cpp" line="2860"/>
         <source>%1, last seen %2</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="3057"/>
+        <location filename="src/MatrixApi.cpp" line="3060"/>
         <source>No connection. Your status is sent the next time the app starts.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="3058"/>
+        <location filename="src/MatrixApi.cpp" line="3061"/>
         <source>Your server didn't accept the status. Some have this turned off.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="3518"/>
+        <location filename="src/MatrixApi.cpp" line="3521"/>
         <source>Could not move the chat: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="3600"/>
+        <location filename="src/MatrixApi.cpp" line="3603"/>
         <source>Could not load who is blocked: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="3625"/>
+        <location filename="src/MatrixApi.cpp" line="3628"/>
         <source>Could not block them: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="3625"/>
+        <location filename="src/MatrixApi.cpp" line="3628"/>
         <source>Could not unblock them: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="3630"/>
+        <location filename="src/MatrixApi.cpp" line="3633"/>
         <source>Blocked %1.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="3630"/>
+        <location filename="src/MatrixApi.cpp" line="3633"/>
         <source>Unblocked %1.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="3653"/>
+        <location filename="src/MatrixApi.cpp" line="3656"/>
         <source>Sent to the admins of your server.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="3656"/>
+        <location filename="src/MatrixApi.cpp" line="3659"/>
         <source>Your server doesn't take reports about whole rooms. You can report single messages.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="3658"/>
+        <location filename="src/MatrixApi.cpp" line="3661"/>
         <source>Could not send the report: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="3768"/>
+        <location filename="src/MatrixApi.cpp" line="3771"/>
         <source>Could not delete the message: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="3849"/>
+        <location filename="src/MatrixApi.cpp" line="3852"/>
         <source>Could not react: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="3850"/>
+        <location filename="src/MatrixApi.cpp" line="3853"/>
         <source>Could not take back your reaction: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="4160"/>
-        <location filename="src/MatrixApi.cpp" line="4853"/>
-        <location filename="src/MatrixApi.cpp" line="9336"/>
-        <location filename="src/MatrixApi.cpp" line="9464"/>
+        <location filename="src/MatrixApi.cpp" line="4163"/>
+        <location filename="src/MatrixApi.cpp" line="4856"/>
+        <location filename="src/MatrixApi.cpp" line="9427"/>
+        <location filename="src/MatrixApi.cpp" line="9555"/>
         <source>You</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="src/MatrixApi.cpp" line="4393"/>
-        <location filename="src/MatrixApi.cpp" line="4485"/>
-        <location filename="src/MatrixApi.cpp" line="4953"/>
-        <location filename="src/MatrixApi.cpp" line="5136"/>
-        <location filename="src/MatrixApi.cpp" line="9337"/>
-        <location filename="src/MatrixApi.cpp" line="91"/>
-        <location filename="src/MatrixApi.cpp" line="4887"/>
-        <source>Photo</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="src/MatrixApi.cpp" line="4394"/>
-        <location filename="src/MatrixApi.cpp" line="4486"/>
-        <location filename="src/MatrixApi.cpp" line="9338"/>
-        <source>Video</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="src/MatrixApi.cpp" line="4395"/>
-        <location filename="src/MatrixApi.cpp" line="4487"/>
-        <location filename="src/MatrixApi.cpp" line="9339"/>
-        <source>File: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="src/MatrixApi.cpp" line="4396"/>
         <location filename="src/MatrixApi.cpp" line="4488"/>
-        <location filename="src/MatrixApi.cpp" line="9340"/>
-        <source>Voice message</source>
+        <location filename="src/MatrixApi.cpp" line="4956"/>
+        <location filename="src/MatrixApi.cpp" line="5139"/>
+        <location filename="src/MatrixApi.cpp" line="9428"/>
+        <location filename="src/MatrixApi.cpp" line="91"/>
+        <location filename="src/MatrixApi.cpp" line="4890"/>
+        <source>Photo</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="src/MatrixApi.cpp" line="4397"/>
+        <location filename="src/MatrixApi.cpp" line="4489"/>
+        <location filename="src/MatrixApi.cpp" line="9429"/>
+        <source>Video</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="src/MatrixApi.cpp" line="4398"/>
+        <location filename="src/MatrixApi.cpp" line="4490"/>
+        <location filename="src/MatrixApi.cpp" line="9430"/>
+        <source>File: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="src/MatrixApi.cpp" line="4399"/>
+        <location filename="src/MatrixApi.cpp" line="4491"/>
+        <location filename="src/MatrixApi.cpp" line="9431"/>
+        <source>Voice message</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="src/MatrixApi.cpp" line="4401"/>
         <source>You: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="4491"/>
+        <location filename="src/MatrixApi.cpp" line="4494"/>
         <source>%1 mentioned you: %2</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="4494"/>
+        <location filename="src/MatrixApi.cpp" line="4497"/>
         <source> (+%1 more)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="4517"/>
+        <location filename="src/MatrixApi.cpp" line="4520"/>
         <source>The session of %1 has expired. Please log in again.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="4856"/>
+        <location filename="src/MatrixApi.cpp" line="4859"/>
         <source>%1 joined</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="4858"/>
+        <location filename="src/MatrixApi.cpp" line="4861"/>
         <source>%1 left</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="4859"/>
+        <location filename="src/MatrixApi.cpp" line="4862"/>
         <source>%1 were removed</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="4860"/>
+        <location filename="src/MatrixApi.cpp" line="4863"/>
         <source>%1 was removed</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="4862"/>
+        <location filename="src/MatrixApi.cpp" line="4865"/>
         <source>%1 were banned</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="4863"/>
+        <location filename="src/MatrixApi.cpp" line="4866"/>
         <source>%1 was banned</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="4914"/>
+        <location filename="src/MatrixApi.cpp" line="4917"/>
         <source>Message deleted</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="4996"/>
-        <location filename="src/MatrixApi.cpp" line="5012"/>
+        <location filename="src/MatrixApi.cpp" line="4999"/>
+        <location filename="src/MatrixApi.cpp" line="5015"/>
         <source> Encrypted message (no key yet)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="5828"/>
-        <source>%1 and %2 other</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="src/MatrixApi.cpp" line="5829"/>
-        <source>%1 and %2 others</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="src/MatrixApi.cpp" line="6052"/>
+        <location filename="src/MatrixApi.cpp" line="6066"/>
         <source>Not encrypted</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="6061"/>
+        <location filename="src/MatrixApi.cpp" line="6075"/>
         <source>Unverified device</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="6062"/>
+        <location filename="src/MatrixApi.cpp" line="6076"/>
         <source>Unknown device</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="6114"/>
+        <location filename="src/MatrixApi.cpp" line="6128"/>
         <source>%1 (%2)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="6116"/>
+        <location filename="src/MatrixApi.cpp" line="6130"/>
         <source>and %1 more</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="6119"/>
+        <location filename="src/MatrixApi.cpp" line="6133"/>
         <source> and %1 other</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="6120"/>
+        <location filename="src/MatrixApi.cpp" line="6134"/>
         <source> and %1 others</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="6123"/>
+        <location filename="src/MatrixApi.cpp" line="6137"/>
         <source>New signing key: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="6124"/>
+        <location filename="src/MatrixApi.cpp" line="6138"/>
         <source>The key that proves who they are has changed. Most often they reset the encryption of their account. It could also be someone pretending to be them, so if it matters, ask them in another way, such as by phone. Your messages are still sent.
 
 %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="6126"/>
+        <location filename="src/MatrixApi.cpp" line="6140"/>
         <source>%1 can't read new messages from you</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="6127"/>
+        <location filename="src/MatrixApi.cpp" line="6141"/>
         <source>None of their devices are verified, so this phone doesn't give them the keys. They can verify a device in their app. In the settings, under Security, you can choose to send to unverified devices as well.
 
 %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="6155"/>
+        <location filename="src/MatrixApi.cpp" line="6169"/>
         <source>%1 device. They haven't set up verification.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="6156"/>
+        <location filename="src/MatrixApi.cpp" line="6170"/>
         <source>%1 devices. They haven't set up verification.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="6157"/>
+        <location filename="src/MatrixApi.cpp" line="6171"/>
         <source>%1 verified device</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="6158"/>
+        <location filename="src/MatrixApi.cpp" line="6172"/>
         <source>%1 verified devices</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="6160"/>
+        <location filename="src/MatrixApi.cpp" line="6174"/>
         <source>, %1 unverified without the keys to your new messages</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="6161"/>
+        <location filename="src/MatrixApi.cpp" line="6175"/>
         <source>, %1 unverified</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="6355"/>
+        <location filename="src/MatrixApi.cpp" line="6370"/>
         <source>Could not load your profile: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="6378"/>
+        <location filename="src/MatrixApi.cpp" line="6393"/>
         <source>Something is still being saved. Please try again in a moment.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="6420"/>
+        <location filename="src/MatrixApi.cpp" line="6435"/>
         <source>This picture could not be used. Please try another one.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="6445"/>
+        <location filename="src/MatrixApi.cpp" line="6460"/>
         <source>Could not upload the picture: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="6460"/>
+        <location filename="src/MatrixApi.cpp" line="6475"/>
         <source>Could not load your usual look: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="6500"/>
+        <location filename="src/MatrixApi.cpp" line="6515"/>
         <source>Could not change your look here: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="6502"/>
+        <location filename="src/MatrixApi.cpp" line="6517"/>
         <source>you are not in this room.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="6522"/>
+        <location filename="src/MatrixApi.cpp" line="6537"/>
         <source>Could not save: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="6621"/>
+        <location filename="src/MatrixApi.cpp" line="6636"/>
         <source>Could not load the pinned messages: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="6648"/>
+        <location filename="src/MatrixApi.cpp" line="6663"/>
         <source>Could not pin the message: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="6649"/>
+        <location filename="src/MatrixApi.cpp" line="6664"/>
         <source>Could not unpin the message: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="6650"/>
+        <location filename="src/MatrixApi.cpp" line="6665"/>
         <source>you are not allowed to in this room.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="6679"/>
+        <location filename="src/MatrixApi.cpp" line="6694"/>
         <source>This room was replaced by a newer one</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="6869"/>
+        <location filename="src/MatrixApi.cpp" line="6884"/>
         <source>Could not load all rooms: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="6878"/>
+        <location filename="src/MatrixApi.cpp" line="6893"/>
         <source>This space is very large, so only some of its rooms are shown.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="6914"/>
-        <location filename="src/MatrixApi.cpp" line="8647"/>
+        <location filename="src/MatrixApi.cpp" line="6929"/>
+        <location filename="src/MatrixApi.cpp" line="8738"/>
         <source>Unnamed room</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="6933"/>
+        <location filename="src/MatrixApi.cpp" line="6948"/>
         <source>There are no other rooms that you can see in this space.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="7037"/>
+        <location filename="src/MatrixApi.cpp" line="7006"/>
+        <source>%1 and %2 other</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="src/MatrixApi.cpp" line="7007"/>
+        <source>%1 and %2 others</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="src/MatrixApi.cpp" line="7128"/>
         <source>The message could not be encrypted, so it was not sent.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="7090"/>
+        <location filename="src/MatrixApi.cpp" line="7181"/>
         <source>No connection. Please try again when you are online.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="7256"/>
+        <location filename="src/MatrixApi.cpp" line="7347"/>
         <source>Could not check whether this room is encrypted, so nothing was sent: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="7269"/>
+        <location filename="src/MatrixApi.cpp" line="7360"/>
         <source>Encryption is not set up on this device, so the message was not sent.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="7357"/>
+        <location filename="src/MatrixApi.cpp" line="7448"/>
         <source>Could not load the room's members, so the message was not sent: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="7388"/>
+        <location filename="src/MatrixApi.cpp" line="7479"/>
         <source>Could not load encryption keys, so the message was not sent: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="7433"/>
+        <location filename="src/MatrixApi.cpp" line="7524"/>
         <source>Could not set up encryption, so the message was not sent: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="7509"/>
+        <location filename="src/MatrixApi.cpp" line="7600"/>
         <source>Could not create an encryption key, so the message was not sent.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="7596"/>
+        <location filename="src/MatrixApi.cpp" line="7687"/>
         <source>Could not share the encryption key, so the message was not sent: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="8060"/>
+        <location filename="src/MatrixApi.cpp" line="8151"/>
         <source>This PIN has an account already. Go back and log in with it. If it isn't yours, ask whoever invited you.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="8062"/>
+        <location filename="src/MatrixApi.cpp" line="8153"/>
         <source>This invite code is not right, or it has been used up. Capitals matter.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="8064"/>
+        <location filename="src/MatrixApi.cpp" line="8155"/>
         <source>Too many tries. Please wait a few minutes.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="8066"/>
+        <location filename="src/MatrixApi.cpp" line="8157"/>
         <source>New accounts are not possible at the moment.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="8068"/>
+        <location filename="src/MatrixApi.cpp" line="8159"/>
         <source>Could not reach pingberry.online. Check your connection and try again.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="8072"/>
+        <location filename="src/MatrixApi.cpp" line="8163"/>
         <source>Something went wrong at pingberry.online. Please try again later.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="8090"/>
+        <location filename="src/MatrixApi.cpp" line="8181"/>
         <source>Your address:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="8091"/>
+        <location filename="src/MatrixApi.cpp" line="8182"/>
         <source>Recovery key. It opens your encrypted messages on a new phone or in another app:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="8093"/>
+        <location filename="src/MatrixApi.cpp" line="8184"/>
         <source>Keep this file somewhere other than your phone, and show it to nobody. Whoever has it can read your messages. Pingberry never asks for it in a chat.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="8111"/>
+        <location filename="src/MatrixApi.cpp" line="8202"/>
         <source>This is only possible for a new account.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="8160"/>
-        <location filename="src/MatrixApi.cpp" line="8345"/>
-        <location filename="src/MatrixApi.cpp" line="8459"/>
+        <location filename="src/MatrixApi.cpp" line="8251"/>
+        <location filename="src/MatrixApi.cpp" line="8436"/>
+        <location filename="src/MatrixApi.cpp" line="8550"/>
         <source>Could not reach the server: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="8166"/>
+        <location filename="src/MatrixApi.cpp" line="8257"/>
         <source>Another app has set up recovery for this account already.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="8177"/>
+        <location filename="src/MatrixApi.cpp" line="8268"/>
         <source>No secure random source available, so no recovery key can be made.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="8183"/>
-        <location filename="src/MatrixApi.cpp" line="8202"/>
+        <location filename="src/MatrixApi.cpp" line="8274"/>
+        <location filename="src/MatrixApi.cpp" line="8293"/>
         <source>The recovery key could not be made.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="8283"/>
+        <location filename="src/MatrixApi.cpp" line="8374"/>
         <source>The server did not take the keys: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="8320"/>
-        <location filename="src/MatrixApi.cpp" line="8420"/>
-        <location filename="src/MatrixApi.cpp" line="9699"/>
+        <location filename="src/MatrixApi.cpp" line="8411"/>
+        <location filename="src/MatrixApi.cpp" line="8511"/>
+        <location filename="src/MatrixApi.cpp" line="9790"/>
         <source>That is not a valid address. It should look like @name:example.org</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="8324"/>
+        <location filename="src/MatrixApi.cpp" line="8415"/>
         <source>That is your own address. You are in the room anyway.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="8341"/>
-        <location filename="src/MatrixApi.cpp" line="8455"/>
+        <location filename="src/MatrixApi.cpp" line="8432"/>
+        <location filename="src/MatrixApi.cpp" line="8546"/>
         <source>There is no user %1.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="8356"/>
-        <location filename="src/MatrixApi.cpp" line="8413"/>
-        <location filename="src/MatrixApi.cpp" line="8546"/>
+        <location filename="src/MatrixApi.cpp" line="8447"/>
+        <location filename="src/MatrixApi.cpp" line="8504"/>
+        <location filename="src/MatrixApi.cpp" line="8637"/>
         <source>Still working on the last one. Please wait a moment.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="8400"/>
+        <location filename="src/MatrixApi.cpp" line="8491"/>
         <source>Could not create the room: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="8424"/>
+        <location filename="src/MatrixApi.cpp" line="8515"/>
         <source>That is your own address.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="8490"/>
+        <location filename="src/MatrixApi.cpp" line="8581"/>
         <source>Could not start the chat: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="8556"/>
+        <location filename="src/MatrixApi.cpp" line="8647"/>
         <source>That is not a valid address. It should look like #room:example.org</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="8585"/>
+        <location filename="src/MatrixApi.cpp" line="8676"/>
         <source>Could not join: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="8647"/>
+        <location filename="src/MatrixApi.cpp" line="8738"/>
         <source>Unnamed space</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="8652"/>
+        <location filename="src/MatrixApi.cpp" line="8743"/>
         <source>%1 invited you</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="8728"/>
+        <location filename="src/MatrixApi.cpp" line="8819"/>
         <source>Could not accept the invite: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="8773"/>
+        <location filename="src/MatrixApi.cpp" line="8864"/>
         <source>Could not decline the invite: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="8802"/>
+        <location filename="src/MatrixApi.cpp" line="8893"/>
         <source>Could not leave the chat: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="8841"/>
+        <location filename="src/MatrixApi.cpp" line="8932"/>
         <source>The server says you are not in this chat.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="8900"/>
+        <location filename="src/MatrixApi.cpp" line="8991"/>
         <source>You were removed from %1.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="9015"/>
+        <location filename="src/MatrixApi.cpp" line="9106"/>
         <source>Search failed: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="9041"/>
+        <location filename="src/MatrixApi.cpp" line="9132"/>
         <source>%1 members, %2</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="9045"/>
+        <location filename="src/MatrixApi.cpp" line="9136"/>
         <source>Nothing found on your server.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="9141"/>
-        <location filename="src/MatrixApi.cpp" line="9542"/>
+        <location filename="src/MatrixApi.cpp" line="9232"/>
+        <location filename="src/MatrixApi.cpp" line="9633"/>
         <source>Could not load older messages: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="9150"/>
-        <location filename="src/MatrixApi.cpp" line="9553"/>
+        <location filename="src/MatrixApi.cpp" line="9241"/>
+        <location filename="src/MatrixApi.cpp" line="9644"/>
         <source>Could not load older messages.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="9232"/>
+        <location filename="src/MatrixApi.cpp" line="9323"/>
         <source>Failed to fetch messages: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="9246"/>
+        <location filename="src/MatrixApi.cpp" line="9337"/>
         <source>Failed to parse messages response</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="9324"/>
+        <location filename="src/MatrixApi.cpp" line="9415"/>
         <source>Message not available</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="9325"/>
+        <location filename="src/MatrixApi.cpp" line="9416"/>
         <source>Loading...</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="9333"/>
+        <location filename="src/MatrixApi.cpp" line="9424"/>
         <source>Message from someone you blocked</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="9588"/>
+        <location filename="src/MatrixApi.cpp" line="9679"/>
         <source>Could not load the members: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="9604"/>
+        <location filename="src/MatrixApi.cpp" line="9695"/>
         <source>Admin</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="9604"/>
+        <location filename="src/MatrixApi.cpp" line="9695"/>
         <source>Moderator</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="9687"/>
+        <location filename="src/MatrixApi.cpp" line="9778"/>
         <source>Could not change the notifications of this chat: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="9720"/>
+        <location filename="src/MatrixApi.cpp" line="9811"/>
         <source>Could not invite %1: %2</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="9793"/>
+        <location filename="src/MatrixApi.cpp" line="9884"/>
         <source>%1 people are typing...</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="9795"/>
+        <location filename="src/MatrixApi.cpp" line="9886"/>
         <source>%1 and %2 are typing...</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="9797"/>
+        <location filename="src/MatrixApi.cpp" line="9888"/>
         <source>%1 is typing...</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="9943"/>
+        <location filename="src/MatrixApi.cpp" line="10034"/>
         <source>This file is too large. It has %1 MB, and up to %2 MB can be sent.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="9987"/>
+        <location filename="src/MatrixApi.cpp" line="10078"/>
         <source>Could not read the file.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="9998"/>
+        <location filename="src/MatrixApi.cpp" line="10089"/>
         <source>The location and camera data could not be removed from this photo, so it was not sent. You can turn that off in Settings, Chats and privacy.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="10021"/>
-        <location filename="src/MatrixApi.cpp" line="10143"/>
+        <location filename="src/MatrixApi.cpp" line="10112"/>
+        <location filename="src/MatrixApi.cpp" line="10234"/>
         <source>Could not encrypt the attachment, so it was not sent.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="10120"/>
+        <location filename="src/MatrixApi.cpp" line="10211"/>
         <source>Could not read the recording.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="10333"/>
+        <location filename="src/MatrixApi.cpp" line="10424"/>
         <source>Your server does not accept files of this size.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="10334"/>
+        <location filename="src/MatrixApi.cpp" line="10425"/>
         <source>Could not upload the file: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="10343"/>
+        <location filename="src/MatrixApi.cpp" line="10434"/>
         <source>Could not upload the file: the server sent an invalid reply.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="10480"/>
+        <location filename="src/MatrixApi.cpp" line="10571"/>
         <source>Failed to send message: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="10556"/>
+        <location filename="src/MatrixApi.cpp" line="10647"/>
         <source>The app could not confirm that it is really talking to %1, so it did not connect.
 
 Check that your phone's date is right, or try another network.
@@ -3722,12 +3707,12 @@ Reason: %2</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="10584"/>
+        <location filename="src/MatrixApi.cpp" line="10675"/>
         <source>Could not open backup file: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/MatrixApi.cpp" line="10604"/>
+        <location filename="src/MatrixApi.cpp" line="10695"/>
         <source>Manual backup file import is not yet supported. Please use the cloud backup restore with your recovery key instead.</source>
         <translation type="unfinished"></translation>
     </message>
@@ -3735,100 +3720,330 @@ Reason: %2</source>
 <context>
     <name>MatrixClient</name>
     <message>
-        <location filename="src/MatrixClient.cpp" line="193"/>
+        <location filename="src/MatrixClient.cpp" line="201"/>
         <source>This photo is on your phone already.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/MatrixClient.cpp" line="208"/>
+        <location filename="src/MatrixClient.cpp" line="216"/>
         <source>The photo could not be saved. Is there enough space on the phone?</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/MatrixClient.cpp" line="210"/>
+        <location filename="src/MatrixClient.cpp" line="218"/>
         <source>Saved in Photos, Pingberry.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/MatrixClient.cpp" line="224"/>
+        <location filename="src/MatrixClient.cpp" line="232"/>
         <source>Saved in Downloads, Pingberry, as pingberry-log.txt.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/MatrixClient.cpp" line="226"/>
+        <location filename="src/MatrixClient.cpp" line="234"/>
         <source>The log could not be saved: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/MatrixClient.cpp" line="250"/>
+        <location filename="src/MatrixClient.cpp" line="258"/>
         <source>The file could not be saved. Is there enough space on the phone?</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/MatrixClient.cpp" line="260"/>
-        <location filename="src/MatrixClient.cpp" line="276"/>
+        <location filename="src/MatrixClient.cpp" line="268"/>
+        <location filename="src/MatrixClient.cpp" line="284"/>
         <source>The file is saved in Downloads, Pingberry, but could not be opened.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/MatrixClient.cpp" line="275"/>
+        <location filename="src/MatrixClient.cpp" line="283"/>
         <source>No app on this phone can open this kind of file. It is saved in Downloads, Pingberry.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/MatrixClient.cpp" line="318"/>
+        <location filename="src/MatrixClient.cpp" line="326"/>
         <source>The licenses could not be read. The app's own is at gnu.org/licenses/gpl-3.0.html</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/MatrixClient.cpp" line="361"/>
+        <location filename="src/MatrixClient.cpp" line="369"/>
         <source>%1 (to %2)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/MatrixClient.cpp" line="571"/>
+        <location filename="src/MatrixClient.cpp" line="579"/>
         <source>Incoming video call</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/MatrixClient.cpp" line="571"/>
+        <location filename="src/MatrixClient.cpp" line="579"/>
         <source>Incoming call</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/MatrixClient.cpp" line="573"/>
+        <location filename="src/MatrixClient.cpp" line="581"/>
         <source>Calling...</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/MatrixClient.cpp" line="575"/>
+        <location filename="src/MatrixClient.cpp" line="583"/>
         <source>Call</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/MatrixClient.cpp" line="578"/>
+        <location filename="src/MatrixClient.cpp" line="586"/>
         <source>Missed call from %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/MatrixClient.cpp" line="584"/>
+        <location filename="src/MatrixClient.cpp" line="592"/>
         <source>%1 unread
 %2 invites</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/MatrixClient.cpp" line="586"/>
+        <location filename="src/MatrixClient.cpp" line="594"/>
         <source>%1 unread</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/MatrixClient.cpp" line="588"/>
+        <location filename="src/MatrixClient.cpp" line="596"/>
         <source>%1 invites</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/MatrixClient.cpp" line="590"/>
+        <location filename="src/MatrixClient.cpp" line="598"/>
         <source>No new messages</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>MessageItem</name>
+    <message>
+        <location filename="assets/MessageItem.qml" line="163"/>
+        <source>Reply</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="assets/MessageItem.qml" line="169"/>
+        <source>React</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="assets/MessageItem.qml" line="174"/>
+        <source>Thread</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="assets/MessageItem.qml" line="180"/>
+        <source>Copy</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="assets/MessageItem.qml" line="186"/>
+        <source>Edit</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="assets/MessageItem.qml" line="192"/>
+        <source>Unpin</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="assets/MessageItem.qml" line="192"/>
+        <source>Pin</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="assets/MessageItem.qml" line="197"/>
+        <source>Profile</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="assets/MessageItem.qml" line="203"/>
+        <source>Report</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="assets/MessageItem.qml" line="209"/>
+        <location filename="assets/MessageItem.qml" line="419"/>
+        <source>Delete</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="assets/MessageItem.qml" line="261"/>
+        <source>Photo</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="assets/MessageItem.qml" line="305"/>
+        <location filename="assets/MessageItem.qml" line="351"/>
+        <source>Downloading...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="assets/MessageItem.qml" line="351"/>
+        <source>Video  %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="assets/MessageItem.qml" line="390"/>
+        <source>Voice message</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="assets/MessageItem.qml" line="407"/>
+        <source>Try again</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="assets/MessageItem.qml" line="463"/>
+        <source>Custom</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="assets/MessageItem.qml" line="644"/>
+        <source>Edited</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="assets/MessageItem.qml" line="666"/>
+        <source>Edited  %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="assets/MessageItem.qml" line="714"/>
+        <location filename="assets/MessageItem.qml" line="754"/>
+        <source>Thread: %1 reply</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="assets/MessageItem.qml" line="714"/>
+        <location filename="assets/MessageItem.qml" line="754"/>
+        <source>Thread: %1 replies</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>MessageList</name>
+    <message>
+        <location filename="assets/MessageList.qml" line="110"/>
+        <source>Loading...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="assets/MessageList.qml" line="110"/>
+        <source>Load older messages</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="assets/MessageList.qml" line="318"/>
+        <source>Now</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="assets/MessageList.qml" line="322"/>
+        <source> PM</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="assets/MessageList.qml" line="322"/>
+        <source> AM</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="assets/MessageList.qml" line="327"/>
+        <source>%1 bytes</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="assets/MessageList.qml" line="328"/>
+        <source>%1 KB</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="assets/MessageList.qml" line="329"/>
+        <source>%1 MB</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="assets/MessageList.qml" line="336"/>
+        <source>Today</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="assets/MessageList.qml" line="337"/>
+        <source>Yesterday</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="assets/MessageList.qml" line="338"/>
+        <source>January</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="assets/MessageList.qml" line="338"/>
+        <source>February</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="assets/MessageList.qml" line="338"/>
+        <source>March</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="assets/MessageList.qml" line="338"/>
+        <source>April</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="assets/MessageList.qml" line="338"/>
+        <source>May</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="assets/MessageList.qml" line="338"/>
+        <source>June</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="assets/MessageList.qml" line="338"/>
+        <source>July</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="assets/MessageList.qml" line="339"/>
+        <source>August</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="assets/MessageList.qml" line="339"/>
+        <source>September</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="assets/MessageList.qml" line="339"/>
+        <source>October</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="assets/MessageList.qml" line="339"/>
+        <source>November</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="assets/MessageList.qml" line="339"/>
+        <source>December</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="assets/MessageList.qml" line="431"/>
+        <source>In thread: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="assets/MessageList.qml" line="431"/>
+        <source>In thread</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -3863,24 +4078,24 @@ Reason: %2</source>
 <context>
     <name>RoomCall</name>
     <message>
-        <location filename="src/RoomCall.cpp" line="99"/>
-        <location filename="src/RoomCall.cpp" line="176"/>
-        <location filename="src/RoomCall.cpp" line="216"/>
+        <location filename="src/RoomCall.cpp" line="100"/>
+        <location filename="src/RoomCall.cpp" line="177"/>
+        <location filename="src/RoomCall.cpp" line="217"/>
         <source>The call could not be set up.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/RoomCall.cpp" line="166"/>
+        <location filename="src/RoomCall.cpp" line="167"/>
         <source>Your server has nothing for calls with several people.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/RoomCall.cpp" line="192"/>
+        <location filename="src/RoomCall.cpp" line="193"/>
         <source>The server for calls did not let us in.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/RoomCall.cpp" line="216"/>
+        <location filename="src/RoomCall.cpp" line="217"/>
         <source>You are not allowed to join calls in this chat.</source>
         <translation type="unfinished"></translation>
     </message>

@@ -32,6 +32,7 @@
 #include <bb/cascades/Window>
 #include <bb/device/DisplayInfo>
 #include <bb/device/HardwareInfo>
+#include <bb/system/Clipboard>
 #include <bb/system/InvokeReplyError>
 #include <bb/system/InvokeRequest>
 #include <bb/system/InvokeTargetReply>
@@ -152,6 +153,13 @@ static bool sameFile(const QString &a, const QString &b)
         if (first.read(65536) != second.read(65536)) return false;
     }
     return true;
+}
+
+void MatrixClient::copyText(const QString &text)
+{
+    bb::system::Clipboard clipboard;
+    clipboard.clear();
+    clipboard.insert("text/plain", text.toUtf8());
 }
 
 void MatrixClient::wait(int ms, const QString &what)

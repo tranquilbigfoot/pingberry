@@ -6468,17 +6468,6 @@ TabbedPane {
                 property variant ownMetaColor: Color.create(dark ? chatBackground.metaDark : chatBackground.metaLight)
 
                 property bool nativeStyle: rootPane.nativeStyle
-                onNativeStyleChanged: {
-                    if (!isPopulated) return;
-                    // The rest follows by itself, but reactions and readers have another place
-                    for (var i = 0; i < messageContainer.count(); i++) {
-                        var bubble = messageContainer.at(i);
-                        if (!bubble.sender) continue;
-                        bubble.showReactions(matrixApi.reactions(roomId, bubble.eventId));
-                        bubble.showReaders();
-                    }
-                }
-
                 property bool compact: rootPane.compact
                 property real faceSize: compact ? 64 : 84
                 property real cardPadding: compact ? 12 : 16 // also next to the picture
@@ -6487,38 +6476,34 @@ TabbedPane {
                 // On a card it is next to the picture of who wrote it
                 property real contentWidth: nativeStyle ? cardWidth - faceSize - 3 * cardPadding : bubbleWidth - 40
 
-                // Names have colors when more than one other person writes here.
-                // That includes people who have since left the room.
-                property bool groupChat: false
-                property bool severalSenders: false
-                property string otherSender: ""
-                property bool showNames: groupChat || severalSenders
-
                 // The message that is being reacted to, while the picker is open
                 property string reactTo: ""
 
-                property bool reactOwn: false   // it is ours, so it can be deleted
-                property bool reactText: false  // and edited
-                property bool reactPinned: false
                 property int pinCount: 0        // pinned messages of the room
                 property bool canCall: false    // one other person
                 property string inCall: ""      // who is in the call of this chat now
 
                 function pickReaction(eventId) {
-                    if (eventId === "") return; // not sent yet
-                    var bubble = findBubble(eventId);
-                    if (!bubble || bubble.msgType === "m.deleted") return;
-                    reactOwn = bubble.isOwn;
-                    reactText = bubble.isOwn && bubble.msgType === "m.text";
-                    reactPinned = matrixApi.isPinned(roomId, eventId);
                     reactTo = eventId;
                 }
 
-                function findBubble(eventId) {
-                    for (var i = messageContainer.count() - 1; i >= 0; i--) {
-                        if (messageContainer.at(i).eventId === eventId) return messageContainer.at(i);
-                    }
-                    return null;
+                // For the messages, see MessageList.qml
+                function showPerson(userId) {
+                    personPage.show(roomId, userId, "");
+                }
+
+                function showReaders(eventId) {
+                    readersPage.show(roomId, eventId);
+                }
+
+                function askReport(eventId) {
+                    reportPrompt.ask(roomId, eventId);
+                }
+
+                function askDelete(eventId) {
+                    deleteDialog.roomId = roomId;
+                    deleteDialog.eventId = eventId;
+                    deleteDialog.show();
                 }
 
                 // The message being edited. What was typed before comes back after it.
@@ -6526,12 +6511,12 @@ TabbedPane {
                 property string draftBefore: ""
 
                 function startEdit(eventId) {
-                    var bubble = findBubble(eventId);
-                    if (!bubble) return;
+                    var message = timeline.find(eventId);
+                    if (!message) return;
                     replyingTo = "";
                     if (editing === "") draftBefore = draft;
                     editing = eventId;
-                    setDraft(bubble.body, bubble.body.length);
+                    setDraft(message.body, message.body.length);
                     messageField.requestFocus();
                 }
 
@@ -6555,14 +6540,14 @@ TabbedPane {
                 function toggleEmoji() {
                     reactTo = "";
                     attaching = false;
-                    var atEnd = nearEnd();
+                    var atEnd = timeline.atNewest();
                     emojiOpen = !emojiOpen;
                     if (emojiOpen && !emojiPanel) {
                         var made = emojiPanelDef.createObject();
                         emojiPlace.add(made);
                         emojiPanel = made;
                     }
-                    if (emojiOpen && atEnd) pinToEnd(); // it would cover the newest messages
+                    if (emojiOpen && atEnd) timeline.scrollToNewest(false); // it would cover the newest messages
                     // At 0 with text behind it, the place was most likely lost
                     if (typedAt <= 0 || typedAt > draft.length) typedAt = draft.length;
                     goOnWriting();
@@ -6625,7 +6610,6 @@ TabbedPane {
                 // The message to show, if this page is about an old part of the chat. Nothing
                 // new appears there, and nothing can be written.
                 property string aroundId: ""
-                property bool fillingAround: false
 
                 // The room was replaced by a newer one
                 property bool replaced: false
@@ -6769,59 +6753,9 @@ TabbedPane {
                 }
 
                 property bool loadingAround: false
-                property string jumpingTo: ""
-                property int jumpTries: 0
 
-                // Scroll to a message, or open it on a page of its own
                 function jumpTo(eventId) {
-                    var filled = false;
-                    var waiting = morePending ? pendingOlder : [];
-                    for (var i = 0; i < waiting.length; i++) {
-                        if (waiting[i].eventId !== eventId) continue;
-                        unpin();
-                        while (morePending && !findBubble(eventId)) fillMore();
-                        filled = true;
-                        break;
-                    }
-                    if (filled && findBubble(eventId)) {
-                        jumpingTo = eventId;
-                        jumpTries = 0;
-                        accountService.wait(500, "jump " + eventId); // once the page has settled
-                        return;
-                    }
-                    if (!findBubble(eventId)) {
-                        rootPane.openAround(chatPage, eventId);
-                        return;
-                    }
-                    jumpingTo = eventId;
-                    jumpTries = 0;
-                    tryJump();
-                }
-
-                function tryJump() {
-                    var bubble = findBubble(jumpingTo);
-                    if (!bubble) {
-                        jumpingTo = "";
-                        return;
-                    }
-                    var top = bubble.top();
-                    // A new page has no positions yet
-                    if (top <= 0 && messageContainer.indexOf(bubble) > 0 && jumpTries < 10) {
-                        jumpTries++;
-                        accountService.wait(200, "jump " + jumpingTo);
-                        return;
-                    }
-                    unpin();
-                    chatScrollView.scrollToPoint(0, Math.max(0, messagesPlace.layoutFrame.y + top - 160), ScrollAnimation.Smooth);
-                    bubble.flash();
-                    jumpingTo = "";
-                }
-
-                function belongs(m) {
-                    if (aroundId !== "") return fillingAround;
-                    // Answers in a thread only appear there
-                    if (threadId === "") return !m.threadRoot;
-                    return m.eventId === threadId || m.threadRoot === threadId;
+                    timeline.jumpTo(eventId);
                 }
 
                 // Threads with something new, the newest last: root and eventId. They are named
@@ -6854,8 +6788,7 @@ TabbedPane {
                     loadDraft();
                     encryption = matrixApi.roomEncryption(roomId);
                     typing = matrixApi.typingText(roomId);
-                    addBubbles(matrixApi.threadMessages(roomId, threadId), false);
-                    showFailed();
+                    timeline.start(matrixApi.threadMessages(roomId, threadId));
                     matrixApi.loadThread(roomId, threadId);
                 }
 
@@ -6866,13 +6799,13 @@ TabbedPane {
                 property string replyText: ""
 
                 function startReply(eventId) {
-                    var bubble = findBubble(eventId);
-                    if (!bubble) return;
+                    var message = timeline.find(eventId);
+                    if (!message) return;
                     if (editing !== "") endEdit();
                     var quote = matrixApi.quote(roomId, eventId);
-                    replyName = bubble.isOwn ? qsTr("yourself") : quote.name;
+                    replyName = message.isOwn ? qsTr("yourself") : quote.name;
                     replyText = quote.text;
-                    replyThread = bubble.threadRoot;
+                    replyThread = message.threadRoot;
                     replyingTo = eventId;
                     messageField.requestFocus();
                 }
@@ -6887,32 +6820,10 @@ TabbedPane {
                     return target;
                 }
 
-                // eventId was loaded or changed, or empty for all
-                function refreshQuotes(eventId) {
-                    for (var i = 0; i < messageContainer.count(); i++) {
-                        var bubble = messageContainer.at(i);
-                        if (bubble.sender && bubble.quoteId !== "" && (eventId === "" || bubble.quoteId === eventId))
-                            bubble.showQuote();
-                    }
-                }
-
                 property bool takenAgain: false // the messages on screen are being replaced
                 property string typing: ""     // "Anna is typing..."
                 property string presence: ""   // "Last seen 5 min ago", in a direct chat
                 property string encryption: "" // "encrypted", "plain", or not known
-
-                function refreshWarnings() {
-                    for (var i = 0; i < messageContainer.count(); i++) {
-                        var bubble = messageContainer.at(i);
-                        // Day headings and status lines have no sender
-                        if (bubble.sender && !bubble.isOwn && bubble.eventId !== "")
-                            bubble.warning = matrixApi.messageWarning(bubble.eventId);
-                    }
-                }
-
-                // The newest bubble, for grouping messages by sender and day
-                property string lastSender: ""
-                property double lastTime: 0
 
                 function goBack() {
                     saveDraft();
@@ -6943,185 +6854,7 @@ TabbedPane {
                     voiceRecorder.stop();
                 }
 
-                // Older messages. The oldest one shown is where they continue.
-                property double oldestTime: 0
-                property string oldestId: ""
-                property bool moreHistory: false
-                property bool loadingOlder: false
-                property real messagesHeight: 0
-                property bool keepPlace: false
-
-                function loadOlder() {
-                    if (loadingOlder || oldestId === "") return;
-                    loadingOlder = true;
-                    matrixApi.loadOlderMessages(roomId, oldestTime, oldestId);
-                }
-
-                // Loaded messages that are not on the page yet, see messagesReceived
-                property variant pendingOlder: []
-                property bool morePending: false
                 property double openedAt: 0
-
-                // When the user comes near the oldest message on the page
-                function fillIfNear() {
-                    if (!morePending || pinned || settling > 0) return;
-                    var area = chatScrollView.viewableArea;
-                    if (area.height > 0 && area.y < area.height * 0.6) fillMore();
-                }
-
-                function fillMore() {
-                    var waiting = pendingOlder;
-                    var cut = Math.max(0, waiting.length - 10);
-                    pendingOlder = waiting.slice(0, cut);
-                    morePending = cut > 0;
-                    var now = [];
-                    for (var i = cut; i < waiting.length; i++) {
-                        // It may have been edited, unlocked or deleted since
-                        var m = waiting[i].msgType === "m.status" ? waiting[i] : matrixApi.message(roomId, waiting[i].eventId);
-                        if (m.eventId) now.push(m);
-                    }
-                    addOlder(now);
-                }
-
-                // Stay at the end, however long the messages take to get their size, until the
-                // user touches the chat. A chat opens like this, and new messages do it too.
-                property bool pinned: false
-                property int pinChecks: 0
-                property string pinId: ""
-
-                // Scrolling with the trackpad is not a touch, so notice it by the end moving
-                // out of view while the messages keep their size
-                property real pinnedEnd: 0
-                property real pinnedHeight: -1
-
-                function noteMoved() {
-                    if (pinned) {
-                        var area = chatScrollView.viewableArea;
-                        var end = area.y + area.height;
-                        if (messagesHeight !== pinnedHeight || end > pinnedEnd) {
-                            pinnedHeight = messagesHeight;
-                            pinnedEnd = end;
-                        } else if (end < pinnedEnd - 40) {
-                            unpin();
-                        }
-                    }
-                    fillIfNear();
-                }
-
-                function pinToEnd() {
-                    pinned = true;
-                    pinnedHeight = -1;
-                    settling = 0;
-                    pinChecks = 0;
-                    pinId = "pin " + Date.now() + " " + roomId;
-                    checkPin();
-                }
-
-                function checkPin() {
-                    noteMoved();
-                    if (!pinned) return;
-                    // Far past the end: the phone stops at the end by itself. A calculated
-                    // position is wrong while the page is still growing.
-                    chatScrollView.scrollToPoint(0, 999999, ScrollAnimation.None);
-                    var waits = [50, 50, 100, 200, 400, 700, 1000];
-                    if (pinChecks < waits.length) {
-                        accountService.wait(waits[pinChecks], pinId);
-                        pinChecks++;
-                        return;
-                    }
-                    var area = chatScrollView.viewableArea;
-                    matrixApi.addToLog("Position: at " + Math.round(area.y) + ", showing " + Math.round(area.height) +
-                                       " of " + Math.round(chatEnd()) + ", " + messageContainer.count() + " items");
-                    // Too few to fill the screen
-                    if (morePending && chatEnd() < area.height * 1.3) fillMore();
-                }
-
-                // The user is in charge
-                function unpin() {
-                    pinned = false;
-                    settling = 0;
-                }
-
-                function chatEnd() {
-                    return messagesPlace.layoutFrame.y + messagesPlace.layoutFrame.height;
-                }
-
-                // Older messages were added above: keep the distance to the end. The page may
-                // not know its new size at the first try, so it is checked a few times.
-                property real holdDistance: 0
-                property int settling: 0
-                property string settleId: ""
-
-                function startSettling() {
-                    settling = 4;
-                    settleId = "settle " + Date.now() + " " + roomId;
-                    settle();
-                }
-
-                function settle() {
-                    if (settling <= 0) return;
-                    settling--;
-                    var want = Math.max(0, chatEnd() - holdDistance);
-                    if (Math.abs(chatScrollView.viewableArea.y - want) > 3) chatScrollView.scrollToPoint(0, want, ScrollAnimation.None);
-                    if (settling > 0) accountService.wait(settling === 3 ? 30 : 100, settleId);
-                    else fillIfNear();
-                }
-
-                function noteOldest(messages) {
-                    if (messages.length > 0) {
-                        oldestTime = messages[0].timestamp;
-                        oldestId = messages[0].eventId;
-                    } else if (oldestId === "") {
-                        // Nothing but answers in threads so far: there may be more before them
-                        oldestTime = Date.now();
-                        oldestId = "$";
-                    }
-                    moreHistory = oldestId !== "" && matrixApi.hasOlderMessages(roomId, oldestTime, oldestId);
-                }
-
-                function addOlder(messages) {
-                    var items = [];
-                    var time = 0;
-                    var sender = "";
-                    var day = "";
-                    for (var i = 0; i < messages.length; i++) {
-                        var m = messages[i];
-                        if (hasEvent(m.eventId)) continue;
-                        if (dayText(m.timestamp) !== day) {
-                            day = dayText(m.timestamp);
-                            items.push(newLine(day, "", false));
-                            sender = "";
-                        }
-                        if (m.msgType === "m.status") {
-                            items.push(newLine(m.body, m.eventId, true));
-                            sender = "";
-                        } else {
-                            var bubble = createBubble(m);
-                            noteSender(bubble);
-                            bubble.firstInGroup = (bubble.sender !== sender || m.timestamp - time > 600000);
-                            sender = bubble.sender;
-                            items.push(bubble);
-                        }
-                        time = m.timestamp;
-                    }
-                    if (items.length === 0) return;
-
-                    // The heading above the messages so far may be for the same day
-                    if (messageContainer.count() > 0) {
-                        var first = messageContainer.at(0);
-                        if (first.isDay && first.text === day) messageContainer.remove(first);
-                    }
-                    keepPlace = true;
-                    holdDistance = chatEnd() - chatScrollView.viewableArea.y;
-                    for (var j = 0; j < items.length; j++) messageContainer.insert(j, items[j]);
-                    joinCards();
-                }
-
-                // Reading older messages shouldn't be interrupted by new ones
-                function nearEnd() {
-                    var area = chatScrollView.viewableArea;
-                    return area.height === 0 || area.y + area.height > messagesHeight - 300;
-                }
 
                 property bool attaching: false  // the menu of the paper clip is open
                 property double lastPing: 0
@@ -7168,7 +6901,7 @@ TabbedPane {
                     for (var i = 0; i < paths.length; i++) {
                         ids.push("txn" + Date.now() + "p" + i);
                         if (i === 0) takeMentions(ids[0], caption);
-                        addOptimisticMedia(paths[i], "m.image", ids[i],
+                        showSending("m.image", paths[i], ids[i],
                             { replyTo: i === 0 ? target.replyTo : "", threadRoot: target.threadRoot },
                             paths[i].substring(paths[i].lastIndexOf("/") + 1) + (i === 0 && caption !== "" ? "\n" + caption : ""));
                     }
@@ -7197,8 +6930,8 @@ TabbedPane {
                     }
                     if (body.replace(/\s/g, "") === "") return;
                     if (editing !== "") {
-                        var bubbleNow = findBubble(editing);
-                        if (!bubbleNow || bubbleNow.body !== body) {
+                        var before = timeline.find(editing);
+                        if (!before || before.body !== body) {
                             var editId = "txn" + Date.now();
                             takeMentions(editId, body);
                             matrixApi.editMessage(roomId, editing, body, editId);
@@ -7217,133 +6950,9 @@ TabbedPane {
                 function sendText(body, written) {
                     var tid = "txn" + Date.now();
                     if (written) takeMentions(tid, body);
-                    var bubble = bubbleDef.createObject();
-                    bubble.sender = matrixApi.userId;
-                    bubble.body = body;
-                    bubble.isOwn = true;
-                    bubble.txnId = tid;
-                    bubble.sendStatus = 0;
                     var target = takeReply();
-                    bubble.replyTo = target.replyTo;
-                    bubble.threadRoot = target.threadRoot;
-                    bubble.showQuote();
-                    bubble.showSender();
-                    placeBubble(bubble);
-                    bubble.slideIn();
-                    scrollToEnd(true);
+                    timeline.addOwn({ body: body, txnId: tid, replyTo: target.replyTo, threadRoot: target.threadRoot });
                     matrixApi.sendMessage(roomId, body, tid, target.replyTo, target.threadRoot);
-                }
-
-                function scrollToEnd(animate) {
-                    if (!animate) {
-                        pinToEnd();
-                        return;
-                    }
-                    // The new message has no size yet. Scrolling before it has made the
-                    // page flash, so wait for that; see messagesPlace.
-                    following = true;
-                    followId = "follow " + Date.now() + " " + roomId;
-                    accountService.wait(300, followId); // in case the size stays the same
-                }
-
-                property bool following: false
-                property string followId: ""
-
-                function goToEnd() {
-                    if (!following) return;
-                    following = false;
-                    settling = 0;
-                    pinned = true;
-                    pinId = ""; // the checks would cut the movement short
-                    var shown = chatScrollView.viewableArea.height;
-                    chatScrollView.scrollToPoint(0, shown > 0 ? Math.max(0, chatEnd() - shown) : 999999, ScrollAnimation.Smooth);
-                }
-
-                function hasEvent(eventId) {
-                    if (eventId === "") return false;
-                    for (var i = messageContainer.count() - 1; i >= 0; i--) {
-                        if (messageContainer.at(i).eventId === eventId) return true;
-                    }
-                    return false;
-                }
-
-                function dayText(time) {
-                    var d = new Date(time);
-                    var now = new Date();
-                    var midnight = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
-                    if (time >= midnight) return qsTr("Today");
-                    if (time >= midnight - 86400000) return qsTr("Yesterday");
-                    var months = [qsTr("January"), qsTr("February"), qsTr("March"), qsTr("April"), qsTr("May"), qsTr("June"), qsTr("July"),
-                                  qsTr("August"), qsTr("September"), qsTr("October"), qsTr("November"), qsTr("December")];
-                    var text = d.getDate() + " " + months[d.getMonth()];
-                    return d.getFullYear() === now.getFullYear() ? text : text + " " + d.getFullYear();
-                }
-
-                // "Anna joined": a small line instead of a bubble
-                function placeStatus(m) {
-                    placeDay(m.timestamp);
-                    var line = newLine(m.body, m.eventId, true);
-                    messageContainer.add(line);
-                    lastSender = ""; // the next bubble starts a new group
-                    lastTime = m.timestamp;
-                }
-
-                function placeDay(time) {
-                    if (lastTime === 0 || new Date(time).toDateString() !== new Date(lastTime).toDateString()) {
-                        messageContainer.add(newLine(dayText(time), "", false));
-                        lastSender = "";
-                    }
-                }
-
-                // A day heading, or a small status line that belongs to an event
-                function newLine(text, eventId, small) {
-                    var line = dayDef.createObject();
-                    line.text = text;
-                    line.eventId = eventId;
-                    line.small = small;
-                    line.isDay = !small;
-                    return line;
-                }
-
-                function noteSender(bubble) {
-                    if (bubble.isOwn) return;
-                    if (otherSender === "") otherSender = bubble.sender;
-                    else if (otherSender !== bubble.sender) severalSenders = true;
-                }
-
-                // Add a bubble at the end, with a day heading if the day changed.
-                // Several in a row share a card, with the sender's name on the first.
-                function placeBubble(bubble) {
-                    noteSender(bubble);
-                    if (bubble.timestamp <= 0) bubble.timestamp = Date.now();
-                    var time = bubble.timestamp;
-                    placeDay(time);
-                    bubble.firstInGroup = (bubble.sender !== lastSender || time - lastTime > 600000);
-                    if (!bubble.firstInGroup && messageContainer.count() > 0) {
-                        var before = messageContainer.at(messageContainer.count() - 1);
-                        if (before.sender) before.lastInGroup = false;
-                        else bubble.firstInGroup = true;
-                    }
-                    lastSender = bubble.sender;
-                    lastTime = time;
-                    messageContainer.add(bubble);
-                }
-
-                // Which messages begin and end a card, after some were added in between or removed
-                function joinCards() {
-                    var before = null;
-                    for (var i = 0; i < messageContainer.count(); i++) {
-                        var item = messageContainer.at(i);
-                        if (!item.sender) { // a day heading or status line
-                            before = null;
-                            continue;
-                        }
-                        item.firstInGroup = !before || before.sender !== item.sender ||
-                                            item.timestamp - before.timestamp > 600000;
-                        if (before) before.lastInGroup = item.firstInGroup;
-                        item.lastInGroup = true;
-                        before = item;
-                    }
                 }
 
                 function showFullImage(path, name) {
@@ -7354,109 +6963,12 @@ TabbedPane {
                     fullScreenSheet.open();
                 }
 
-                function createBubble(m) {
-                    var bubble = bubbleDef.createObject();
-                    bubble.sender      = m.sender  || "";
-                    // The body last, as each change reads the formatted text again
-                    bubble.msgType     = m.msgType || "m.text";
-                    bubble.formatted   = m.formatted || "";
-                    bubble.body        = m.body    || "";
-                    bubble.addParts();
-                    bubble.mediaUrl    = m.url     || "";
-                    bubble.audioDuration = m.duration || 0;
-                    bubble.isOwn       = (m.sender === matrixApi.userId);
-                    bubble.timestamp   = m.timestamp || 0;
-                    bubble.eventId     = m.eventId || "";
-                    bubble.edited      = m.edited === 1;
-                    bubble.replyTo     = m.replyTo || "";
-                    bubble.threadRoot  = m.threadRoot || "";
-                    if (threadId === "" && bubble.eventId !== "") bubble.threadSize = matrixApi.threadSize(bubble.eventId);
-                    bubble.showQuote();
-                    if (bubble.isOwn) {
-                        bubble.sendStatus = (m.readByOthers === 1) ? 2 : 1;
-                        bubble.showReaders();
-                    } else {
-                        bubble.warning = matrixApi.messageWarning(bubble.eventId);
-                    }
-
-                    bubble.showSender();
-
-                    var reactions = matrixApi.reactions(roomId, bubble.eventId);
-                    if (reactions.length > 0) bubble.showReactions(reactions);
-
-                    if (bubble.msgType === "m.image" && bubble.mediaUrl.indexOf("mxc://") === 0) {
-                        bubble.loadPhoto();
-                    }
-                    if (bubble.msgType === "m.video" && m.thumbnail) {
-                        bubble.thumbUrl = m.thumbnail;
-                        var preview = matrixApi.localMediaUrl(m.thumbnail);
-                        if (preview !== "") bubble.showPreview(preview);
-                    }
-                    if (bubble.msgType === "m.audio") {
-                        var audioSrc = bubble.mediaUrl;
-                        if (audioSrc.indexOf("mxc://") === 0) {
-                            var cachedAudio = matrixApi.localMediaUrl(audioSrc);
-                            if (cachedAudio !== "") bubble.setAudioPath(cachedAudio);
-                        } else if (audioSrc.indexOf("file://") === 0) {
-                            bubble.setAudioPath(audioSrc);
-                        }
-                    }
-                    return bubble;
-                }
-
-                function addBubbles(messages, animate) {
-                    groupChat = matrixApi.isGroupChat(roomId);
-                    var follow = !animate || nearEnd();
-                    var before = messageContainer.count();
-                    for (var i = 0; i < messages.length; i++) {
-                        if (!belongs(messages[i])) continue;
-                        if (animate && hasEvent(messages[i].eventId || "")) continue;
-                        if (messages[i].msgType === "m.status") placeStatus(messages[i]);
-                        else {
-                            var bubble = createBubble(messages[i]);
-                            placeBubble(bubble);
-                            if (animate && follow) bubble.slideIn();
-                        }
-                    }
-                    if (follow && messageContainer.count() > before) scrollToEnd(animate);
-                }
-
-                // Messages that could not be sent, from when this chat was open before
-                function showFailed() {
-                    if (aroundId !== "") return;
-                    var failed = matrixApi.failedMessages(roomId);
-                    for (var i = 0; i < failed.length; i++) {
-                        if (!belongs(failed[i]) || findUnsent(failed[i].txnId)) continue;
-                        var bubble = createBubble(failed[i]);
-                        bubble.txnId = failed[i].txnId;
-                        bubble.sendStatus = 3;
-                        if (bubble.msgType === "m.image" && bubble.mediaUrl.indexOf("file://") === 0) bubble.updateImage(bubble.mediaUrl);
-                        if (failed[i].previewPath) bubble.showPreview(failed[i].previewPath);
-                        placeBubble(bubble);
-                    }
-                    if (failed.length > 0) scrollToEnd(false);
-                }
-
-                function removeUnsent(txnId) {
-                    var bubble = findUnsent(txnId);
-                    if (!bubble) return;
-                    messageContainer.remove(bubble);
-                    joinCards();
-                }
-
-                function findUnsent(txnId) {
-                    for (var i = messageContainer.count() - 1; i >= 0; i--) {
-                        if (messageContainer.at(i).txnId === txnId) return messageContainer.at(i);
-                    }
-                    return null;
-                }
-
                 // kind is as for heldKind
                 function sendFile(path, kind, caption) {
                     var tid = "txn" + Date.now();
                     takeMentions(tid, caption);
                     var target = takeReply();
-                    var bubble = addOptimisticMedia(path, kind, tid, target,
+                    showSending(kind, path, tid, target,
                         path.substring(path.lastIndexOf("/") + 1) + (caption !== "" ? "\n" + caption : ""));
                     if (kind !== "m.video") {
                         matrixApi.uploadFile(roomId, path, tid, target.replyTo, target.threadRoot,
@@ -7477,40 +6989,18 @@ TabbedPane {
                     var video = videoWaiting;
                     preparingVideo = false;
                     videoWaiting = null;
-                    if (preview !== "") {
-                        for (var i = messageContainer.count() - 1; i >= 0; i--) {
-                            if (messageContainer.at(i).txnId === video.id) messageContainer.at(i).showPreview("file://" + preview);
-                        }
-                    }
+                    if (preview !== "") timeline.setPreview(video.id, "file://" + preview);
                     matrixApi.uploadFile(roomId, video.path, video.id, video.target.replyTo, video.target.threadRoot, "m.video", preview, video.caption);
                 }
 
-                function addOptimisticMedia(path, type, tid, target, name) {
-                    var bubble = bubbleDef.createObject();
-                    bubble.sender = matrixApi.userId;
-                    bubble.isOwn = true;
-                    bubble.txnId = tid;
-                    bubble.sendStatus = 0;
-                    bubble.msgType = type;
-                    bubble.addParts();
-                    bubble.body = name || "";
-                    bubble.replyTo = target.replyTo;
-                    bubble.threadRoot = target.threadRoot;
-                    bubble.showQuote();
-                    bubble.showSender();
-                    
-                    var fullPath = path;
-                    if (fullPath.indexOf("/") === 0) fullPath = "file://" + fullPath;
-                    bubble.mediaUrl = fullPath;
-                    
-                    if (type === "m.image") bubble.updateImage(fullPath);
-                    if (type === "m.audio") bubble.setAudioPath(fullPath);
-                    placeBubble(bubble);
-                    bubble.slideIn();
-                    scrollToEnd(true);
-                    return bubble;
+                // A photo, file or voice message of ours, until it is sent. duration only for the last.
+                function showSending(type, path, tid, target, name, duration) {
+                    timeline.addOwn({
+                        msgType: type, body: name, url: (path.indexOf("/") === 0 ? "file://" : "") + path, duration: duration || 0,
+                        txnId: tid, replyTo: target.replyTo, threadRoot: target.threadRoot
+                    });
                 }
-                
+
                 onShouldPopulateChanged: {
                     console.log("QML: onShouldPopulateChanged roomId=" + roomId + " shouldPopulate=" + shouldPopulate + " isPopulated=" + isPopulated);
                     if (!shouldPopulate || roomId === "" || isPopulated) return;
@@ -7807,926 +7297,6 @@ TabbedPane {
                                 LongPressHandler { onLongPressed: { quickPage.show(place, true); } }
                             ]
                         }
-                    },
-                    // Who has read one of our messages in a group: up to three faces, or two
-                    // and how many more. Only in a bubble; a card has the ticks for it.
-                    ComponentDefinition {
-                        id: readersDef
-                        Container {
-                            property string eventId: ""
-                            layout: StackLayout { orientation: LayoutOrientation.LeftToRight }
-                            verticalAlignment: VerticalAlignment.Center
-                            // Also room for the finger
-                            leftPadding: 14; topPadding: 4; bottomPadding: 4
-                            gestureHandlers: [
-                                TapHandler { onTapped: { readersPage.show(chatPage.roomId, eventId); } }
-                            ]
-                        }
-                    },
-                    // Below a message that could not be sent
-                    ComponentDefinition {
-                        id: failedDef
-                        Container {
-                            id: failedRoot
-                            property variant message: null
-                            visible: message !== null && message.sendStatus === 3
-                            layout: StackLayout { orientation: LayoutOrientation.LeftToRight }
-                            Container {
-                                topPadding: 14; bottomPadding: 14; rightPadding: 30 // room for the finger
-                                Label {
-                                    text: qsTr("Try again")
-                                    textStyle.fontSize: FontSize.Small
-                                    textStyle.fontWeight: FontWeight.Bold
-                                    textStyle.color: Color.create(rootPane.accent)
-                                }
-                                gestureHandlers: [
-                                    TapHandler { onTapped: { failedRoot.message.sendAgain(); } }
-                                ]
-                            }
-                            Container {
-                                topPadding: 14; bottomPadding: 14; leftPadding: 30; rightPadding: 14
-                                Label {
-                                    text: qsTr("Delete")
-                                    textStyle.fontSize: FontSize.Small
-                                    textStyle.color: Color.create(chatPage.dark ? "#FF9A8A" : "#B3261E")
-                                }
-                                gestureHandlers: [
-                                    TapHandler { onTapped: { failedRoot.message.forget(); } }
-                                ]
-                            }
-                        }
-                    },
-                    ComponentDefinition {
-                        id: readerFaceDef
-                        ImageView {
-                            preferredWidth: chatPage.compact ? 32 : 36
-                            preferredHeight: chatPage.compact ? 32 : 36
-                            scalingMethod: ScalingMethod.AspectFit
-                            verticalAlignment: VerticalAlignment.Center
-                            leftMargin: 0; rightMargin: 3
-                        }
-                    },
-                    ComponentDefinition {
-                        id: readerCountDef
-                        Label {
-                            textStyle.fontSize: FontSize.XXSmall
-                            textStyle.fontWeight: FontWeight.Bold
-                            textStyle.color: chatPage.ownMetaColor
-                            verticalAlignment: VerticalAlignment.Center
-                            leftMargin: 2; rightMargin: 0
-                        }
-                    },
-                    // Holds up to four reactions
-                    ComponentDefinition {
-                        id: reactionRowDef
-                        Container {
-                            layout: StackLayout { orientation: LayoutOrientation.LeftToRight }
-                            topMargin: 6; bottomMargin: 0
-                        }
-                    },
-                    ComponentDefinition {
-                        id: reactionDef
-                        Container {
-                            id: reactionRoot
-                            property string eventId: ""
-                            property string key: ""
-                            property int count: 0
-                            property bool mine: false
-                            // The outer color is visible as a border
-                            background: Color.create(mine ? rootPane.accent : (chatPage.dark ? "#3A444F" : "#C3CBD3"))
-                            leftPadding: 2; rightPadding: 2; topPadding: 2; bottomPadding: 2
-                            rightMargin: 8
-                            Container {
-                                background: chatPage.barColor
-                                layout: StackLayout { orientation: LayoutOrientation.LeftToRight }
-                                leftPadding: 12; rightPadding: 12; topPadding: 6; bottomPadding: 6
-                                Label {
-                                    // Some apps allow any text, or their own pictures
-                                    text: reactionRoot.key.indexOf("mxc://") === 0 ? qsTr("Custom") : reactionRoot.key.substring(0, 20)
-                                    textFormat: TextFormat.Plain
-                                    textStyle.base: rootPane.emojiStyle
-                                    textStyle.fontSize: FontSize.Small
-                                    textStyle.color: chatPage.textColor
-                                    verticalAlignment: VerticalAlignment.Center
-                                }
-                                Label {
-                                    text: reactionRoot.count
-                                    textStyle.fontSize: FontSize.XSmall
-                                    textStyle.color: chatPage.textColor
-                                    verticalAlignment: VerticalAlignment.Center
-                                    leftMargin: 8
-                                }
-                            }
-                            gestureHandlers: [
-                                TapHandler {
-                                    onTapped: { matrixApi.toggleReaction(chatPage.roomId, reactionRoot.eventId, reactionRoot.key); }
-                                }
-                            ]
-                        }
-                    },
-                    ComponentDefinition {
-                        id: dayDef
-                        Container {
-                            property alias text: dayLabel.text
-                            property string eventId: ""
-                            property bool small: false
-                            property bool isDay: false
-                            horizontalAlignment: HorizontalAlignment.Center
-                            topPadding: small ? 12 : 24; bottomPadding: 4
-                            Container {
-                                layout: DockLayout {}
-                                // Keeps the text readable on a photo
-                                ImageView {
-                                    visible: chatBackground.photo !== ""
-                                    horizontalAlignment: HorizontalAlignment.Fill
-                                    verticalAlignment: VerticalAlignment.Fill
-                                    imageSource: chatPage.dark ? "asset:///images/bubble_in_dark.amd" : "asset:///images/bubble_in_light.amd"
-                                }
-                                Container {
-                                    leftPadding: 20; rightPadding: 20; topPadding: 6; bottomPadding: 6
-                                    horizontalAlignment: HorizontalAlignment.Center
-                                    verticalAlignment: VerticalAlignment.Center
-                                    Label {
-                                        id: dayLabel
-                                        textFormat: TextFormat.Plain
-                                        textStyle.fontSize: small ? FontSize.XXSmall : FontSize.XSmall
-                                        textStyle.color: chatPage.metaColor
-                                    }
-                                }
-                            }
-                        }
-                    },
-                    // MessagePreview.qml copies its look for the page of the chat theme
-                    ComponentDefinition {
-                        id: bubbleDef
-                        Container {
-                            id: bubbleRoot
-                            property string sender: ""
-                            property string senderName: ""
-                            property string warning: "" // e.g. "Not encrypted"
-                            property string body: ""
-                            property string formatted: ""   // as HTML, if it has formatting
-                            property string msgType: "m.text"
-                            property bool isFile: msgType === "m.file" || msgType === "m.video"
-                            property bool fileLoading: false
-                            property string thumbUrl: ""    // the preview of a video
-                            property bool hasPreview: false
-                            property bool isPing: msgType === "m.text" && body === matrixApi.pingText()
-                            property string mediaUrl: ""
-                            property bool isOwn: false
-                            property double timestamp: 0
-                            property int audioDuration: 0
-                            property string eventId: ""
-                            property string txnId: ""
-                            property int sendStatus: 0 // 0=sending, 1=sent, 2=read, 3=failed
-                            property bool firstInGroup: true
-                            property bool lastInGroup: true
-                            property string faceUrl: ""     // the picture of who wrote it
-                            property string facePath: ""
-                            property variant smallColor: isOwn && !chatPage.nativeStyle ? chatPage.ownMetaColor : chatPage.metaColor
-                            property bool hasImage: false
-                            property bool edited: false
-                            property bool held: false // the finger is still down after a long press
-                            property string replyTo: ""
-                            property string threadRoot: ""
-                            property int threadSize: 0 // answers, if it is the first of a thread
-                            // The message quoted above this one: the one it answers, or else
-                            // the first of its thread
-                            property string quoteId: ""
-                            property string quoteName: ""
-                            property string quoteText: ""
-
-                            function showSender() {
-                                senderName = matrixApi.memberName(chatPage.roomId, sender);
-                                faceUrl = matrixApi.memberAvatar(chatPage.roomId, sender);
-                                facePath = faceUrl !== "" ? matrixApi.localMediaUrl(faceUrl) : "";
-                            }
-
-                            // Their profile. Does nothing for our own messages.
-                            function showPerson() {
-                                personPage.show(chatPage.roomId, sender, "");
-                            }
-
-                            // Where it is among the messages
-                            function top() {
-                                return bubblePlace.layoutFrame.y;
-                            }
-
-                            function flash() {
-                                bubbleFlash.play();
-                            }
-
-                            // Comes in from below, for new messages
-                            function slideIn() {
-                                translationY = 90;
-                                bubbleSlide.play();
-                            }
-
-                            // Most messages are only text. The rest is made when it is needed, as
-                            // every part that exists takes time when a chat is opened.
-                            function addParts() {
-                                var def = msgType === "m.image" ? imageDef : msgType === "m.file" ? fileDef
-                                        : msgType === "m.video" ? videoDef : msgType === "m.audio" ? audioDef : null;
-                                if (def) mediaPlace.add(def.createObject());
-                            }
-
-                            attachedObjects: [
-                                // What it answers. The accent color shows as a line on the left.
-                                ComponentDefinition {
-                                    id: quoteDef
-                                    Container {
-                                        visible: bubbleRoot.quoteId !== ""
-                                        background: Color.create(rootPane.accent)
-                                        leftPadding: 6
-                                        topMargin: 4; bottomMargin: 8
-                                        Container {
-                                            background: chatPage.barColor
-                                            leftPadding: 14; rightPadding: 14; topPadding: 6; bottomPadding: 6
-                                            Label {
-                                                visible: bubbleRoot.quoteName !== ""
-                                                text: bubbleRoot.quoteName
-                                                textFormat: TextFormat.Plain
-                                                textStyle.fontSize: FontSize.XSmall
-                                                textStyle.fontWeight: FontWeight.Bold
-                                                textStyle.color: Color.create(rootPane.accent)
-                                                bottomMargin: 0
-                                            }
-                                            Label {
-                                                text: bubbleRoot.quoteText
-                                                textFormat: TextFormat.Plain
-                                                multiline: true
-                                                autoSize.maxLineCount: 2
-                                                textStyle.base: rootPane.emojiStyle
-                                                textStyle.fontSize: FontSize.XSmall
-                                                textStyle.color: chatPage.metaColor
-                                                topMargin: 0
-                                            }
-                                        }
-                                        gestureHandlers: [
-                                            TapHandler {
-                                                onTapped: {
-                                                    if (bubbleRoot.threadRoot !== "" && chatPage.threadId === "")
-                                                        rootPane.openThread(chatPage, bubbleRoot.threadRoot);
-                                                    else
-                                                        chatPage.jumpTo(bubbleRoot.quoteId);
-                                                }
-                                            }
-                                        ]
-                                    }
-                                },
-                                // A photo
-                                ComponentDefinition {
-                                    id: imageDef
-                                    Container {
-                                        visible: bubbleRoot.msgType === "m.image"
-                                        layout: DockLayout {}
-                                        background: chatPage.pageColor
-                                        topMargin: 4
-                                        Label {
-                                            text: qsTr("Photo")
-                                            visible: bubbleRoot.imagePath === ""
-                                            textStyle.color: chatPage.metaColor
-                                            horizontalAlignment: HorizontalAlignment.Center
-                                            verticalAlignment: VerticalAlignment.Center
-                                        }
-                                        ImageView {
-                                            imageSource: bubbleRoot.imagePath
-                                            scalingMethod: ScalingMethod.AspectFill
-                                            preferredWidth: chatPage.contentWidth
-                                            preferredHeight: chatPage.contentWidth * (chatPage.compact ? 0.55 : 0.75)
-                                        }
-                                        onTouch: {
-                                            if (event.isDown()) bubbleRoot.held = false;
-                                            if (event.isUp() && bubbleRoot.hasImage && !bubbleRoot.held) {
-                                                chatPage.showFullImage(matrixApi.localMediaUrl(bubbleRoot.mediaUrl) || bubbleRoot.imagePath, bubbleRoot.body.split("\n")[0]);
-                                            }
-                                        }
-                                    }
-                                },
-                                // A file: its name and size, and what is written with it
-                                ComponentDefinition {
-                                    id: fileDef
-                                    Container {
-                                        visible: bubbleRoot.msgType === "m.file"
-                                        layout: StackLayout { orientation: LayoutOrientation.LeftToRight }
-                                        topMargin: 4
-                                        ImageView {
-                                            imageSource: "asset:///images/file.png"
-                                            preferredWidth: 72; preferredHeight: 72
-                                            verticalAlignment: VerticalAlignment.Center
-                                        }
-                                        Container {
-                                            leftMargin: 16
-                                            verticalAlignment: VerticalAlignment.Center
-                                            Label {
-                                                text: bubbleRoot.body.split("\n")[0]
-                                                textFormat: TextFormat.Plain
-                                                multiline: true
-                                                autoSize.maxLineCount: 3
-                                                textStyle.color: chatPage.textColor
-                                                bottomMargin: 0
-                                            }
-                                            Label {
-                                                text: bubbleRoot.fileLoading ? qsTr("Downloading...")
-                                                    : bubbleRoot.sizeText(bubbleRoot.audioDuration)
-                                                textStyle.fontSize: FontSize.XSmall
-                                                textStyle.color: bubbleRoot.smallColor
-                                                topMargin: 0
-                                            }
-                                        }
-                                        gestureHandlers: [
-                                            TapHandler { onTapped: { bubbleRoot.openFile(); } }
-                                        ]
-                                    }
-                                },
-                                // A video: its preview if there is one, and a button to play it
-                                ComponentDefinition {
-                                    id: videoDef
-                                    Container {
-                                        visible: bubbleRoot.msgType === "m.video"
-                                        topMargin: 4
-                                        Container {
-                                            layout: DockLayout {}
-                                            background: Color.create("#2A3038")
-                                            ImageView {
-                                                imageSource: bubbleRoot.previewPath
-                                                visible: bubbleRoot.hasPreview
-                                                scalingMethod: ScalingMethod.AspectFill
-                                                horizontalAlignment: HorizontalAlignment.Fill
-                                                verticalAlignment: VerticalAlignment.Fill
-                                            }
-                                            Container {
-                                                preferredWidth: chatPage.contentWidth
-                                                preferredHeight: chatPage.contentWidth * (!bubbleRoot.hasPreview ? 0.35 : chatPage.compact ? 0.55 : 0.6)
-                                            }
-                                            ImageView {
-                                                visible: !bubbleRoot.fileLoading
-                                                imageSource: rootPane.art + "btn_play.png"
-                                                preferredWidth: 110; preferredHeight: 110
-                                                horizontalAlignment: HorizontalAlignment.Center
-                                                verticalAlignment: VerticalAlignment.Center
-                                            }
-                                            ActivityIndicator {
-                                                visible: bubbleRoot.fileLoading
-                                                running: bubbleRoot.fileLoading
-                                                preferredWidth: 110; preferredHeight: 110
-                                                horizontalAlignment: HorizontalAlignment.Center
-                                                verticalAlignment: VerticalAlignment.Center
-                                            }
-                                        }
-                                        Label {
-                                            text: bubbleRoot.fileLoading ? qsTr("Downloading...")
-                                                : qsTr("Video  %1").arg(bubbleRoot.sizeText(bubbleRoot.audioDuration))
-                                            textStyle.fontSize: FontSize.XSmall
-                                            textStyle.color: bubbleRoot.smallColor
-                                        }
-                                        gestureHandlers: [
-                                            TapHandler { onTapped: { bubbleRoot.openFile(); } }
-                                        ]
-                                    }
-                                },
-                                // A voice message
-                                ComponentDefinition {
-                                    id: audioDef
-                                    Container {
-                                        visible: bubbleRoot.msgType === "m.audio"
-                                        preferredWidth: chatPage.contentWidth
-                                        layout: StackLayout { orientation: LayoutOrientation.LeftToRight }
-
-                                        ImageButton {
-                                            id: playButton
-                                            property bool isCurrentlyPlaying: false
-                                            defaultImageSource: isCurrentlyPlaying ? rootPane.art + "btn_pause.png" : rootPane.art + "btn_play.png"
-                                            disabledImageSource: "asset:///images/btn_play_off.png"
-                                            preferredWidth: 80; preferredHeight: 80
-                                            verticalAlignment: VerticalAlignment.Center
-                                            enabled: bubbleRoot.audioPath !== ""
-
-                                            onClicked: {
-                                                if (isCurrentlyPlaying) {
-                                                    matrixApi.pauseAudio();
-                                                } else {
-                                                    matrixApi.playAudio(bubbleRoot.audioPath);
-                                                }
-                                            }
-
-                                            onCreationCompleted: {
-                                                matrixApi.audioPlaybackFinished.connect(function() {
-                                                    isCurrentlyPlaying = false;
-                                                });
-                                                matrixApi.audioPlaybackStarted.connect(function(path) {
-                                                    isCurrentlyPlaying = (path === bubbleRoot.audioPath);
-                                                });
-                                                matrixApi.audioPlaybackPaused.connect(function(path) {
-                                                    if (path === bubbleRoot.audioPath) isCurrentlyPlaying = false;
-                                                });
-                                            }
-                                        }
-
-                                        Container {
-                                            layoutProperties: StackLayoutProperties { spaceQuota: 1 }
-                                            verticalAlignment: VerticalAlignment.Center
-                                            leftPadding: 16
-
-                                            ProgressIndicator {
-                                                fromValue: 0
-                                                toValue: Math.max(bubbleRoot.audioDuration, 1)
-                                                value: playButton.isCurrentlyPlaying ? matrixApi.audioPositionMs : 0
-                                                horizontalAlignment: HorizontalAlignment.Fill
-                                            }
-                                            Label {
-                                                text: bubbleRoot.audioPath === "" ? qsTr("Voice message")
-                                                    : bubbleRoot.clock(playButton.isCurrentlyPlaying ? matrixApi.audioPositionMs : bubbleRoot.audioDuration)
-                                                textStyle.fontSize: FontSize.XSmall
-                                                textStyle.color: bubbleRoot.smallColor
-                                            }
-                                        }
-                                    }
-                                },
-                                LayoutUpdateHandler { id: bubblePlace }
-                            ]
-                            animations: [
-                                TranslateTransition {
-                                    id: bubbleSlide
-                                    fromY: 90; toY: 0
-                                    duration: 220
-                                    easingCurve: StockCurve.QuadraticOut
-                                    onEnded: { bubbleRoot.translationY = 0; }
-                                    onStopped: { bubbleRoot.translationY = 0; }
-                                },
-                                FadeTransition {
-                                    id: bubbleFlash
-                                    delay: 400
-                                    duration: 350
-                                    fromOpacity: 1; toOpacity: 0.25
-                                    repeatCount: 2
-                                    onEnded: { bubbleRoot.opacity = 1; }
-                                    onStopped: { bubbleRoot.opacity = 1; }
-                                }
-                            ]
-
-                            function showQuote() {
-                                var inThread = threadRoot !== "" && chatPage.threadId === "";
-                                quoteId = replyTo !== "" ? replyTo : inThread ? threadRoot : "";
-                                if (quoteId === "") return;
-                                if (quotePlace.count() === 0) quotePlace.add(quoteDef.createObject());
-                                var quote = matrixApi.quote(chatPage.roomId, quoteId);
-                                quoteName = inThread ? (quote.name !== "" ? qsTr("In thread: %1").arg(quote.name) : qsTr("In thread")) : quote.name;
-                                quoteText = quote.text;
-                            }
-
-                            function showReactions(reactions) {
-                                reactionRows.removeAll();
-                                reactionsBelow.removeAll();
-                                var place = chatPage.nativeStyle ? reactionRows : reactionsBelow;
-                                var row = null;
-                                for (var i = 0; i < reactions.length; i++) {
-                                    if (i % 4 === 0) {
-                                        row = reactionRowDef.createObject();
-                                        place.add(row);
-                                    }
-                                    var item = reactionDef.createObject();
-                                    item.eventId = eventId;
-                                    item.key = reactions[i].key;
-                                    item.count = reactions[i].count;
-                                    item.mine = reactions[i].mine;
-                                    row.add(item);
-                                }
-                            }
-
-                            property variant readersRow: null       // made when someone has read it
-                            property string readersShown: ""        // what is in it, to notice changes
-                            property string readersWaiting: ""      // pictures that are still loading
-
-                            property variant failedRow: null        // made when it could not be sent
-                            onSendStatusChanged: {
-                                if (sendStatus !== 3 || failedRow) return;
-                                var made = failedDef.createObject();
-                                made.message = bubbleRoot;
-                                bubbleParts.add(made);
-                                failedRow = made;
-                            }
-
-                            function sendAgain() {
-                                if (sendStatus !== 3) return;
-                                sendStatus = 0; // first, as it can fail at once
-                                if (!matrixApi.sendAgain(txnId)) sendStatus = 3;
-                            }
-
-                            function forget() {
-                                if (sendStatus !== 3) return;
-                                matrixApi.forgetFailed(txnId);
-                                // Not from within the tap on a part of it
-                                accountService.wait(1, "unsent " + txnId);
-                            }
-
-                            // Who has read it, if it is ours and in a group
-                            function readers() {
-                                return isOwn && eventId !== "" && matrixApi.isGroupChat(chatPage.roomId)
-                                     ? matrixApi.readers(chatPage.roomId, eventId) : [];
-                            }
-
-                            function tickTapped() {
-                                if (readers().length > 0) readersPage.show(chatPage.roomId, eventId);
-                            }
-
-                            // The ticks, and the faces in a bubble
-                            function showReaders() {
-                                if (!isOwn) return;
-                                var userIds = readers();
-                                if (userIds.length > 0) sendStatus = 2;
-                                var faces = chatPage.nativeStyle ? [] : userIds.slice(0, userIds.length > 3 ? 2 : 3);
-                                var paths = [];
-                                var state = "";
-                                readersWaiting = "";
-                                for (var i = 0; i < faces.length; i++) {
-                                    var url = matrixApi.memberAvatar(chatPage.roomId, faces[i]);
-                                    var path = url !== "" ? matrixApi.roundFace(url) : "";
-                                    if (url !== "" && path === "") readersWaiting += url + " ";
-                                    paths.push(path !== "" ? path : "asset:///images/face.png");
-                                    state += faces[i] + " " + path + " ";
-                                }
-                                if (state !== "") state += userIds.length;
-                                if (state === readersShown) return;
-                                readersShown = state;
-
-                                if (!readersRow) {
-                                    if (state === "") return;
-                                    var made = readersDef.createObject();
-                                    made.eventId = eventId;
-                                    statusRow.add(made);
-                                    readersRow = made;
-                                }
-                                readersRow.removeAll();
-                                readersRow.visible = state !== "";
-                                for (var j = 0; j < paths.length; j++) {
-                                    var face = readerFaceDef.createObject();
-                                    face.imageSource = paths[j];
-                                    readersRow.add(face);
-                                }
-                                if (faces.length > 0 && userIds.length > faces.length) {
-                                    var more = readerCountDef.createObject();
-                                    more.text = "+" + (userIds.length - faces.length);
-                                    readersRow.add(more);
-                                }
-                            }
-
-                            // Always the same color for the same person
-                            function nameColor(userId) {
-                                var colors = chatPage.dark
-                                    ? ["#5CD6B0", "#7FB8FF", "#FFB070", "#E59BFF", "#FF8FA3", "#D6D65C"]
-                                    : ["#067A5B", "#1F62B5", "#A85400", "#8A36AB", "#B8274A", "#6B6B00"];
-                                var sum = 0;
-                                for (var i = 0; i < userId.length; i++) sum = (sum * 31 + userId.charCodeAt(i)) % 9973;
-                                return colors[sum % colors.length];
-                            }
-
-                            function clock(ms) {
-                                var s = Math.floor(ms / 1000);
-                                return Math.floor(s / 60) + ":" + (s % 60 < 10 ? "0" : "") + (s % 60);
-                            }
-
-                            function timeText(time) {
-                                if (time <= 0) return qsTr("Now");
-                                var d = new Date(time);
-                                var h = d.getHours();
-                                var m = d.getMinutes();
-                                return ((h % 12) || 12) + ":" + (m < 10 ? "0" : "") + m + (h >= 12 ? qsTr(" PM") : qsTr(" AM"));
-                            }
-
-                            function sizeText(bytes) {
-                                if (bytes <= 0) return "";
-                                if (bytes < 1024) return qsTr("%1 bytes").arg(bytes);
-                                if (bytes < 1048576) return qsTr("%1 KB").arg(Math.round(bytes / 1024));
-                                return qsTr("%1 MB").arg((bytes / 1048576).toFixed(1));
-                            }
-
-                            function showPreview(localPath) {
-                                previewPath = localPath;
-                                hasPreview = true;
-                            }
-
-                            function openFile() {
-                                if (fileLoading || mediaUrl === "") return;
-                                var local = mediaUrl.indexOf("mxc://") === 0 ? matrixApi.localMediaUrl(mediaUrl) : mediaUrl;
-                                if (local !== "") accountService.openFile(local, body);
-                                else fileLoading = true; // it opens once it is here
-                            }
-
-                            property string imagePath: ""
-                            property string previewPath: ""
-                            property string audioPath: ""
-
-                            function updateImage(localPath) {
-                                imagePath = localPath;
-                                hasImage = true;
-                            }
-
-                            // A copy that is as large as it is shown. The photo itself is for the full screen.
-                            function loadPhoto() {
-                                var path = matrixApi.photoPreview(mediaUrl, chatPage.contentWidth);
-                                if (path !== "") updateImage(path);
-                                else if (imagePath === "") imagePath = matrixApi.photoBlur(mediaUrl);
-                            }
-
-                            function pictureReady(mxc) {
-                                if (mxc === mediaUrl && msgType === "m.image") loadPhoto();
-                                if (readersWaiting !== "" && readersWaiting.indexOf(mxc + " ") >= 0) showReaders();
-                            }
-
-                            function setAudioPath(localPath) {
-                                audioPath = localPath;
-                            }
-
-                            // Called by the page, as connecting every message to the signals
-                            // is slow, and such connections stay when the page is gone
-                            function mediaReady(mxc, localPath) {
-                                if (faceUrl !== "" && mxc === faceUrl) facePath = localPath;
-                                if (thumbUrl !== "" && mxc === thumbUrl) showPreview(localPath);
-                                if (readersWaiting !== "" && readersWaiting.indexOf(mxc + " ") >= 0) showReaders();
-                                if (mxc !== mediaUrl) return;
-                                if (msgType === "m.image") {
-                                    loadPhoto();
-                                } else if (msgType === "m.audio") {
-                                    setAudioPath(localPath);
-                                } else if (fileLoading) {
-                                    fileLoading = false;
-                                    accountService.openFile(localPath, body);
-                                }
-                            }
-
-                            function mediaFailed(mxc) {
-                                // Not blurred for good, as if it were still loading
-                                if (mxc === mediaUrl && msgType === "m.image" && !hasImage) imagePath = "";
-                                if (mxc !== mediaUrl || !fileLoading) return;
-                                fileLoading = false;
-                                sendFailedToast.body = qsTr("The file could not be downloaded.");
-                                sendFailedToast.show();
-                            }
-
-                            horizontalAlignment: HorizontalAlignment.Fill
-                            leftPadding: chatPage.compact ? 8 : 16; rightPadding: chatPage.compact ? 8 : 16
-                            topPadding: chatPage.nativeStyle ? (!firstInGroup ? 0 : chatPage.compact ? 4 : 8)
-                                                     : (!firstInGroup ? 4 : chatPage.compact ? 10 : 16)
-
-                            Container {
-                                // In the Native style our own are on the left
-                                horizontalAlignment: isOwn !== chatPage.nativeStyle ? HorizontalAlignment.Right : HorizontalAlignment.Left
-                                // Cards all have the same width, bubbles are as wide as they need
-                                minWidth: chatPage.nativeStyle ? chatPage.cardWidth : 0
-                                maxWidth: chatPage.nativeStyle ? chatPage.cardWidth : chatPage.bubbleWidth
-                                layout: DockLayout {}
-                                gestureHandlers: [
-                                    LongPressHandler {
-                                        onLongPressed: {
-                                            bubbleRoot.held = true;
-                                            chatPage.pickReaction(bubbleRoot.eventId);
-                                        }
-                                    }
-                                ]
-
-                                // The card or bubble, stretched behind the content. Messages in a row
-                                // share a card, and only the last of them has the edge. It has
-                                // the color of the theme for others, and is grey for us.
-                                ImageView {
-                                    horizontalAlignment: HorizontalAlignment.Fill
-                                    verticalAlignment: VerticalAlignment.Fill
-                                    imageSource: (!chatPage.nativeStyle ? (isOwn ? rootPane.art + "bubble_out" : "asset:///images/bubble_in")
-                                                  : !lastInGroup ? "asset:///images/card_mid"
-                                                  : isOwn ? "asset:///images/card_out" : rootPane.art + "card_in") +
-                                                 (chatPage.dark ? "_dark" : "_light") + ".amd"
-                                }
-
-                                Container {
-                                    horizontalAlignment: chatPage.nativeStyle ? HorizontalAlignment.Fill : HorizontalAlignment.Left
-                                    layout: StackLayout { orientation: LayoutOrientation.LeftToRight }
-                                    leftPadding: chatPage.nativeStyle ? chatPage.cardPadding : 20
-                                    rightPadding: chatPage.nativeStyle ? chatPage.cardPadding : 20
-                                    topPadding: chatPage.nativeStyle && !firstInGroup ? 2 : chatPage.compact ? 8 : chatPage.nativeStyle ? 14 : 12
-                                    // The colored edge is part of the picture behind it
-                                    bottomPadding: !chatPage.nativeStyle ? (chatPage.compact ? 8 : 10)
-                                                 : !lastInGroup ? 2 : chatPage.compact ? 22 : 28
-
-                                    // Our picture is on the left, theirs on the right
-                                    Container {
-                                        visible: chatPage.nativeStyle && isOwn
-                                        minWidth: chatPage.faceSize; maxWidth: chatPage.faceSize
-                                        rightMargin: chatPage.cardPadding
-                                        verticalAlignment: VerticalAlignment.Top
-                                        ImageView {
-                                            visible: bubbleRoot.firstInGroup
-                                            imageSource: bubbleRoot.facePath !== "" ? bubbleRoot.facePath
-                                                                                    : "asset:///images/default_avatar.png"
-                                            preferredWidth: chatPage.faceSize; preferredHeight: chatPage.faceSize
-                                            scalingMethod: ScalingMethod.AspectFill
-                                        }
-                                    }
-
-                                    Container {
-                                        id: bubbleParts
-                                        // Negative: as wide as it needs to be
-                                        layoutProperties: StackLayoutProperties { spaceQuota: chatPage.nativeStyle ? 1 : -1 }
-
-                                        // A bubble only has the name, and only if it isn't clear who it is
-                                        Label {
-                                            visible: !chatPage.nativeStyle && !isOwn && firstInGroup && chatPage.showNames
-                                            text: bubbleRoot.senderName
-                                            textFormat: TextFormat.Plain
-                                            textStyle.fontSize: FontSize.XSmall
-                                            textStyle.fontWeight: FontWeight.Bold
-                                            textStyle.color: Color.create(bubbleRoot.nameColor(sender))
-                                            bottomMargin: 2
-                                            gestureHandlers: [
-                                                TapHandler { onTapped: { bubbleRoot.showPerson(); } }
-                                            ]
-                                        }
-                                        Container {
-                                            visible: chatPage.nativeStyle && firstInGroup
-                                            horizontalAlignment: HorizontalAlignment.Fill
-                                            layout: StackLayout { orientation: LayoutOrientation.LeftToRight }
-                                            bottomMargin: 2
-                                            Label {
-                                                text: bubbleRoot.senderName
-                                                textFormat: TextFormat.Plain
-                                                textStyle.base: rootPane.emojiStyle
-                                                textStyle.fontSize: FontSize.Small
-                                                textStyle.fontWeight: FontWeight.Bold
-                                                textStyle.color: !isOwn && chatPage.showNames ? Color.create(bubbleRoot.nameColor(sender))
-                                                                                              : chatPage.textColor
-                                                verticalAlignment: VerticalAlignment.Center
-                                                layoutProperties: StackLayoutProperties { spaceQuota: 1 }
-                                                gestureHandlers: [
-                                                    TapHandler { onTapped: { bubbleRoot.showPerson(); } }
-                                                ]
-                                            }
-                                            Label {
-                                                text: bubbleRoot.timeText(timestamp)
-                                                textStyle.fontSize: FontSize.XSmall
-                                                textStyle.color: chatPage.metaColor
-                                                verticalAlignment: VerticalAlignment.Center
-                                                leftMargin: 12
-                                            }
-                                        }
-
-
-
-
-
-
-                                        Container {
-                                            id: quotePlace
-                                            bottomMargin: bubbleRoot.quoteId !== "" ? 8 : 0
-                                        }
-                                        Container { id: mediaPlace }
-
-                                        // The text. On a card it has a mark in front: how far
-                                        // ours got, or a dot. Tapping it shows who has read it.
-                                        Container {
-                                            visible: messageText.visible || (chatPage.nativeStyle && isOwn)
-                                            horizontalAlignment: chatPage.nativeStyle ? HorizontalAlignment.Fill : HorizontalAlignment.Left
-                                            layout: StackLayout { orientation: LayoutOrientation.LeftToRight }
-                                            Container {
-                                                visible: chatPage.nativeStyle
-                                                topPadding: 10
-                                                rightPadding: 10; bottomPadding: 10 // room for the finger
-                                                rightMargin: 0
-                                                verticalAlignment: VerticalAlignment.Top
-                                                gestureHandlers: [
-                                                    TapHandler { onTapped: { bubbleRoot.tickTapped(); } }
-                                                ]
-                                                ImageView {
-                                                    imageSource: "asset:///images/" + (isOwn ? ["clock", "sent", "read", "failed"][sendStatus]
-                                                                                             : "dot") + ".png"
-                                                    preferredWidth: 28; preferredHeight: 28
-                                                }
-                                            }
-                                            Container {
-                                                layoutProperties: StackLayoutProperties { spaceQuota: chatPage.nativeStyle ? 1 : -1 }
-                                                Label {
-                                                    id: messageText
-                                                    property string written: bubbleRoot.isFile || msgType === "m.image" ? body.split("\n").slice(1).join("\n") : body
-                                                    property string links: rootPane.messageHtml(written, bubbleRoot.formatted)
-                                                    text: links !== "" ? links : written
-                                                    textFormat: links !== "" ? TextFormat.Html : TextFormat.Plain
-                                                    content.flags: links !== "" ? TextContentFlag.ActiveText : TextContentFlag.Default
-                                                    activeTextHandler: ActiveTextHandler {
-                                                        onTriggered: { if (chatPage.openLink(event.href)) event.abort(); }
-                                                    }
-                                                    visible: msgType !== "m.audio" && text !== ""
-                                                    multiline: true
-                                                    autoSize.maxLineCount: 200
-                                                    textStyle.base: rootPane.emojiStyle
-                                                    textStyle.fontSize: bubbleRoot.isPing ? FontSize.XLarge : FontSize.Medium
-                                                    textStyle.fontWeight: bubbleRoot.isPing ? FontWeight.Bold : FontWeight.Default
-                                                    textStyle.color: bubbleRoot.isPing ? Color.create(chatPage.dark ? "#FF5C6C" : "#D01530")
-                                                                   : msgType === "m.deleted" ? chatPage.metaColor : chatPage.textColor
-                                                    textStyle.fontStyle: msgType === "m.deleted" ? FontStyle.Italic : FontStyle.Default
-                                                }
-                                            }
-                                        }
-
-                                        Label {
-                                            visible: chatPage.nativeStyle && edited
-                                            text: qsTr("Edited")
-                                            textStyle.fontSize: FontSize.XXSmall
-                                            textStyle.color: chatPage.metaColor
-                                            topMargin: 0
-                                        }
-
-                                        Label {
-                                            visible: warning !== ""
-                                            text: warning
-                                            textStyle.fontSize: FontSize.XXSmall
-                                            textStyle.fontWeight: FontWeight.Bold
-                                            textStyle.color: Color.create(chatPage.dark ? "#FF9A8A" : "#B3261E")
-                                            topMargin: 2
-                                        }
-
-                                        // Below the text in a bubble. The faces take the place of
-                                        // the ticks.
-                                        Container {
-                                            id: statusRow
-                                            visible: !chatPage.nativeStyle
-                                            horizontalAlignment: HorizontalAlignment.Right
-                                            layout: StackLayout { orientation: LayoutOrientation.LeftToRight }
-                                            topMargin: 2
-                                            Label {
-                                                text: edited ? qsTr("Edited  %1").arg(bubbleRoot.timeText(timestamp)) : bubbleRoot.timeText(timestamp)
-                                                textStyle.fontSize: FontSize.XXSmall
-                                                textStyle.color: bubbleRoot.smallColor
-                                                verticalAlignment: VerticalAlignment.Center
-                                            }
-                                            ImageView {
-                                                visible: isOwn && bubbleRoot.readersShown === ""
-                                                imageSource: "asset:///images/" + ["clock", "sent", "read", "failed"][sendStatus] + ".png"
-                                                preferredWidth: 28; preferredHeight: 28
-                                                leftMargin: 8
-                                                verticalAlignment: VerticalAlignment.Center
-                                            }
-                                        }
-
-                                        // Reactions and the thread are on the card, but below a bubble
-                                        Container {
-                                            id: reactionRows
-                                        }
-                                        Container {
-                                            visible: chatPage.nativeStyle && bubbleRoot.threadSize > 0
-                                            background: chatPage.barColor
-                                            topMargin: 6
-                                            leftPadding: 18; rightPadding: 18; topPadding: 10; bottomPadding: 10
-                                            Label {
-                                                text: bubbleRoot.threadSize === 1 ? qsTr("Thread: %1 reply").arg(bubbleRoot.threadSize) : qsTr("Thread: %1 replies").arg(bubbleRoot.threadSize)
-                                                textStyle.fontSize: FontSize.XSmall
-                                                textStyle.fontWeight: FontWeight.Bold
-                                                textStyle.color: Color.create(rootPane.accent)
-                                            }
-                                            gestureHandlers: [
-                                                TapHandler { onTapped: { rootPane.openThread(chatPage, bubbleRoot.eventId); } }
-                                            ]
-                                        }
-                                    }
-
-                                    // Only the first of theirs keeps room for it, to have more for the
-                                    // text of the others. Ours all do, to line up below the name.
-                                    Container {
-                                        visible: chatPage.nativeStyle && !isOwn && firstInGroup
-                                        minWidth: chatPage.faceSize; maxWidth: chatPage.faceSize
-                                        leftMargin: chatPage.cardPadding
-                                        verticalAlignment: VerticalAlignment.Top
-                                        gestureHandlers: [
-                                            TapHandler { onTapped: { bubbleRoot.showPerson(); } }
-                                        ]
-                                        ImageView {
-                                            visible: bubbleRoot.firstInGroup
-                                            imageSource: bubbleRoot.facePath !== "" ? bubbleRoot.facePath
-                                                                                    : "asset:///images/default_avatar.png"
-                                            preferredWidth: chatPage.faceSize; preferredHeight: chatPage.faceSize
-                                            scalingMethod: ScalingMethod.AspectFill
-                                        }
-                                    }
-                                }
-                            }
-                            Container {
-                                id: reactionsBelow
-                                horizontalAlignment: isOwn ? HorizontalAlignment.Right : HorizontalAlignment.Left
-                            }
-                            Container {
-                                visible: !chatPage.nativeStyle && bubbleRoot.threadSize > 0
-                                horizontalAlignment: isOwn ? HorizontalAlignment.Right : HorizontalAlignment.Left
-                                background: chatPage.barColor
-                                topMargin: 6
-                                leftPadding: 18; rightPadding: 18; topPadding: 10; bottomPadding: 10
-                                Label {
-                                    text: bubbleRoot.threadSize === 1 ? qsTr("Thread: %1 reply").arg(bubbleRoot.threadSize) : qsTr("Thread: %1 replies").arg(bubbleRoot.threadSize)
-                                    textStyle.fontSize: FontSize.XSmall
-                                    textStyle.fontWeight: FontWeight.Bold
-                                    textStyle.color: Color.create(rootPane.accent)
-                                }
-                                gestureHandlers: [
-                                    TapHandler { onTapped: { rootPane.openThread(chatPage, bubbleRoot.eventId); } }
-                                ]
-                            }
-                        }
                     }
                 ]
                 
@@ -8758,10 +7328,6 @@ TabbedPane {
                     });
 
                     accountService.waited.connect(function(what) {
-                        if (jumpingTo !== "" && what === "jump " + jumpingTo) tryJump();
-                        if (settleId !== "" && what === settleId) settle();
-                        if (pinId !== "" && what === pinId) checkPin();
-                        if (followId !== "" && what === followId) goToEnd();
                         if (linkWaiting && what === "link " + roomId) openWaitingLink();
                         if (mentionPicked && what === "mention " + roomId) addMention();
                     });
@@ -8775,16 +7341,7 @@ TabbedPane {
                             goBack();
                             return;
                         }
-                        fillingAround = true;
-                        for (var i = 0; i < messages.length; i++) {
-                            if (messages[i].threadRoot && messages[i].eventId !== eventId) continue;
-                            if (messages[i].msgType === "m.status") placeStatus(messages[i]);
-                            else placeBubble(createBubble(messages[i]));
-                        }
-                        fillingAround = false;
-                        jumpingTo = eventId;
-                        jumpTries = 0;
-                        accountService.wait(400, "jump " + eventId);
+                        timeline.startAround(messages);
                     });
 
                     matrixApi.typingChanged.connect(function(inRoomId) {
@@ -8796,13 +7353,11 @@ TabbedPane {
                     });
 
                     matrixApi.messageLoaded.connect(function(inRoomId, eventId) {
-                        if (inRoomId === roomId) refreshQuotes(eventId);
+                        if (inRoomId === roomId) timeline.refreshQuotes(eventId);
                     });
 
                     matrixApi.threadChanged.connect(function(inRoomId, rootId) {
-                        if (inRoomId !== roomId || threadId !== "") return;
-                        var first = findBubble(rootId);
-                        if (first && first.sender) first.threadSize = matrixApi.threadSize(rootId);
+                        if (inRoomId === roomId && threadId === "") timeline.refreshThread(rootId);
                     });
 
                     matrixApi.threadLoaded.connect(function(inRoomId, rootId) {
@@ -8810,46 +7365,25 @@ TabbedPane {
                         var messages = matrixApi.threadMessages(roomId, threadId);
                         var missing = false;
                         for (var i = 0; i < messages.length; i++) {
-                            if (!hasEvent(messages[i].eventId)) missing = true;
+                            if (!timeline.find(messages[i].eventId)) missing = true;
                         }
-                        if (!missing) return;
-                        messageContainer.removeAll();
-                        lastSender = "";
-                        lastTime = 0;
-                        addBubbles(messages, false);
-                        showFailed();
+                        if (missing) timeline.start(messages);
                     });
 
                     matrixApi.messageChanged.connect(function(inRoomId, eventId) {
                         if (inRoomId !== roomId) return;
-                        refreshQuotes(eventId);
-                        var bubble = findBubble(eventId);
-                        if (!bubble || !bubble.sender) return;
+                        timeline.refreshQuotes(eventId);
                         var m = matrixApi.message(roomId, eventId);
                         if (!m.eventId) return;
-                        bubble.formatted = m.formatted || "";
-                        bubble.body = m.body;
-                        bubble.edited = m.edited === 1;
-                        if (m.msgType === "m.deleted") {
-                            bubble.msgType = m.msgType;
-                            bubble.warning = "";
-                            bubble.showReactions([]);
-                            if (reactTo === eventId) reactTo = "";
-                            if (editing === eventId) endEdit();
-                            if (replyingTo === eventId) replyingTo = "";
-                            bubble.quoteId = "";
-                        }
+                        timeline.messageChanged(m);
+                        if (m.msgType !== "m.deleted") return;
+                        if (reactTo === eventId) reactTo = "";
+                        if (editing === eventId) endEdit();
+                        if (replyingTo === eventId) replyingTo = "";
                     });
 
                     matrixApi.reactionsChanged.connect(function(inRoomId, eventId) {
-                        if (inRoomId !== roomId) return;
-                        for (var i = messageContainer.count() - 1; i >= 0; i--) {
-                            var bubble = messageContainer.at(i);
-                            if (bubble.eventId !== eventId) continue;
-                            // Status lines can't show any
-                            if (bubble.sender) bubble.showReactions(matrixApi.reactions(roomId, eventId));
-                            break;
-                        }
+                        if (inRoomId === roomId) timeline.refreshReactions(eventId);
                     });
 
                     voiceRecorder.recordingFinished.connect(function(filePath) {
@@ -8858,8 +7392,7 @@ TabbedPane {
                             chatPage.voicePending = false;
                             var tid = "txn" + Date.now();
                             var target = chatPage.takeReply();
-                            var bubble = chatPage.addOptimisticMedia(filePath, "m.audio", tid, target);
-                            bubble.audioDuration = voiceRecorder.durationMs;
+                            chatPage.showSending("m.audio", filePath, tid, target, "", voiceRecorder.durationMs);
                             matrixApi.sendVoiceMessage(chatPage.roomId, filePath, voiceRecorder.durationMs, tid, voiceRecorder.waveform,
                                                        target.replyTo, target.threadRoot);
                         }
@@ -8884,8 +7417,8 @@ TabbedPane {
                         console.log("QML: messagesReceived inRoomId=" + inRoomId + " roomId=" + roomId + " isPopulated=" + isPopulated + " count=" + messages.length);
                         if (inRoomId !== roomId || isPopulated) return;
                         isPopulated = true;
-                        loadingOlder = false;
-                        noteOldest(messages);
+                        timeline.loadingOlder = false;
+                        timeline.noteOldest(messages);
                         if (unreadBefore > 0) {
                             var news = matrixApi.newInThreads(roomId, unreadBefore);
                             for (var i = 0; i < news.length; i++) noteThread(news[i].threadRoot, news[i].eventId);
@@ -8893,32 +7426,20 @@ TabbedPane {
                         }
                         // Nothing may be left if the other person was blocked
                         if (messages.length === 0 && !takenAgain) {
-                            showFailed();
+                            timeline.showFailed();
                             return;
                         }
                         takenAgain = false;
-                        messageContainer.removeAll();
-                        lastSender = "";
-                        lastTime = 0;
-                        // The newest fill the screen. The rest follows when the user scrolls up.
-                        var cut = Math.max(0, messages.length - 12);
-                        chatPage.addBubbles(messages.slice(cut), false);
-                        chatPage.showFailed();
-                        pendingOlder = messages.slice(0, cut);
-                        morePending = cut > 0;
+                        timeline.start(messages);
                         matrixApi.addToLog("Timing: chat with " + messages.length + " messages, first ones after " + (Date.now() - openedAt) + " ms");
                     });
 
                     matrixApi.olderMessages.connect(function(inRoomId, messages, more) {
-                        if (inRoomId !== roomId || !loadingOlder) return;
-                        loadingOlder = false;
-                        addOlder(messages);
-                        noteOldest(messages);
-                        moreHistory = more;
+                        if (inRoomId === roomId && timeline.loadingOlder) timeline.olderLoaded(messages, more);
                     });
                     matrixApi.olderMessagesFailed.connect(function(inRoomId, message) {
-                        if (inRoomId !== roomId || !loadingOlder) return;
-                        loadingOlder = false;
+                        if (inRoomId !== roomId || !timeline.loadingOlder) return;
+                        timeline.loadingOlder = false;
                         sendFailedToast.body = message;
                         sendFailedToast.show();
                     });
@@ -8926,8 +7447,6 @@ TabbedPane {
                         if (inRoomId !== roomId || threadId !== "" || aroundId !== "") return;
                         isPopulated = false; // take the messages again, all of them
                         takenAgain = true;
-                        pendingOlder = [];
-                        morePending = false;
                         openedAt = Date.now();
                         matrixApi.fetchMessages(roomId);
                     });
@@ -8935,13 +7454,12 @@ TabbedPane {
                     matrixApi.newMessages.connect(function(inRoomId, messages) {
                         console.log("QML: newMessages inRoomId=" + inRoomId + " count=" + messages.length);
                         if (inRoomId !== roomId) return;
-                        chatPage.addBubbles(messages, true);
+                        timeline.addMessages(messages);
                         if (threadId !== "" || aroundId !== "") return;
                         for (var i = 0; i < messages.length; i++) {
                             var rootId = messages[i].threadRoot || "";
                             if (rootId === "") continue;
-                            var first = findBubble(rootId);
-                            if (first && first.sender) first.threadSize = matrixApi.threadSize(rootId);
+                            timeline.refreshThread(rootId);
                             // Not if it is ours, or if that thread is open on top of this page
                             if (messages[i].sender === matrixApi.userId ||
                                 (rootPane.openChat && rootPane.openChat.threadId === rootId)) continue;
@@ -8949,67 +7467,31 @@ TabbedPane {
                         }
                     });
 
-                    // Swap locked bubbles for the real messages, in place
                     matrixApi.messagesDecrypted.connect(function(inRoomId, messages) {
-                        if (inRoomId !== roomId) return;
-                        for (var i = 0; i < messages.length; i++) {
-                            for (var j = messageContainer.count() - 1; j >= 0; j--) {
-                                if (messageContainer.at(j).eventId !== messages[i].eventId) continue;
-                                if (messages[i].body === "") {
-                                    messageContainer.remove(messageContainer.at(j));
-                                    joinCards();
-                                } else {
-                                    var unlocked = chatPage.createBubble(messages[i]);
-                                    unlocked.firstInGroup = messageContainer.at(j).firstInGroup;
-                                    unlocked.lastInGroup = messageContainer.at(j).lastInGroup;
-                                    messageContainer.replace(j, unlocked);
-                                }
-                                break;
-                            }
-                            refreshQuotes(messages[i].eventId);
-                        }
+                        if (inRoomId === roomId) timeline.unlocked(messages);
                     });
-                    
+
                     matrixApi.messageSent.connect(function(inRoomId, txnId, eventId) {
-                        if (inRoomId !== roomId) return;
-                        for (var i = 0; i < messageContainer.count(); i++) {
-                            var bubble = messageContainer.at(i);
-                            if (bubble.txnId === txnId) {
-                                // In case the sync added it as a new one already
-                                for (var j = messageContainer.count() - 1; j > i; j--) {
-                                    if (messageContainer.at(j).eventId === eventId)
-                                        messageContainer.remove(messageContainer.at(j));
-                                }
-                                bubble.eventId = eventId;
-                                bubble.formatted = matrixApi.message(roomId, eventId).formatted || "";
-                                bubble.sendStatus = 1; // Sent
-                                bubble.showReaders();
-                                joinCards();
-                                return;
-                            }
-                        }
+                        if (inRoomId !== roomId || timeline.messageSent(txnId, eventId)) return;
                         // It was sent from the page of a thread, on top of this one
                         var m = matrixApi.message(roomId, eventId);
-                        if (m.eventId) addBubbles([m], true);
+                        if (m.eventId) timeline.addMessages([m]);
                     });
 
                     matrixApi.memberNameChanged.connect(function(inRoomId, userId) {
                         if (inRoomId !== roomId) return;
-                        for (var i = 0; i < messageContainer.count(); i++) {
-                            var bubble = messageContainer.at(i);
-                            if (bubble.sender === userId) bubble.showSender();
-                            if (bubble.sender && bubble.readersShown.indexOf(userId + " ") >= 0) bubble.showReaders();
-                        }
-                        refreshQuotes("");
+                        timeline.nameChanged(userId);
                         typing = matrixApi.typingText(roomId);
                     });
 
                     matrixApi.roomEncryptionChanged.connect(function(inRoomId) {
                         if (inRoomId !== roomId) return;
                         encryption = matrixApi.roomEncryption(roomId);
-                        refreshWarnings();
+                        timeline.refreshWarnings();
                     });
-                    matrixApi.messageWarningsChanged.connect(function() { refreshWarnings(); });
+                    matrixApi.messageWarningsChanged.connect(function() {
+                        if (roomId) timeline.refreshWarnings();
+                    });
                     matrixApi.keyNotesChanged.connect(function() {
                         if (roomId) showKeyNote();
                     });
@@ -9024,64 +7506,32 @@ TabbedPane {
                         if (inRoomId === roomId && threadId === "" && aroundId === "") showReplaced();
                     });
 
-                    accountService.waited.connect(function(what) {
-                        if (what.indexOf("unsent ") === 0) removeUnsent(what.substring(7));
-                    });
                     matrixApi.messageFailed.connect(function(inRoomId, txnId, message) {
                         if (inRoomId !== roomId) return;
-                        for (var i = 0; i < messageContainer.count(); i++) {
-                            var bubble = messageContainer.at(i);
-                            if (bubble.txnId === txnId) {
-                                bubble.sendStatus = 3; // Failed
-                                break;
-                            }
-                        }
+                        timeline.setStatus(txnId, 3);
                         sendFailedToast.body = message;
                         sendFailedToast.show();
                     });
 
                     matrixApi.receiptReceived.connect(function(inRoomId, eventId, userId) {
-                        if (inRoomId !== roomId || userId === matrixApi.userId) return;
-                        
-                        var found = false;
-                        for (var i = messageContainer.count() - 1; i >= 0; i--) {
-                            var bubble = messageContainer.at(i);
-                            if (bubble.eventId === eventId) found = true;
-                            if (found && bubble.isOwn) {
-                                bubble.sendStatus = 2; // Read
-                            }
-                        }
+                        if (inRoomId === roomId && userId !== matrixApi.userId) timeline.readUpTo(eventId);
                     });
-                    
                     matrixApi.readersChanged.connect(function(inRoomId) {
-                        if (inRoomId !== roomId) return;
-                        for (var i = messageContainer.count() - 1; i >= 0; i--) {
-                            var bubble = messageContainer.at(i);
-                            if (bubble.sender) bubble.showReaders();
-                        }
+                        if (inRoomId === roomId) timeline.refreshReaders();
                     });
 
                     rootPane.matrixApiMediaDownloaded.connect(function(mxc, localPath) {
-                        if (avatarUrl === mxc) avatarPath = localPath;
                         if (!roomId) return; // this page is gone
-                        for (var i = 0; i < messageContainer.count(); i++) {
-                            var bubble = messageContainer.at(i);
-                            if (bubble.sender) bubble.mediaReady(mxc, localPath);
-                        }
+                        if (avatarUrl === mxc) avatarPath = localPath;
+                        timeline.mediaReady(mxc, localPath);
                     });
                     matrixApi.pictureReady.connect(function(mxc) {
-                        if (!roomId) return;
-                        for (var i = 0; i < messageContainer.count(); i++) {
-                            var bubble = messageContainer.at(i);
-                            if (bubble.sender) bubble.pictureReady(mxc);
-                        }
+                        if (roomId) timeline.pictureReady(mxc);
                     });
                     matrixApi.mediaFailed.connect(function(mxc) {
-                        if (!roomId) return;
-                        for (var i = 0; i < messageContainer.count(); i++) {
-                            var bubble = messageContainer.at(i);
-                            if (bubble.sender) bubble.mediaFailed(mxc);
-                        }
+                        if (!roomId || !timeline.mediaFailed(mxc)) return;
+                        sendFailedToast.body = qsTr("The file could not be downloaded.");
+                        sendFailedToast.show();
                     });
 
                     matrixApi.roomNameUpdated.connect(function(inRoomId, name) {
@@ -9131,58 +7581,40 @@ TabbedPane {
                             verticalAlignment: VerticalAlignment.Fill
                         }
 
-                        ScrollView {
-                            id: chatScrollView
+                        MessageList {
+                            id: timeline
                             horizontalAlignment: HorizontalAlignment.Fill
                             verticalAlignment: VerticalAlignment.Fill
-                            scrollViewProperties.scrollMode: ScrollMode.Vertical
-                            // The user is in charge as soon as they touch it
-                            onTouch: { if (event.isDown() || event.isMove()) chatPage.unpin(); }
-                            onViewableAreaChanged: { chatPage.noteMoved(); }
-
-                            Container {
-                                horizontalAlignment: HorizontalAlignment.Fill
-                                ActivityIndicator {
-                                    visible: chatPage.loadingAround
-                                    running: chatPage.loadingAround
-                                    preferredWidth: 100; preferredHeight: 100
-                                    horizontalAlignment: HorizontalAlignment.Center
-                                }
-                                Button {
-                                    visible: chatPage.moreHistory && !chatPage.morePending
-                                    enabled: !chatPage.loadingOlder
-                                    text: chatPage.loadingOlder ? qsTr("Loading...") : qsTr("Load older messages")
-                                    horizontalAlignment: HorizontalAlignment.Center
-                                    topMargin: 20
-                                    onClicked: { chatPage.loadOlder(); }
-                                }
-                                Container {
-                                    id: messageContainer
-                                    objectName: "messageContainer"
-                                    horizontalAlignment: HorizontalAlignment.Fill
-                                    bottomPadding: 20
-                                    layout: StackLayout { orientation: LayoutOrientation.TopToBottom }
-                                    attachedObjects: [
-                                        LayoutUpdateHandler {
-                                            id: messagesPlace
-                                            onLayoutFrameChanged: {
-                                                var grown = layoutFrame.height - chatPage.messagesHeight;
-                                                chatPage.messagesHeight = layoutFrame.height;
-                                                if (grown <= 0) return;
-                                                if (chatPage.following) {
-                                                    chatPage.goToEnd();
-                                                } else if (chatPage.pinned) {
-                                                    chatPage.keepPlace = false;
-                                                    chatScrollView.scrollToPoint(0, 999999, ScrollAnimation.None);
-                                                } else if (chatPage.keepPlace) {
-                                                    chatPage.keepPlace = false;
-                                                    chatPage.startSettling();
-                                                }
-                                            }
-                                        }
-                                    ]
-                                }
-                            }
+                            page: chatPage
+                            pane: rootPane
+                            roomId: chatPage.roomId
+                            threadId: chatPage.threadId
+                            aroundId: chatPage.aroundId
+                            nativeStyle: chatPage.nativeStyle
+                            compact: chatPage.compact
+                            dark: chatPage.dark
+                            overPhoto: chatBackground.photo !== ""
+                            rowWidth: chatPage.paneWidth
+                            faceSize: chatPage.faceSize
+                            cardPadding: chatPage.cardPadding
+                            cardWidth: chatPage.cardWidth
+                            bubbleWidth: chatPage.bubbleWidth
+                            contentWidth: chatPage.contentWidth
+                            textColor: chatPage.textColor
+                            metaColor: chatPage.metaColor
+                            ownMetaColor: chatPage.ownMetaColor
+                            barColor: chatPage.barColor
+                            pageColor: chatPage.pageColor
+                            accent: rootPane.accent
+                            art: rootPane.art
+                            emojiStyle: rootPane.emojiStyle
+                        }
+                        ActivityIndicator {
+                            visible: chatPage.loadingAround
+                            running: chatPage.loadingAround
+                            preferredWidth: 100; preferredHeight: 100
+                            horizontalAlignment: HorizontalAlignment.Center
+                            verticalAlignment: VerticalAlignment.Center
                         }
                     }
 
@@ -9305,92 +7737,11 @@ TabbedPane {
                             horizontalAlignment: HorizontalAlignment.Fill
                             layout: StackLayout { orientation: LayoutOrientation.LeftToRight }
                             Button {
-                                visible: chatPage.aroundId === ""
-                                text: qsTr("Reply")
-                                layoutProperties: StackLayoutProperties { spaceQuota: 1 }
-                                onClicked: {
-                                    var eventId = chatPage.reactTo;
-                                    chatPage.reactTo = "";
-                                    chatPage.startReply(eventId);
-                                }
-                            }
-                            Button {
-                                visible: chatPage.threadId === ""
-                                text: qsTr("Thread")
-                                layoutProperties: StackLayoutProperties { spaceQuota: 1 }
-                                onClicked: {
-                                    var bubble = chatPage.findBubble(chatPage.reactTo);
-                                    var rootId = bubble && bubble.threadRoot !== "" ? bubble.threadRoot : chatPage.reactTo;
-                                    chatPage.reactTo = "";
-                                    rootPane.openThread(chatPage, rootId);
-                                }
-                            }
-                        }
-                        Container {
-                            visible: !chatPage.reactOwn
-                            horizontalAlignment: HorizontalAlignment.Fill
-                            layout: StackLayout { orientation: LayoutOrientation.LeftToRight }
-                            Button {
-                                text: qsTr("Report")
-                                layoutProperties: StackLayoutProperties { spaceQuota: 1 }
-                                onClicked: {
-                                    var eventId = chatPage.reactTo;
-                                    chatPage.reactTo = "";
-                                    reportPrompt.ask(chatPage.roomId, eventId);
-                                }
-                            }
-                            Button {
-                                text: qsTr("Profile")
-                                layoutProperties: StackLayoutProperties { spaceQuota: 1 }
-                                onClicked: {
-                                    var bubble = chatPage.findBubble(chatPage.reactTo);
-                                    chatPage.reactTo = "";
-                                    if (bubble) personPage.show(chatPage.roomId, bubble.sender, "");
-                                }
-                            }
-                        }
-                        Container {
-                            visible: chatPage.reactOwn
-                            horizontalAlignment: HorizontalAlignment.Fill
-                            layout: StackLayout { orientation: LayoutOrientation.LeftToRight }
-                            Button {
-                                visible: chatPage.reactText && chatPage.aroundId === ""
-                                text: qsTr("Edit")
-                                layoutProperties: StackLayoutProperties { spaceQuota: 1 }
-                                onClicked: {
-                                    var eventId = chatPage.reactTo;
-                                    chatPage.reactTo = "";
-                                    chatPage.startEdit(eventId);
-                                }
-                            }
-                            Button {
-                                text: qsTr("Delete")
-                                layoutProperties: StackLayoutProperties { spaceQuota: 1 }
-                                onClicked: {
-                                    deleteDialog.roomId = chatPage.roomId;
-                                    deleteDialog.eventId = chatPage.reactTo;
-                                    chatPage.reactTo = "";
-                                    deleteDialog.show();
-                                }
-                            }
-                        }
-                        Container {
-                            horizontalAlignment: HorizontalAlignment.Fill
-                            layout: StackLayout { orientation: LayoutOrientation.LeftToRight }
-                            Button {
                                 text: qsTr("More")
                                 layoutProperties: StackLayoutProperties { spaceQuota: 1 }
                                 onClicked: {
                                     emojiGrid.start();
                                     emojiSheet.open();
-                                }
-                            }
-                            Button {
-                                text: chatPage.reactPinned ? qsTr("Unpin") : qsTr("Pin")
-                                layoutProperties: StackLayoutProperties { spaceQuota: 1 }
-                                onClicked: {
-                                    matrixApi.setPinned(chatPage.roomId, chatPage.reactTo, !chatPage.reactPinned);
-                                    chatPage.reactTo = "";
                                 }
                             }
                             Button {

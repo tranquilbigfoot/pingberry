@@ -5,7 +5,7 @@
 A [Matrix](https://matrix.org) client for BlackBerry 10. An independent app, not made by Matrix or BlackBerry. Free software, by Bigfoot Creations.
 
 ![Platform](https://img.shields.io/badge/Platform-BlackBerry%2010-000000?logo=blackberry)
-![OS](https://img.shields.io/badge/OS-10.3.x-blue)
+![OS](https://img.shields.io/badge/OS-10.3.1%2B-blue)
 [![Release](https://img.shields.io/github/v/release/tranquilbigfoot/pingberry)](https://github.com/tranquilbigfoot/pingberry/releases/latest)
 [![Downloads](https://img.shields.io/github/downloads/tranquilbigfoot/pingberry/total)](https://github.com/tranquilbigfoot/pingberry/releases)
 ![License](https://img.shields.io/github/license/tranquilbigfoot/pingberry)
@@ -87,7 +87,7 @@ Written in C++ and QML with Cascades and Qt 4.8. Encryption is done by [libolm](
 
 ## Installing
 
-You need a phone with BlackBerry 10. It was tried on a Q20 (Classic), and in the simulator with a full touch screen like that of the Z10. The app is not signed, so the phone has to accept unsigned apps.
+You need a phone with BlackBerry 10.3.1 or later. It was tried on a Q20 (Classic), and in the simulator with a full touch screen like that of the Z10. The app is not signed, so the phone has to accept unsigned apps.
 
 1. Get the newest `.bar` file from the Releases of this project, and only from there.
 2. Install it on the phone. A newer build installs over the old one and keeps your accounts.
@@ -208,6 +208,8 @@ The demo account is `matrixApi.login('http://192.168.80.1:8009', '@2c4e19f0:ping
 |---|---|
 | `assets/main.qml` | Nearly the whole user interface |
 | `assets/EmojiPanel.qml`, `assets/EmojiGrid.qml` | Emoji below the message box, and on pages of their own |
+| `assets/MessageList.qml`, `assets/MessageRows.js` | The messages of a chat: a `ListView`, what is in it, and what changes in it |
+| `assets/MessageItem.qml` | How one message looks, and its menu |
 | `assets/MessagePreview.qml` | The messages on the page of the chat theme, a copy of the look of the real ones |
 | `src/MatrixApi` | Everything that talks to the server |
 | `src/OlmManager`, `src/BackupCrypto`, `src/SasVerification` | Encryption, key backup, comparing emoji |
@@ -249,7 +251,9 @@ The demo account is `matrixApi.login('http://192.168.80.1:8009', '@2c4e19f0:ping
 - **The phone's Settings don't show our account** in the account list, although the Hub needs it to be there.
 - **A picture from a video:** BB10 has no function for it. `src/VideoPreview` lets the phone's player show the video in a `ForeignWindowControl`, and `screen_read_window` may read that window.
 - **The Credential Manager** (`sys/credential_*.h`, `libcredential.so.1`) also works for unsigned apps, but only its default store does: the "operational" and "startup" ones refuse to save with 0xFFFF. Entries survive updates and restarts, and can be read while the phone is locked. `credential_client_initialize()` with `SLOG2_CREATE_BUFFER` crashed the app; `STDIO` on a thread with a stack of 1 MB works. `credential_error_desc()` is in the headers but not in the library.
-- **Speed:** every control in a list or chat takes noticeable time on the phone, also an invisible one. Make the rare ones only when they are needed, as `addParts()` does. A label with long text is slow to change, even in a closed sheet.
+- **Speed:** every control in a list or chat takes noticeable time on the phone, also an invisible one. Make the rare ones only when they are needed, as `fill()` in `MessageItem.qml` does. A label with long text is slow to change, even in a closed sheet.
+- **List items** only see `ListItemData` and, through `ListItem.view`, their list. They are used again for other rows, so whatever one row sets, the next has to set too. The type of an item can't change in place: remove the row and insert it again.
+- **A list that starts at the bottom**, such as a chat: `StackListLayout` with `BottomToTop`, and the newest first in the model. It opens at the newest without scrolling, and older rows are added without moving the others.
 - **Tapped rows** must not be removed from their container while the tap is handled. It crashes the app now and then.
 - **HTML in labels:** not documented for all tags. The strings in `libbbcascades.so` show what it looks for, among them `strong`, `em`, `br`, and styles such as `font-family` and `text-decoration`.
 - **Trackpad:** it moves between things that can be selected, such as list rows and buttons. A page made of plain containers with tap handlers doesn't scroll with it, so use a `ListView`.

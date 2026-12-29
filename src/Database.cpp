@@ -641,7 +641,7 @@ bool Database::deleteRoom(const QString &roomId)
     // So that everything is loaded again after joining again
     QStringList flags;
     flags << "history:" << "preview:" << "unread:" << "latest_event:" << "read_event:"
-          << "history_from:" << "older_token:" << "members:" << "replaced:" << "pinned:" << "marked:" << "tag:" << "receipts:" << "mute:" << "draft:";
+          << "history_from:" << "older_token:" << "members:" << "named:" << "replaced:" << "pinned:" << "marked:" << "tag:" << "receipts:" << "mute:" << "draft:";
     foreach (const QString &flag, flags) {
         QSqlQuery q(mDb);
         q.prepare("DELETE FROM sync_state WHERE key=:key");

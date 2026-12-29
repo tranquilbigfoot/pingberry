@@ -9,6 +9,7 @@
 #include "MediaFile.hpp"
 #include "PhotoScaler.hpp"
 
+#include <QDirIterator>
 #include <QImage>
 #include <math.h>
 
@@ -70,6 +71,16 @@ class Tests : public QObject
         foreach (const QVariant &v, api->loadRooms())
             if (v.toMap()["roomId"].toString() == roomId) return v.toMap()["draft"].toString();
         return "no such room";
+    }
+    void change(const QString &roomId, const QString &type, const QString &key, const QString &content)
+    {
+        ask("event", "{\"room\":\"" + roomId + "\",\"type\":\"" + type + "\",\"key\":\"" + key + "\",\"content\":" + content + "}");
+    }
+    // The name and picture in the list
+    QString look(const QString &roomId)
+    {
+        QVariantMap room = api->roomInfo(roomId);
+        return room["displayName"].toString() + "|" + room["avatarUrl"].toString();
     }
     static QString in83(int value, int digits)
     {
@@ -371,6 +382,73 @@ private slots:
         db.saveMessage(PLAIN, "$locked", "@a:x", "locked", 5, "m.text", "", 0);
         db.updateDecryptedMessage("$locked", QString(), "m.text", "", 0);
         QCOMPARE(db.loadMessage(PLAIN, "$locked")["body"].toString(), QString(""));
+    }
+
+    // A room keeps its name and picture, whoever joins
+    void groupNames()
+    {
+        const QString room = "!group:x", friendId = "@friend:pingberry.online";
+        ask("room", "{\"room\":\"" + room + "\"}");
+        change(room, "m.room.name", "", "{\"name\":\"Berry pickers\"}");
+        WAIT(look(room) == "Berry pickers|", 5000);
+        change(room, "m.room.member", friendId, "{\"membership\":\"join\",\"displayname\":\"Friend\",\"avatar_url\":\"mxc://x/friend\"}");
+        WAIT(api->isDirectChat(room), 5000);
+        QTest::qWait(500);
+        QCOMPARE(look(room), QString("Berry pickers|"));
+        // Another address is no new name
+        change(room, "m.room.canonical_alias", "", "{\"alias\":\"#berries:x\"}");
+        change(room, "m.room.member", "@anna:x", "{\"membership\":\"join\",\"displayname\":\"Anna\"}");
+        WAIT(api->isGroupChat(room), 5000);
+        QCOMPARE(look(room), QString("Berry pickers|"));
+        change(room, "m.room.avatar", "", "{\"url\":\"mxc://x/berries\"}");
+        WAIT(look(room) == "Berry pickers|mxc://x/berries", 5000);
+        change(room, "m.room.name", "", "{\"name\":\"Jam makers\"}");
+        WAIT(look(room) == "Jam makers|mxc://x/berries", 5000);
+        change(room, "m.room.name", "", "{}");
+        WAIT(look(room) == "#berries:x|mxc://x/berries", 5000);
+    }
+
+    // Without a name, it is called after the people in it
+    void unnamedRooms()
+    {
+        const QString room = "!unnamed:x", friendId = "@friend:pingberry.online";
+        ask("room", "{\"room\":\"" + room + "\"}");
+        change(room, "m.room.member", friendId, "{\"membership\":\"join\",\"displayname\":\"Friend\",\"avatar_url\":\"mxc://x/friend\"}");
+        WAIT(look(room) == "Friend|mxc://x/friend", 5000);
+        change(room, "m.room.member", friendId, "{\"membership\":\"join\",\"displayname\":\"Fred\",\"avatar_url\":\"mxc://x/friend\"}");
+        WAIT(look(room) == "Fred|mxc://x/friend", 5000);
+        change(room, "m.room.member", "@anna:x", "{\"membership\":\"join\",\"displayname\":\"Anna\"}");
+        WAIT(look(room) == "Anna, Fred|", 5000);
+        change(room, "m.room.member", "@anna:x", "{\"membership\":\"leave\"}");
+        WAIT(look(room) == "Fred|mxc://x/friend", 5000);
+    }
+
+    // Older builds called groups after the first who joined. That is put right at the next start.
+    void wrongNames()
+    {
+        const QString room = "!group:x";
+        ask("room", "{\"room\":\"" + room + "\"}");
+        change(room, "m.room.name", "", "{\"name\":\"Berry pickers\"}");
+        change(room, "m.room.member", "@anna:x", "{\"membership\":\"join\",\"displayname\":\"Anna\"}");
+        change(room, "m.room.member", "@bert:x", "{\"membership\":\"join\",\"displayname\":\"Bert\"}");
+        change(room, "m.room.avatar", "", "{\"url\":\"mxc://x/berries\"}");
+        WAIT(api->isGroupChat(room) && look(room) == "Berry pickers|mxc://x/berries", 5000);
+        delete api;
+        api = 0;
+        QDirIterator files(QDir::homePath(), QStringList() << "*.db", QDir::Files, QDirIterator::Subdirectories);
+        int changed = 0;
+        while (files.hasNext()) {
+            Database db;
+            if (!db.open(files.next()) || db.loadRoom(room).isEmpty()) continue;
+            db.updateRoomName(room, "Anna");
+            db.saveRoomAvatar(room, "mxc://x/anna");
+            db.saveSyncState("named:" + room, "");
+            changed++;
+        }
+        QCOMPARE(changed, 1);
+        api = new MatrixApi;
+        api->restoreSession();
+        WAIT(look(room) == "Berry pickers|mxc://x/berries", 5000);
     }
 
     // Nothing in the log says that a signal or slot doesn't exist
