@@ -5,7 +5,7 @@
 A [Matrix](https://matrix.org) client for BlackBerry 10. An independent app, not made by Matrix or BlackBerry. Free software, by Bigfoot Creations.
 
 ![Platform](https://img.shields.io/badge/Platform-BlackBerry%2010-000000?logo=blackberry)
-![OS](https://img.shields.io/badge/OS-10.3.x-blue)
+![OS](https://img.shields.io/badge/OS-10.3.1%2B-blue)
 [![Release](https://img.shields.io/github/v/release/tranquilbigfoot/pingberry)](https://github.com/tranquilbigfoot/pingberry/releases/latest)
 [![Downloads](https://img.shields.io/github/downloads/tranquilbigfoot/pingberry/total)](https://github.com/tranquilbigfoot/pingberry/releases)
 ![License](https://img.shields.io/github/license/tranquilbigfoot/pingberry)
@@ -87,7 +87,7 @@ Written in C++ and QML with Cascades and Qt 4.8. Encryption is done by [libolm](
 
 ## Installing
 
-You need a phone with BlackBerry 10. It was tried on a Q20 (Classic), and in the simulator with a full touch screen like that of the Z10. The app is not signed, so the phone has to accept unsigned apps.
+You need a phone with BlackBerry 10.3.1 or later. It was tried on a Q20 (Classic), and in the simulator with a full touch screen like that of the Z10. The app is not signed, so the phone has to accept unsigned apps.
 
 1. Get the newest `.bar` file from the Releases of this project, and only from there.
 2. Install it on the phone. A newer build installs over the old one and keeps your accounts.
