@@ -1,5 +1,5 @@
 // Runs JavaScript inside main.qml, in the app on the BB10 simulator:
-//   node tools/sim.js "welcomeSheet.close()" "pinPage.signUp"
+//   node tools/sim.js "loginSheet.close()" "pinPage.signUp"
 // Each argument is one expression; "wait 2000" waits, and "shot picture.png" saves what the
 // app shows, in the size of the phone. Only builds for the simulator listen,
 // see src/Driver.hpp. SIM is the simulator's address.
