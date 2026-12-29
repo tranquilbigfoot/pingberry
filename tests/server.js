@@ -112,7 +112,7 @@ http.createServer((req, res) => {
             if (p === "/test/redact") add(body.room, ME, "m.room.redaction", { redacts: body.id });
             return reply(200, p === "/test/state" ? { sent, requests } : {});
         }
-        requests.push({ at: Date.now(), method: req.method, path: p, since: url.searchParams.get("since") });
+        requests.push({ at: Date.now(), method: req.method, path: p, since: url.searchParams.get("since"), filter: url.searchParams.get("filter") });
         const i = faults.findIndex(f => p.includes(f.match) && (!f.method || f.method === req.method)), fault = i >= 0 && faults[i];
         if (fault && --fault.times <= 0) faults.splice(i, 1);
         if (fault && fault.mode === "status") return reply(fault.status, fault.body);

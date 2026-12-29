@@ -29,28 +29,39 @@
     <id>com.bigfoot.pingberry</id>
     <configuration name="Device-Debug">
        <platformArchitecture>armle-v7</platformArchitecture>
-       <asset path="arm/o.le-v7-g/MatrixClient" entry="true" type="Qnx/Elf">MatrixClient</asset>
-       <asset path="../MatrixClientService/Device-Debug/MatrixClientService" type="Qnx/Elf">MatrixClientService</asset>
+       <asset entryPointId="Pingberry" path="arm/o.le-v7-g/MatrixClient" entry="true" type="Qnx/Elf">MatrixClient</asset>
     </configuration>
     <configuration name="Device-Release">
-       <entryPointType>Qnx/Cascades</entryPointType>
        <platformArchitecture>armle-v7</platformArchitecture>
-       <asset path="arm/o.le-v7/MatrixClient.so" entry="true" type="Qnx/Elf">MatrixClient.so</asset>
+       <asset entryPointId="Pingberry" path="arm/o.le-v7/MatrixClient.so" entry="true" type="Qnx/Elf">MatrixClient.so</asset>
+       <asset entryPointId="PingberryService" path="arm/service/PingberryService" type="Qnx/Elf">PingberryService</asset>
     </configuration>
     <configuration name="Device-Profile">
        <platformArchitecture>armle-v7</platformArchitecture>
-       <asset path="arm-p/o.le-v7-g/MatrixClient" entry="true" type="Qnx/Elf">MatrixClient</asset>
-       <asset path="../MatrixClientService/Device-Profile/MatrixClientService" type="Qnx/Elf">MatrixClientService</asset>
+       <asset entryPointId="Pingberry" path="arm-p/o.le-v7-g/MatrixClient" entry="true" type="Qnx/Elf">MatrixClient</asset>
     </configuration>
     <configuration name="Simulator-Debug">
        <platformArchitecture>x86</platformArchitecture>
-       <asset path="x86/o-g/MatrixClient" entry="true" type="Qnx/Elf">MatrixClient</asset>
-       <asset path="../MatrixClientService/Simulator-Debug/MatrixClientService" type="Qnx/Elf">MatrixClientService</asset>
+       <asset entryPointId="Pingberry" path="x86/o-g/MatrixClient" entry="true" type="Qnx/Elf">MatrixClient</asset>
     </configuration>
 
     <!-- The name that is displayed in the BlackBerry 10 application installer.
          May have multiple values for each language. See samples or xsd schema file. Optional. -->
     <name>Pingberry</name>
+
+    <entryPoint id="Pingberry">
+        <name>Pingberry</name>
+        <entryPointType>Qnx/Cascades</entryPointType>
+    </entryPoint>
+    <!-- Receives messages while the app is closed. The app starts it. "nostop" keeps it running, and
+         without "xlarge" it only gets 3 MB of memory. -->
+    <entryPoint id="PingberryService">
+        <name>Pingberry background service</name>
+        <entryPointType>Qnx/Elf</entryPointType>
+        <permission system="true">_sys_run_headless</permission>
+        <permission system="true">_sys_headless_nostop</permission>
+        <permission system="true">_sys_headless_xlarge</permission>
+    </entryPoint>
 
     <!-- A string value of the format <0-999>.<0-999>.<0-999> that represents application version which can be used to check for application upgrade.
          Values can also be 1-part or 2-part. It is not necessary to have a 3-part value.
@@ -59,7 +70,7 @@
 
     <!-- Fourth digit segment of the package version. First three segments are taken from the
          <versionNumber> element.  Must be an integer from 0 to 2^16-1 -->
-    <buildId>250</buildId>
+    <buildId>254</buildId>
 
     <!-- A string value (such as "v1", "2.5", or "Alpha 1") that represents the version of the application, as it should be shown to users. Optional. -->
     <!-- <versionLabel></versionLabel> -->
@@ -112,10 +123,19 @@
     <permission system="true">_sys_manage_pimdomain_external_accounts</permission>
     <permission system="true">_sys_access_pim_unified</permission>
 
-    <!-- Opens a room when its notification is tapped -->
+    <invoke-target id="com.bigfoot.pingberry.service">
+        <invoke-target-type>application.headless</invoke-target-type>
+        <entry-point-id>PingberryService</entry-point-id>
+        <filter>
+            <action>com.bigfoot.pingberry.START</action>
+            <mime-type>*</mime-type>
+            <property var="uris" value="data://local"/>
+        </filter>
+    </invoke-target>
     <!-- A chat in our Hub tab was tapped -->
     <invoke-target id="com.bigfoot.pingberry.hub">
         <invoke-target-type>application</invoke-target-type>
+        <entry-point-id>Pingberry</entry-point-id>
         <filter>
             <action>bb.action.VIEW</action>
             <action>bb.action.OPEN</action>
@@ -124,8 +144,10 @@
         </filter>
     </invoke-target>
 
+    <!-- Opens a room when its notification is tapped -->
     <invoke-target id="com.bigfoot.pingberry.open">
         <invoke-target-type>application</invoke-target-type>
+        <entry-point-id>Pingberry</entry-point-id>
         <filter>
             <action>bb.action.OPEN</action>
             <mime-type>application/x-matrixclient-room</mime-type>

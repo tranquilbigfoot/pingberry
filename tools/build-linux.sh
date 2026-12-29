@@ -46,6 +46,11 @@ mkdir -p arm/o.le-v7/.obj
  qmake -spec $QNX_TARGET/usr/share/qt4/mkspecs/blackberry-armv7le-qcc \
      CONFIG+=debug_and_release CONFIG+=device -o Makefile ../MatrixClient.pro
  make -j"$(nproc)" release)
+# The background program
+mkdir -p arm/service
+(cd arm/service
+ qmake -spec $QNX_TARGET/usr/share/qt4/mkspecs/blackberry-armv7le-qcc -o Makefile ../../service/PingberryService.pro
+ make -j"$(nproc)")
 blackberry-nativepackager -package arm/o.le-v7/Pingberry.bar -buildId "$BUILD_ID" \
     bar-descriptor.xml -configuration Device-Release -devMode
 EOF

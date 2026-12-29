@@ -68,6 +68,9 @@ config_pri_source_group1 {
         $$quote($$BASEDIR/src/CallKeys.cpp) \
         $$quote($$BASEDIR/src/LogFile.cpp) \
         $$quote($$BASEDIR/src/NetworkWatch.cpp) \
+        $$quote($$BASEDIR/src/ServiceLink.cpp) \
+        $$quote($$BASEDIR/src/Setup.cpp) \
+        $$quote($$BASEDIR/src/Turn.cpp) \
         $$quote($$BASEDIR/src/CallLink.cpp) \
         $$quote($$BASEDIR/src/CallRoom.cpp) \
         $$quote($$BASEDIR/src/VideoReceive.cpp) \
@@ -110,6 +113,9 @@ config_pri_source_group1 {
         $$quote($$BASEDIR/src/CallKeys.hpp) \
         $$quote($$BASEDIR/src/LogFile.hpp) \
         $$quote($$BASEDIR/src/NetworkWatch.hpp) \
+        $$quote($$BASEDIR/src/ServiceLink.hpp) \
+        $$quote($$BASEDIR/src/Setup.hpp) \
+        $$quote($$BASEDIR/src/Turn.hpp) \
         $$quote($$BASEDIR/src/CallLink.hpp) \
         $$quote($$BASEDIR/src/CallRoom.hpp) \
         $$quote($$BASEDIR/src/CallSound.hpp) \

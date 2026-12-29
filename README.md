@@ -75,7 +75,7 @@ Written in C++ and QML with Cascades and Qt 4.8. Encryption is done by [libolm](
 
 ## Notifications and the Hub
 
-- Notifications while the app is minimised, a tab in the BlackBerry Hub, and a mark on the icon for unread chats
+- Notifications, also while the app is minimised or closed, a tab in the BlackBerry Hub, and a mark on the icon for unread chats
 - Muting a chat for some hours, and clearing downloaded media
 
 ## Appearance and languages
@@ -96,7 +96,7 @@ You need a phone with BlackBerry 10.3.1 or later. It was tried on a Q20 (Classic
 
 Good to know:
 
-- **Messages and calls only arrive while the app is open or minimised**, not after closing it.
+- **After the phone was restarted**, messages only arrive once the app was opened. While it is closed, a call only shows in the Hub, and the phone doesn't ring.
 - Messages are stored on the phone without encryption. Protect the phone with a password.
 - Servers that only allow logging in through a browser don't work yet.
 - Calls are with one person, in the older way of Matrix. The other device can see your internet address during a call.
@@ -226,6 +226,9 @@ The demo account is `matrixApi.login('http://192.168.80.1:8009', '@2c4e19f0:ping
 | `src/CallKeys` | During a call: the green and red keys, a headset's button, the sensor at the ear, and normal phone calls |
 | `src/Call`, `src/CallSound.hpp` | A voice call with one person: setting it up through Matrix (`m.call.*`), the microphone and the speaker |
 | `tools/call-test` | A page that calls and answers in a browser, a test of `CallLink` against Edge, and a small TURN server for trying a relay on one PC |
+| `service/` | The background program that receives messages while the app is closed. It uses most of `src/` |
+| `src/Turn` | Makes sure that the app and the background program never use the accounts at the same time |
+| `src/ServiceLink` | The app's side of it: starts it and stays connected |
 | `src/HubTab`, `src/Notifier` | The Hub and notifications |
 | `src/OtherAccounts` | Receiving for the accounts that are not in use |
 | `branding/make-welcome.js` | The pictures of the welcome pages |
@@ -246,7 +249,8 @@ The demo account is `matrixApi.login('http://192.168.80.1:8009', '@2c4e19f0:ping
 - **libolm:** its internal `crypto.h` names two arguments of the HKDF function in the wrong order. The real order is salt, then info.
 - **Our own devices:** the server can't be trusted to say which ones are verified, as it could send signing keys of its own. `MatrixApi::ownDeviceTrusted()` compares with what was proven on this phone, stored as `trusted:` in `sync_state`. Devices that don't match get no message keys.
 - **Certificates:** BB10's OpenSSL can't shorten chains that are signed by more than one root. `assets/ca/cacert.pem` is Mozilla's list plus six retired roots that some servers still need, among them matrix.org (GlobalSign Root CA, until January 2028). Keep those when updating the list.
-- **Programs without a screen** start with TLS 1.1 and 1.2 turned off. Commit `f42ddd1` has a way around that, and a working background program. Its notifications only arrived while the app was minimised, so it was removed.
+- **Programs without a screen** start with TLS 1.1 and 1.2 turned off, see `service/Tls.cpp`. They need `_sys_run_headless` and `_sys_headless_nostop`, and `_sys_headless_xlarge` for more than 3 MB of memory: it is 30 MB with that. BB10 ends one that doesn't connect to the navigator within 6 seconds. Alerts of `bb::platform::Notification` only arrive while an app with a screen runs, so the service tells of messages through the Hub.
+- **Two programs, one account:** using the encryption keys in both at once would break them. `src/Turn` is a lock on a file, which the system takes back when a program ends. The app has the service let go before it reads anything.
 - **The Hub keeps its own copy of icons**, by file name, also after an update. A changed icon needs a new name.
 - **The LED** doesn't blink for a `Notification` of the type `HubOff`. An item in our own tab does it, with `uds_inbox_item_data_set_notification_state()`, along with the sound and the preview.
 - **The phone's Settings don't show our account** in the account list, although the Hub needs it to be there.

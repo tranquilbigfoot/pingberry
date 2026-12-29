@@ -32,6 +32,8 @@ public slots:
     void updateItem(const QVariantMap &item);
     void removeItem(int account, const QString &roomId);
     void removeAccount(int account);
+    // Until the next account is opened. The app does it itself meanwhile.
+    void letGo();
 
 signals:
     // The Hub tab is there. Without this signal it isn't, and message says why.
@@ -91,7 +93,13 @@ public:
 
     // Something new in a chat that the user should hear about. Returns false if the Hub can't
     // tell, as it doesn't show the chat.
-    bool alert(const QString &roomId);
+    // evenBefore: also while the tab is still being added. It waits for that then.
+    bool alert(const QString &roomId, bool evenBefore = false);
+    // The same with a text of its own, such as for a call. Also for what isn't in the list of
+    // chats, such as an invite. Without sound, it only changes what the Hub shows.
+    void tell(const QString &roomId, const QString &title, const QString &text, bool sound);
+    // Remove what isn't in the list of chats: the app is open now
+    void removeExtras();
 
     // Send what is left. The tab stays as it is after that.
     void finish() { onAccountClosing(); }
@@ -119,6 +127,7 @@ private:
     QSet<QString> mChanged;
     QSet<QString> mAlerts;          // of those, the ones to make a sound for
     bool mReady;                    // the tab is in the Hub
+    QSet<QString> mExtras;          // see tell()
     QHash<QString, QString> mSent;  // room ID -> what the Hub shows for it
     QString mUserId;
 };

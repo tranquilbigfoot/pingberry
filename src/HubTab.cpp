@@ -175,7 +175,13 @@ void HubWorker::openAccount(int account, const QString &userId, const QStringLis
 void HubWorker::updateItem(const QVariantMap &item)
 {
     qint64 accountId = mAccountIds.value(item["account"].toInt(), -1);
-    if (accountId < 0 || !mHub) return;
+    if (accountId < 0 || !mHub) {
+        if (item["alert"].toBool()) {
+            emit message("Hub: no tab to alert in");
+            emit alertFailed(item);
+        }
+        return;
+    }
 
     QByteArray roomId = item["roomId"].toString().toUtf8();
     QByteArray name   = item["name"].toString().toUtf8();
@@ -212,6 +218,12 @@ void HubWorker::updateItem(const QVariantMap &item)
         if (code == UDS_SUCCESS) emit message("Hub: alerted");
         else emit alertFailed(item);
     }
+}
+
+void HubWorker::letGo()
+{
+    mAccountIds.clear();
+    disconnectFromHub();
 }
 
 void HubWorker::removeItem(int account, const QString &roomId)
@@ -318,9 +330,36 @@ void HubTab::onOpened(const QString &userId, qlonglong)
     if (userId == mUserId) mReady = true;
 }
 
-bool HubTab::alert(const QString &roomId)
+void HubTab::tell(const QString &roomId, const QString &title, const QString &text, bool sound)
 {
-    if (!mReady || mUserId.isEmpty()) return false;
+    if (mUserId.isEmpty()) return;
+    const bool listed = mApi->roomInfo(roomId)["lastTime"].toLongLong() > 0;
+    if (!listed) mExtras.insert(roomId);
+    mSent.remove(roomId); // what is written there next replaces it
+    QVariantMap item;
+    item["account"] = mApi->accountNumber();
+    item["roomId"] = roomId;
+    item["name"]   = title.simplified().left(60);
+    item["text"]   = text.simplified().left(120);
+    item["time"]   = QDateTime::currentMSecsSinceEpoch();
+    item["unread"] = 1;
+    item["total"]  = 1;
+    item["mark"]   = AccountFiles(mApi->accountNumber()).mark();
+    item["direct"] = !listed || mApi->isDirectMessage(roomId);
+    item["alert"]  = sound;
+    emit updateItem(item);
+}
+
+void HubTab::removeExtras()
+{
+    foreach (const QString &roomId, mExtras)
+        emit removeItem(mApi->accountNumber(), roomId);
+    mExtras.clear();
+}
+
+bool HubTab::alert(const QString &roomId, bool evenBefore)
+{
+    if ((!mReady && !evenBefore) || mUserId.isEmpty()) return false;
     // Not for an invite, for example. See also sendChanges().
     if (mApi->unreadCount(roomId) == 0 || mApi->roomInfo(roomId)["lastTime"].toLongLong() == 0) return false;
     mAlerts.insert(roomId);

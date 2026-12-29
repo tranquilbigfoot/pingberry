@@ -29,6 +29,10 @@ namespace KeyStore
     // Read the keys again that could not be read
     void retry();
 
+    // The app may have made or removed keys meanwhile, so read them all again when needed. For
+    // the background program.
+    void forget();
+
     // Around locking everything again with a new key. If the app dies in between, startLocking()
     // returns false for the rest of this build, so that it does not happen at every start.
     bool startLocking();

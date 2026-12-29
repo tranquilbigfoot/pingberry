@@ -10,6 +10,7 @@
 #include "Call.hpp"
 #include "KeyStore.hpp"
 #include "LogFile.hpp"
+#include "ServiceLink.hpp"
 #include "NetworkWatch.hpp"
 #include "Notifier.hpp"
 #include "HubTab.hpp"
@@ -95,6 +96,8 @@ MatrixClient::MatrixClient(QObject *parent)
     connect(mHub->worker(), SIGNAL(alertFailed(QVariantMap)), this, SLOT(onHubAlertFailed(QVariantMap)));
     mApi->addToLog(mNotifier->settings());
     mHubTab = new HubTab(mApi, mHub, this);
+    mService = new ServiceLink(this);
+    connect(mService, SIGNAL(message(QString)), mApi, SLOT(addToLog(QString)));
     mOthers = new OtherAccounts(mApi, mHub, this);
     connect(mOthers, SIGNAL(messagesArrived(int,QString,QString,QString)),
             this, SLOT(onOtherMessagesArrived(int,QString,QString,QString)));
@@ -227,6 +230,7 @@ void MatrixClient::saveLog()
     if (log.isEmpty()) log = mApi->debugLog().toUtf8();
     QByteArray text = "Pingberry " + bb::PackageInfo().version().toUtf8() + "\n\n" +
                       KeyStore::history().join("\n").toUtf8() + "\n\n" + log;
+    text += "\n\n==== While the app was closed\n\n" + LogFile::readOther("pingberry-service.log");
     QString folder("/accounts/1000/shared/downloads/Pingberry");
     QDir().mkpath(folder);
     QFile file(folder + "/pingberry-log.txt");
@@ -332,6 +336,18 @@ QVariantList MatrixClient::licenseText() const
     foreach (const QString &part, QString::fromUtf8(file.readAll()).split(QRegExp("\\n\\s*\\n"), QString::SkipEmptyParts))
         paragraphs << part.simplified();
     return paragraphs;
+}
+
+bool MatrixClient::whenClosed() const
+{
+    return ServiceLink::enabled();
+}
+
+void MatrixClient::setWhenClosed(bool on)
+{
+    if (on == whenClosed()) return;
+    mService->setEnabled(on);
+    emit whenClosedChanged();
 }
 
 bool MatrixClient::allActive() const
@@ -640,7 +656,7 @@ void MatrixClient::onCoverMediaDownloaded()
 
 QString MatrixClient::hubStatus() const
 {
-    return mHub->status();
+    return mHub->status() + "\n\nWhile the app is closed\n" + mService->status();
 }
 
 QString MatrixClient::takeRequestedRoom()

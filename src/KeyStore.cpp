@@ -374,6 +374,12 @@ QByteArray KeyStore::key(int account)
     return keys.value(account);
 }
 
+void KeyStore::forget()
+{
+    keys.clear();
+    loaded = false;
+}
+
 bool KeyStore::exists(int account)
 {
     return QSettings(COMPANY, ENTRIES).contains(entryName(account));

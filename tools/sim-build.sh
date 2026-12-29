@@ -13,7 +13,7 @@ sed -i 's/ -mthumb//g; s/ -mcpu=cortex-a9//g; s/ntoarm-objcopy/ntox86-objcopy/g'
 make.exe -j8 release > build.log 2>&1 || { grep -E 'error:|undefined|cannot find|Error ' build.log | head; exit 1; }
 cd ..
 trap 'rm -f sim-descriptor.xml' EXIT
-sed 's|    <configuration name="Simulator-Debug">|    <configuration name="Simulator-Release"><entryPointType>Qnx/Cascades</entryPointType><platformArchitecture>x86</platformArchitecture><asset path="x86/o/MatrixClient.so" entry="true" type="Qnx/Elf">MatrixClient.so</asset></configuration>\n&|' bar-descriptor.xml > sim-descriptor.xml
+sed 's|    <configuration name="Simulator-Debug">|    <configuration name="Simulator-Release"><platformArchitecture>x86</platformArchitecture><asset entryPointId="Pingberry" path="x86/o/MatrixClient.so" entry="true" type="Qnx/Elf">MatrixClient.so</asset></configuration>\n&|' bar-descriptor.xml > sim-descriptor.xml
 java -cp "$(ls $QNX_HOST/usr/lib/*.jar | tr '\n' ';')" com.qnx.bbt.nativepackager.BarNativePackager \
   -package $BAR sim-descriptor.xml -configuration Simulator-Release -devMode | tail -1
 DEPLOY="$(cygpath -w "$QNX_HOST")\\usr\\bin\\blackberry-deploy.bat"

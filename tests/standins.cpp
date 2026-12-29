@@ -12,6 +12,7 @@ bool KeyStore::exists(int account)       { return sKeys.contains(account); }
 QByteArray KeyStore::create(int account) { return sKeys[account] = QByteArray(32, char('a' + account)); }
 void KeyStore::remove(int account)       { sKeys.remove(account); }
 void KeyStore::retry()                   {}
+void KeyStore::forget()                  {}
 bool KeyStore::startLocking()            { return true; }
 void KeyStore::finishLocking()           {}
 void KeyStore::note(const QString &)     {}

@@ -1,8 +1,13 @@
 // Tests of the core of the app, against tests/server.js. Run them with tools/test-linux.sh,
 // which gives each a server and a home folder of its own.
+#include "AccountFiles.hpp"
 #include "CallLink.hpp"
 #include "Database.hpp"
 #include "Emoji.hpp"
+#include "Turn.hpp"
+#include <QElapsedTimer>
+#include <QTcpSocket>
+#include <unistd.h>
 #include "FrameKeys.hpp"
 #include "LockedPicture.hpp"
 #include "LogFile.hpp"
@@ -306,6 +311,47 @@ private slots:
         int before = times("/sync").size();
         api->onNetworkChanged(true);
         WAIT(times("/sync").size() >= before + 2, 3000); // it got an answer and asked for more
+    }
+
+    // The program that receives while the app is closed starts, and its first request leads
+    // nowhere. Takes 25 seconds.
+    void firstSyncHangs()
+    {
+        const int number = AccountFiles::current().number();
+        delete api;
+        api = 0;
+        ask("message", "{\"room\":\"!other:x\",\"body\":\"while closed\"}");
+        fault("/sync", "hang", 1);
+        api = new MatrixApi(0, number);
+        api->setInBackground(true);
+        QSignalSpy arrived(api, SIGNAL(messagesArrived(QString,QString,QString)));
+        api->restoreSession();
+        QVERIFY(api->keysReady());
+        WAIT(arrived.size() == 1, 35000);
+        QCOMPARE(arrived.at(0).at(0).toString(), OTHER);
+    }
+
+    // A muted chat stays quiet in that program, even if the server doesn't send the rules
+    void mutesAreKept()
+    {
+        const int number = AccountFiles::current().number();
+        api->setNotificationMode(PLAIN, "none");
+        delete api;
+        api = 0;
+        ask("message", "{\"room\":\"!plain:x\",\"body\":\"muted\"}");
+        ask("message", "{\"room\":\"!other:x\",\"body\":\"not muted\"}");
+        fault("/pushrules", "hang");
+        api = new MatrixApi(0, number);
+        api->setInBackground(true);
+        QSignalSpy arrived(api, SIGNAL(messagesArrived(QString,QString,QString)));
+        api->restoreSession();
+        QCOMPARE(api->notificationMode(PLAIN), QString("none"));
+        WAIT(arrived.size() > 0, 8000);
+        QTest::qWait(1000);
+        QCOMPARE(arrived.size(), 1);
+        QCOMPARE(arrived.at(0).at(0).toString(), OTHER);
+        const QVariantMap last = ask("state").toMap()["requests"].toList().last().toMap();
+        QVERIFY(last["path"].toString().endsWith("/sync") && last["filter"].toString().contains("\"presence\":{\"types\":[]}"));
     }
 
     void retryPauses()
@@ -947,6 +993,65 @@ private slots:
         QVERIFY(LogFile::read().contains("run of 2"));
     }
 
+    // The app and the background program never use the accounts at the same time
+    void turns()
+    {
+        const QString program = QCoreApplication::applicationFilePath();
+        QProcess service;
+        service.start(program, QStringList() << "--service" << "good");
+        QVERIFY(service.waitForStarted());
+        QVERIFY(service.waitForReadyRead(5000));
+        QCOMPARE(service.readAll(), QByteArray("taken\n"));
+        QCOMPARE(int(Turn::take()), int(Turn::Taken));
+
+        // The app starts: the service closes everything first
+        QElapsedTimer time;
+        time.start();
+        QCOMPARE(int(Turn::waitFor(20000)), int(Turn::Mine));
+        QVERIFY(time.elapsed() < 2000);
+        QVERIFY(service.waitForReadyRead(2000));
+        QCOMPARE(service.readAll(), QByteArray("closed\n"));
+        // It doesn't take it back while the app runs, connected or not
+        QVERIFY(!service.waitForReadyRead(3500));
+        // The app closes
+        Turn::give();
+        QVERIFY(service.waitForReadyRead(8000));
+        QCOMPARE(service.readAll(), QByteArray("taken\n"));
+
+        // Someone who doesn't know the secret gets nothing
+        quint16 port;
+        QByteArray secret;
+        qint64 process;
+        QVERIFY(Turn::readAddress(port, secret, process));
+        QCOMPARE(process, qint64(service.pid()));
+        QTcpSocket stranger;
+        stranger.connectToHost("127.0.0.1", port);
+        QVERIFY(stranger.waitForConnected(1000));
+        stranger.write("let me in\n");
+        stranger.waitForDisconnected(1000);
+        QCOMPARE(stranger.state(), QAbstractSocket::UnconnectedState);
+        QVERIFY(!service.waitForReadyRead(500));
+
+        // It dies: the turn is free at once
+        service.kill();
+        service.waitForFinished();
+        QCOMPARE(int(Turn::take()), int(Turn::Mine));
+        Turn::give();
+    }
+
+    void stuckService()
+    {
+        QProcess service;
+        service.start(QCoreApplication::applicationFilePath(), QStringList() << "--service" << "stuck");
+        QVERIFY(service.waitForReadyRead(5000));
+        QElapsedTimer time;
+        time.start();
+        QCOMPARE(int(Turn::waitFor(10000, 1500)), int(Turn::Mine));
+        QVERIFY(time.elapsed() >= 1500 && time.elapsed() < 4000);
+        QVERIFY(service.waitForFinished(2000));
+        Turn::give();
+    }
+
     void logStaysSmall()
     {
         for (int i = 0; i < 12000; i++) LogFile::write("line " + QString::number(i) + QString(80, 'x'));
@@ -957,6 +1062,26 @@ private slots:
     }
 };
 
+// The background program, as far as turns() needs it
+class PretendService : public QObject
+{
+    Q_OBJECT
+public:
+    PretendService(bool stuck) : mStuck(stuck)
+    {
+        connect(&mTurn, SIGNAL(taken()), this, SLOT(onTaken()));
+        connect(&mTurn, SIGNAL(giveUp()), this, SLOT(onGiveUp()));
+        mTurn.start();
+    }
+private slots:
+    void onTaken()  { say("taken"); }
+    void onGiveUp() { if (mStuck) sleep(60); say("closed"); }
+private:
+    void say(const char *what) { printf("%s\n", what); fflush(stdout); }
+    TurnKeeper mTurn;
+    bool mStuck;
+};
+
 int main(int argc, char **argv)
 {
     QCoreApplication app(argc, argv); // there is no screen
@@ -964,6 +1089,10 @@ int main(int argc, char **argv)
         LogFile::start(argv[2]);
         LogFile::write(QString("run of ") + argv[2]);
         return 0;
+    }
+    if (argc == 3 && qstrcmp(argv[1], "--service") == 0) { // see turns()
+        PretendService service(qstrcmp(argv[2], "stuck") == 0);
+        return app.exec();
     }
     Tests tests;
     return QTest::qExec(&tests, argc, argv);

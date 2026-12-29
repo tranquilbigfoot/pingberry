@@ -15,6 +15,7 @@ class VoicePlayer;
 class ChatBackground;
 class Notifier;
 class HubTab;
+class ServiceLink;
 class HubConnection;
 class NetworkWatch;
 class OtherAccounts;
@@ -33,6 +34,8 @@ class MatrixClient : public QObject
     Q_OBJECT
     // Receive messages for every account, not only for the one in use
     Q_PROPERTY(bool allActive READ allActive WRITE setAllActive NOTIFY allActiveChanged)
+    // Receive messages with the background program while the app is closed
+    Q_PROPERTY(bool whenClosed READ whenClosed WRITE setWhenClosed NOTIFY whenClosedChanged)
 
 public:
     MatrixClient(QObject *parent = 0);
@@ -71,6 +74,8 @@ public:
     Q_INVOKABLE QVariantList licenseText() const;
 
     bool allActive() const;
+    bool whenClosed() const;
+    void setWhenClosed(bool on);
     void setAllActive(bool active);
     // Unread chats and invites of an account that isn't in use
     Q_INVOKABLE int unreadIn(int account) const;
@@ -81,6 +86,7 @@ signals:
     // There is a new takeRequestedRoom()
     void roomRequested();
     void allActiveChanged();
+    void whenClosedChanged();
     void fileFailed(const QString &message);
     void waited(const QString &what);
     void fileSaved(const QString &message);
@@ -124,6 +130,7 @@ private:
     Notifier *mNotifier;
     HubConnection *mHub;
     HubTab *mHubTab;
+    ServiceLink *mService;
     NetworkWatch *mNetwork;
     OtherAccounts *mOthers;
     QString mRequestedRoom;

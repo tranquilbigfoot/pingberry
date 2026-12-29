@@ -952,6 +952,8 @@ private:
     bool processInvites(const QScriptValue &invited);
     void fetchOldInvites();
     void applyPushRules(const QVariantMap &global);
+    void saveMutes();
+    void loadMutes();
     void notifyAbout(const QString &roomId, const QVariantList &messages);
     void markRoomRead(const QString &roomId);
     void sendMark(const QString &roomId, bool unread);

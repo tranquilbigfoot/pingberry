@@ -1502,6 +1502,22 @@ TabbedPane {
                                 onCheckedChanged: { accountService.allActive = checked; }
                             }
                         }
+                        Container {
+                            horizontalAlignment: HorizontalAlignment.Fill
+                            layout: StackLayout { orientation: LayoutOrientation.LeftToRight }
+                            topMargin: 20; bottomMargin: 20
+                            Label {
+                                text: qsTr("Receive messages while Pingberry is closed. Uses more battery and data.")
+                                multiline: true
+                                verticalAlignment: VerticalAlignment.Center
+                                layoutProperties: StackLayoutProperties { spaceQuota: 1 }
+                            }
+                            ToggleButton {
+                                checked: accountService.whenClosed
+                                verticalAlignment: VerticalAlignment.Center
+                                onCheckedChanged: { accountService.whenClosed = checked; }
+                            }
+                        }
                         Button {
                             text: qsTr("Add account")
                             horizontalAlignment: HorizontalAlignment.Fill
