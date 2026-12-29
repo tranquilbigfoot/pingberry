@@ -5,6 +5,8 @@
 //        connection, "lost" does what was asked and then closes it, "hang" never answers,
 //        "cut" sends half of the answer
 //   POST /test/message {room, body}: someone else writes
+//   POST /test/room {room}: we are in a new room, alone and without a name
+//   POST /test/event {room, type, key, content}: something about a room of /test/room changes
 //   GET  /test/state
 const http = require("http");
 const ME = "@2c4e19f0:pingberry.online", FRIEND = "@friend:pingberry.online", START = 1700000000000;
@@ -17,18 +19,24 @@ function reset() {
     for (let i = 0; i < 130; i++) add("!plain:x", FRIEND, "m.room.message", { msgtype: "m.text", body: "old " + i }, START + Math.floor(i / 7) * 1000);
     add("!other:x", FRIEND, "m.room.message", { msgtype: "m.text", body: "hello" }, START);
 }
-function add(room, sender, type, content, at, txn) {
+function add(room, sender, type, content, at, txn, stateKey) {
     const e = { type, sender, content, room_id: room, event_id: "$e" + String(++count).padStart(5, "0"), origin_server_ts: at || Date.now(), n: count };
     if (content.redacts) e.redacts = content.redacts;
     if (txn) e.unsigned = { transaction_id: txn };
+    if (stateKey !== undefined) rooms[room].own[type + " " + stateKey] = Object.assign(e, { state_key: stateKey });
     rooms[room].events.push(e);
     waiting.splice(0).forEach(f => f());
     return e;
 }
-const state = (id, r) => [["m.room.create", { creator: ME, room_version: "10" }, ""], ["m.room.name", { name: r.name }, ""],
+const state = (id, r) => r.own ? Object.values(r.own) : [["m.room.create", { creator: ME, room_version: "10" }, ""], ["m.room.name", { name: r.name }, ""],
     ["m.room.member", { membership: "join", displayname: "Me" }, ME], ["m.room.member", { membership: "join", displayname: "Friend" }, FRIEND],
     ...(r.encrypted ? [["m.room.encryption", { algorithm: "m.megolm.v1.aes-sha2" }, ""]] : [])]
     .map(([type, content, state_key], i) => ({ type, content, state_key, sender: ME, room_id: id, event_id: "$s" + id.slice(1, 4) + i, origin_server_ts: START - 1000 }));
+
+// A change of a room's state. key is the user ID for m.room.member.
+function change(room, type, key, content) {
+    add(room, key || ME, type, content, 0, undefined, key || "");
+}
 
 function sync(since) {
     const join = {};
@@ -82,6 +90,12 @@ http.createServer((req, res) => {
             if (p === "/test/clear") faults = [];
             if (p === "/test/fault") faults.push({ times: 1, status: 500, body: {}, ...body });
             if (p === "/test/message") add(body.room, FRIEND, "m.room.message", body.content || { msgtype: "m.text", body: body.body });
+            if (p === "/test/room") {
+                rooms[body.room] = { events: [], own: {} };
+                change(body.room, "m.room.create", "", { creator: ME, room_version: "10" });
+                change(body.room, "m.room.member", ME, { membership: "join", displayname: "Me" });
+            }
+            if (p === "/test/event") change(body.room, body.type, body.key, body.content);
             if (p === "/test/redact") add(body.room, ME, "m.room.redaction", { redacts: body.id });
             return reply(200, p === "/test/state" ? { sent, requests } : {});
         }

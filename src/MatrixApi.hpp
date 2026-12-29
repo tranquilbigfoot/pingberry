@@ -683,6 +683,7 @@ private slots:
     void onBackupUploadReply();
     void sendBackupChunk();
     void onSslErrors(QNetworkReply *reply, const QList<QSslError> &errors);
+    void onRoomNameReply();
     void onRoomAvatarReply();
     void onAvatarMembersReply();
     void onMemberNameReply();
@@ -904,8 +905,9 @@ private:
     void saveInitialMembers(const QString &roomId, int memberCount);
     int otherMembers(const QString &roomId) const;
     void processToDeviceEvents(const QScriptValue &toDevice);
+    // Adds what is in the events to name and alias, which stay null if there is nothing about them
     void processRoomState(const QString &roomId, const QScriptValue &stateEvents,
-                          QString &roomName, QMap<QString, QString> &memberNames);
+                          QString &name, QString &alias, QMap<QString, QString> &memberNames);
     void processTimeline(const QString &roomId, const QScriptValue &tlEvents,
                          bool isInitialSync);
     void processEphemeral(const QString &roomId, const QScriptValue &ephemeral);
@@ -1011,6 +1013,13 @@ private:
                           const QVariantMap &content);
     void queueAvatarLookup(const QString &roomId);
     void lookUpNextAvatar();
+    void lookUpRoomState(const QString &roomId, const QString &type);
+    // Where a room's name is from: "name", "alias" (its address), "none" if it is called after
+    // its members, or empty if we don't know yet
+    QString nameSource(const QString &roomId);
+    void setRoomName(const QString &roomId, const QString &name, const QString &source);
+    QString nameAfterMembers(const QString &roomId);
+    static QString joinNames(const QStringList &names, int total);
     void setRoomAvatar(const QString &roomId, const QString &avatarUrl);
     void queueEvent(const OutgoingEvent &ev);
     void putEvent(const OutgoingEvent &ev, const QString &type, const QVariantMap &content);

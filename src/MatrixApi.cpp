@@ -756,6 +756,7 @@ void MatrixApi::restoreSession()
     QVariantList rooms = mDb.loadRooms();
     if (!rooms.isEmpty()) {
         log("Restored " + QString::number(rooms.count()) + " rooms from DB");
+        const QMap<QString, QString> named = mDb.loadSyncStates("named:");
         foreach (const QVariant &rv, rooms) {
             QString rid = rv.toMap()["roomId"].toString();
             mRoomMembers[rid] = mDb.loadRoomMembers(rid).toSet();
@@ -768,7 +769,9 @@ void MatrixApi::restoreSession()
             if (!mRoomMembers.value(rid).contains(mUserId) ||
                 (memberCount > 0 && memberCount <= 2))
                 mMissingMembers << rid;
-            if (!rv.toMap().contains("avatarUrl"))
+            // Up to build 238, groups were called after the first person who joined, and had
+            // their picture. Where the name is from wasn't stored then, so all are looked up once.
+            if (!rv.toMap().contains("avatarUrl") || named.value(rid).isEmpty())
                 queueAvatarLookup(rid);
             if (rv.toMap()["lastTime"].toLongLong() == 0 && !isSpace(rid))
                 queuePreview(rid);
@@ -5314,7 +5317,7 @@ void MatrixApi::processToDeviceEvents(const QScriptValue &toDevice)
 }
 
 void MatrixApi::processRoomState(const QString &roomId, const QScriptValue &stateEvents,
-                                  QString &roomName, QMap<QString, QString> &memberNames)
+                                  QString &name, QString &alias, QMap<QString, QString> &memberNames)
 {
     if (!stateEvents.isArray()) return;
     int len = stateEvents.property("length").toInt32();
@@ -5329,12 +5332,10 @@ void MatrixApi::processRoomState(const QString &roomId, const QScriptValue &stat
 
         // toVariant() first: a missing property would become "undefined"
         if (evType == "m.room.name") {
-            QString name = cnt.property("name").toVariant().toString();
-            if (!name.isEmpty()) roomName = name;
+            name = cnt.property("name").toVariant().toString() + ""; // not null: it may have been removed
 
         } else if (evType == "m.room.canonical_alias") {
-            QString alias = cnt.property("alias").toVariant().toString();
-            if (!alias.isEmpty() && roomName.isEmpty()) roomName = alias;
+            alias = cnt.property("alias").toVariant().toString() + "";
 
         } else if (evType == "m.room.member") {
             QString membership  = cnt.property("membership").toString();
@@ -5765,8 +5766,9 @@ void MatrixApi::applySync(const QScriptValue &val, bool isInitialSync)
         QString roomId        = it.name();
         QScriptValue roomData = it.value();
 
-        QString     roomName;
+        QString roomName, givenName, alias;
         QMap<QString, QString> memberNames;     // user ID -> name
+        const QSet<QString> membersBefore = mRoomMembers.value(roomId);
 
         // The room has to exist first, or the database refuses its members and
         // messages. It gets its name below.
@@ -5779,11 +5781,11 @@ void MatrixApi::applySync(const QScriptValue &val, bool isInitialSync)
 
         processRoomState(roomId,
                          roomData.property("state").property("events"),
-                         roomName, memberNames);
+                         givenName, alias, memberNames);
 
         QScriptValue tlEvents = roomData.property("timeline").property("events");
         // Recent changes, including encryption being turned on, are only here
-        processRoomState(roomId, tlEvents, roomName, memberNames);
+        processRoomState(roomId, tlEvents, givenName, alias, memberNames);
         if (!isSpace(roomId))
             processTimeline(roomId, tlEvents, isInitialSync);
 
@@ -5804,10 +5806,28 @@ void MatrixApi::applySync(const QScriptValue &val, bool isInitialSync)
                 emit historyReset(roomId);
         }
 
-        if (roomName.isEmpty()) {
-            // Later syncs only mention members who changed, which is no basis
-            // for naming a group
-            bool allMembersKnown = isInitialSync || isNewRoom || isDirectChat(roomId);
+        // Later syncs only mention what changed, so without a name in them the room keeps the
+        // one it has
+        QString source = isInitialSync ? QString() : nameSource(roomId);
+        if (source.isEmpty() && (isInitialSync || isNewRoom)) source = "none"; // everything is in it
+        const QString sourceBefore = source;
+        if (!givenName.isEmpty()) {
+            roomName = givenName;
+            source = "name";
+        } else if (!givenName.isNull() && source == "name") {
+            source = ""; // it was removed. The server knows whether there is an address.
+        } else if (!alias.isEmpty() && (source == "none" || source == "alias")) {
+            roomName = alias;
+            source = "alias";
+        } else if (!alias.isNull() && source == "alias") {
+            source = "";
+        }
+        if (isInitialSync || isNewRoom || source != sourceBefore)
+            mDb.saveSyncState("named:" + roomId, source);
+        if (source.isEmpty() && !isInitialSync && (!givenName.isNull() || !alias.isNull() || !memberNames.isEmpty()))
+            queueAvatarLookup(roomId);
+
+        if (source == "none" && (isInitialSync || isNewRoom || isDirectChat(roomId))) {
             // The server suggests whom to name the room after
             QStringList names;
             if (memberCount > 1) {
@@ -5817,18 +5837,12 @@ void MatrixApi::applySync(const QScriptValue &val, bool isInitialSync)
                 }
             }
             if (names.isEmpty()) names = memberNames.values();
-            int total = qMax(names.size(), memberCount - 1);
-            if (names.isEmpty() || !allMembersKnown) {
-                roomName = roomId;
-            } else if (total <= 3 && names.size() == total) {
-                roomName = names.join(", ");
-            } else {
-                QStringList first3 = names.mid(0, 3);
-                int others = total - first3.size();
-                roomName = others == 1 ? tr("%1 and %2 other").arg(first3.join(", ")).arg(others)
-                                       : tr("%1 and %2 others").arg(first3.join(", ")).arg(others);
-            }
+            if (!names.isEmpty()) roomName = joinNames(names, qMax(names.size(), memberCount - 1));
         }
+        if (source == "none" && roomName.isEmpty() && !isInitialSync &&
+            (!memberNames.isEmpty() || mRoomMembers.value(roomId) != membersBefore))
+            roomName = nameAfterMembers(roomId);
+        if (roomName.isEmpty()) roomName = roomId;
 
         if (!isInitialSync && !roomName.isEmpty() && roomName != roomId)
             emit roomNameUpdated(roomId, roomName);
@@ -6300,9 +6314,10 @@ bool MatrixApi::handleRoomStateEvent(const QString &roomId, const QScriptValue &
         if (isDirectChat(roomId) != wasDirect && !mInitialSync)
             emit roomListChanged();
 
-        // In a one-to-one chat this may be a new profile picture. During the
-        // initial sync every room is looked up afterwards anyway.
-        if (userId != mUserId && otherMembers(roomId) <= 1 && !mInitialSync)
+        // In a one-to-one chat this may be a new profile picture, and a chat that becomes a
+        // group must not keep it. During the initial sync every room is looked up afterwards
+        // anyway.
+        if (userId != mUserId && (otherMembers(roomId) <= 1 || wasDirect) && !mInitialSync)
             queueAvatarLookup(roomId);
     } else if (type == "m.room.avatar" && !mInitialSync) {
         queueAvatarLookup(roomId);
@@ -6935,7 +6950,8 @@ void MatrixApi::finishBrowse(const QString &message)
 }
 
 // ---------------------------------------------------------------------------
-// Room pictures: the room's own, or the other person's in a one-to-one chat.
+// Room pictures: the room's own, or the other person's in a one-to-one chat that has no name.
+// Before that the room's name, if we don't know whether it has one.
 // Looked up one room at a time, to keep the connection free for messages.
 // ---------------------------------------------------------------------------
 
@@ -6954,10 +6970,84 @@ void MatrixApi::lookUpNextAvatar()
     mAvatarLookupActive = true;
 
     QString roomId = mAvatarQueue.takeFirst();
+    lookUpRoomState(roomId, nameSource(roomId).isEmpty() ? "m.room.name" : "m.room.avatar");
+}
+
+void MatrixApi::lookUpRoomState(const QString &roomId, const QString &type)
+{
     QNetworkReply *reply = mNam->get(buildRequest(
-        "/_matrix/client/v3/rooms/" + encodeRoomId(roomId) + "/state/m.room.avatar"));
+        "/_matrix/client/v3/rooms/" + encodeRoomId(roomId) + "/state/" + type));
     reply->setProperty("roomId", roomId);
-    connect(reply, SIGNAL(finished()), this, SLOT(onRoomAvatarReply()));
+    reply->setProperty("type", type);
+    if (type == "m.room.avatar") connect(reply, SIGNAL(finished()), this, SLOT(onRoomAvatarReply()));
+    else connect(reply, SIGNAL(finished()), this, SLOT(onRoomNameReply()));
+}
+
+QString MatrixApi::nameSource(const QString &roomId)
+{
+    return mDb.loadSyncState("named:" + roomId);
+}
+
+void MatrixApi::setRoomName(const QString &roomId, const QString &name, const QString &source)
+{
+    QVariantMap room = mDb.loadRoom(roomId);
+    if (room.isEmpty()) return; // we left it meanwhile
+    mDb.saveSyncState("named:" + roomId, source);
+    if (name.isEmpty() || room["displayName"].toString() == name) return;
+    mDb.updateRoomName(roomId, name);
+    emit roomNameUpdated(roomId, name);
+}
+
+QString MatrixApi::joinNames(const QStringList &names, int total)
+{
+    if (total <= 3 && names.size() == total) return names.join(", ");
+    QStringList first3 = names.mid(0, 3);
+    int others = total - first3.size();
+    return others == 1 ? tr("%1 and %2 other").arg(first3.join(", ")).arg(others)
+                       : tr("%1 and %2 others").arg(first3.join(", ")).arg(others);
+}
+
+// Empty if we don't know everyone in it and what they are called, or nobody else is
+QString MatrixApi::nameAfterMembers(const QString &roomId)
+{
+    if (mMemberCounts.contains(roomId)) return QString();
+    QStringList names;
+    foreach (const QString &userId, mRoomMembers.value(roomId)) {
+        if (userId == mUserId) continue;
+        QString name = mDb.loadMemberName(roomId, userId);
+        if (name.isNull()) return QString();
+        names << (name.isEmpty() ? userId : name);
+    }
+    if (names.isEmpty()) return QString();
+    names.sort();
+    return joinNames(names, names.size());
+}
+
+void MatrixApi::onRoomNameReply()
+{
+    QNetworkReply *reply = qobject_cast<QNetworkReply*>(sender());
+    if (!reply) return;
+    reply->deleteLater();
+    if (!mAvatarLookupActive) return; // logged out meanwhile
+
+    QString roomId = reply->property("roomId").toString();
+    bool isName = reply->property("type").toString() == "m.room.name";
+    bool ok = reply->error() == QNetworkReply::NoError;
+    if (!nameSource(roomId).isEmpty()) {
+        // The sync was faster, and is newer
+    } else if (ok || httpStatus(reply) == 404) {
+        QString name = ok ? parseJson(reply->readAll())[isName ? "name" : "alias"].toString() : QString();
+        if (name.isEmpty() && isName) {
+            lookUpRoomState(roomId, "m.room.canonical_alias");
+            return;
+        }
+        if (!name.isEmpty()) setRoomName(roomId, name, isName ? "name" : "alias");
+        else setRoomName(roomId, nameAfterMembers(roomId), "none");
+    } else {
+        // Stays unknown, so the next start tries again
+        log("Name lookup failed for " + roomId + ": " + reply->errorString());
+    }
+    lookUpRoomState(roomId, "m.room.avatar");
 }
 
 void MatrixApi::onRoomAvatarReply()
@@ -6974,13 +7064,14 @@ void MatrixApi::onRoomAvatarReply()
     if (!url.isEmpty()) {
         setRoomAvatar(roomId, url);
     } else if (ok || httpStatus(reply) == 404) {
-        if (otherMembers(roomId) <= 1) {
+        QString source = nameSource(roomId);
+        if (otherMembers(roomId) <= 1 && source != "name" && source != "alias") {
             QNetworkReply *members = mNam->get(roomMembersRequest(roomId));
             members->setProperty("roomId", roomId);
             connect(members, SIGNAL(finished()), this, SLOT(onAvatarMembersReply()));
             return;
         }
-        setRoomAvatar(roomId, QString()); // a group without a picture
+        setRoomAvatar(roomId, QString()); // a room without a picture
     } else {
         // Stays "not looked up", so the next start tries again
         log("Avatar lookup failed for " + roomId + ": " + reply->errorString());
