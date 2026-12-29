@@ -87,7 +87,7 @@ Written in C++ and QML with Cascades and Qt 4.8. Encryption is done by [libolm](
 
 ## Installing
 
-You need a phone with BlackBerry 10.3.1 or later. It was tried on a Q20 (Classic), and in the simulator with a full touch screen like that of the Z10. The app is not signed, so the phone has to accept unsigned apps.
+You need a phone with BlackBerry 10.3.1 or later. It was tried on a Q20 (Classic), and in the simulator with a full touch screen like that of the Z10. The phone has to be rooted, for example with [Autoroot V4](https://bb10.root.sx/blog/autoroot-v4): apps can't be signed for BlackBerry 10 any more, and only a rooted phone takes unsigned ones.
 
 1. Get the newest `.bar` file from the Releases of this project, and only from there.
 2. Install it on the phone. A newer build installs over the old one and keeps your accounts.
@@ -245,4 +245,4 @@ libolm (Apache 2.0), h264swdec from Android (Apache 2.0), libvpx (BSD), Opus, Og
 ## Thanks
 
 - To [JBraddockm](https://github.com/JBraddockm), the maker of [Trellis](https://github.com/JBraddockm/trellis), which brings TLS 1.3 to BlackBerry 10. On a phone where Trellis is active, Pingberry's connections use it too.
-- To [Oleksandr (bb10root)](https://github.com/bb10root), for making [Autoroot V4](https://bb10.root.sx/blog/autoroot-v4), the root for BlackBerry 10. Pingberry works without it, but a rooted phone takes unsigned apps such as this one, and Trellis needs root.
+- To [Oleksandr (bb10root)](https://github.com/bb10root), for making [Autoroot V4](https://bb10.root.sx/blog/autoroot-v4), the root for BlackBerry 10. Without it there would be no Pingberry: apps can't be signed for BlackBerry 10 any more, and only a rooted phone takes unsigned ones. Trellis needs root too.
