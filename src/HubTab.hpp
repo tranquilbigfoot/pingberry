@@ -26,8 +26,9 @@ public slots:
     // known: the users of all our accounts. The tabs of others are removed.
     // account is our own number for it, here and below.
     void openAccount(int account, const QString &userId, const QStringList &known);
-    // item: account, roomId, name, text, time, unread, total, direct and mark, which
-    // comes back when the item is tapped
+    // item: account, roomId, name, text, time, unread, total, direct, alert and mark, which
+    // comes back when the item is tapped. With alert, the Hub makes the phone's sound, LED and
+    // preview for it.
     void updateItem(const QVariantMap &item);
     void removeItem(int account, const QString &roomId);
     void removeAccount(int account);
@@ -37,6 +38,8 @@ signals:
     void ready();
     void opened(const QString &userId, qlonglong id);
     void message(const QString &text);
+    // An item with alert didn't get to the Hub
+    void alertFailed(const QVariantMap &item);
 
 private:
     bool connectToHub();
@@ -86,6 +89,10 @@ class HubTab : public QObject
 public:
     HubTab(MatrixApi *api, HubConnection *hub, QObject *parent = 0);
 
+    // Something new in a chat that the user should hear about. Returns false if the Hub can't
+    // tell, as it doesn't show the chat.
+    bool alert(const QString &roomId);
+
     // Send what is left. The tab stays as it is after that.
     void finish() { onAccountClosing(); }
 
@@ -97,6 +104,7 @@ signals:
     void removeAccount(int account);
 
 private slots:
+    void onOpened(const QString &userId, qlonglong id);
     void onRoomsChanged();
     void onRoomChanged(const QString &roomId);
     void onRoomLeft(const QString &roomId);
@@ -109,6 +117,8 @@ private:
     HubConnection *mHub;
     QTimer mTimer;                  // collects changes that come close together
     QSet<QString> mChanged;
+    QSet<QString> mAlerts;          // of those, the ones to make a sound for
+    bool mReady;                    // the tab is in the Hub
     QHash<QString, QString> mSent;  // room ID -> what the Hub shows for it
     QString mUserId;
 };

@@ -195,8 +195,10 @@ void HubWorker::updateItem(const QVariantMap &item)
     uds_inbox_item_data_set_timestamp(data, item["time"].toLongLong());
     uds_inbox_item_data_set_unread_count(data, item["unread"].toInt());
     uds_inbox_item_data_set_total_count(data, item["total"].toInt());
-    // Notifier takes care of sound and LED
-    uds_inbox_item_data_set_notification_state(data, false);
+    // Sound, LED and preview, as the phone is set for Pingberry. The LED only blinks for
+    // something unread in the Hub, so not for a Notification that is kept out of it.
+    bool alert = item["alert"].toBool();
+    uds_inbox_item_data_set_notification_state(data, alert);
 
     int code;
     do {
@@ -206,6 +208,10 @@ void HubWorker::updateItem(const QVariantMap &item)
     } while (code != UDS_SUCCESS && failed("updating a chat", code));
     if (code == UDS_SUCCESS) mReconnects = 0;
     uds_inbox_item_data_destroy(data);
+    if (alert) {
+        if (code == UDS_SUCCESS) emit message("Hub: alerted");
+        else emit alertFailed(item);
+    }
 }
 
 void HubWorker::removeItem(int account, const QString &roomId)
@@ -283,8 +289,10 @@ HubTab::HubTab(MatrixApi *api, HubConnection *hub, QObject *parent)
     : QObject(parent)
     , mApi(api)
     , mHub(hub)
+    , mReady(false)
 {
     HubWorker *worker = hub->worker();
+    connect(worker, SIGNAL(opened(QString,qlonglong)), this, SLOT(onOpened(QString,qlonglong)));
     connect(this, SIGNAL(openAccount(int,QString,QStringList)),
             worker, SLOT(openAccount(int,QString,QStringList)));
     connect(this, SIGNAL(updateItem(QVariantMap)), worker, SLOT(updateItem(QVariantMap)));
@@ -305,11 +313,28 @@ HubTab::HubTab(MatrixApi *api, HubConnection *hub, QObject *parent)
     connect(mApi, SIGNAL(accountClosing()),            this, SLOT(onAccountClosing()));
 }
 
+void HubTab::onOpened(const QString &userId, qlonglong)
+{
+    if (userId == mUserId) mReady = true;
+}
+
+bool HubTab::alert(const QString &roomId)
+{
+    if (!mReady || mUserId.isEmpty()) return false;
+    // Not for an invite, for example. See also sendChanges().
+    if (mApi->unreadCount(roomId) == 0 || mApi->roomInfo(roomId)["lastTime"].toLongLong() == 0) return false;
+    mAlerts.insert(roomId);
+    onRoomChanged(roomId);
+    return true;
+}
+
 void HubTab::onRoomsChanged()
 {
     if (mApi->userId().isEmpty()) return;
     if (mUserId != mApi->userId()) {
         mUserId = mApi->userId();
+        mReady = false;
+        mAlerts.clear();
         mSent.clear();
         mHub->addStatus("Starting account " + QString::number(mApi->accountNumber()));
         QStringList known;
@@ -333,6 +358,7 @@ void HubTab::onRoomChanged(const QString &roomId)
 void HubTab::onRoomLeft(const QString &roomId)
 {
     mChanged.remove(roomId);
+    mAlerts.remove(roomId);
     mSent.remove(roomId);
     emit removeItem(mApi->accountNumber(), roomId);
 }
@@ -341,6 +367,8 @@ void HubTab::onLoggedOut()
 {
     mTimer.stop();
     mChanged.clear();
+    mAlerts.clear();
+    mReady = false;
     mSent.clear();
     mUserId.clear();
     emit removeAccount(mApi->accountNumber());
@@ -353,6 +381,8 @@ void HubTab::onAccountClosing()
     if (!mUserId.isEmpty())
         sendChanges();
     mChanged.clear();
+    mAlerts.clear();
+    mReady = false;
     mSent.clear();
     mUserId.clear();
 }
@@ -363,6 +393,7 @@ void HubTab::sendChanges()
     QSet<QString> changed = mChanged;
     mChanged.clear();
     foreach (const QString &roomId, changed) {
+        bool alert = mAlerts.remove(roomId);
         QVariantMap room = mApi->roomInfo(roomId);
         if (room.isEmpty() || room["lastTime"].toLongLong() == 0) continue;
 
@@ -376,11 +407,12 @@ void HubTab::sendChanges()
         item["total"]  = 1;
         item["mark"]   = mark;
         item["direct"] = mApi->isDirectMessage(roomId);
+        item["alert"]  = alert && item["unread"].toInt() > 0; // not if it was read meanwhile
 
         // Skip what the Hub already shows
         QString shown = item["name"].toString() + "\n" + item["text"].toString() + "\n" +
                         item["time"].toString() + "\n" + item["unread"].toString();
-        if (mSent.value(roomId) == shown) continue;
+        if (mSent.value(roomId) == shown && !item["alert"].toBool()) continue;
         mSent[roomId] = shown;
         emit updateItem(item);
     }

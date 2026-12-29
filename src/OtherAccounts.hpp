@@ -31,6 +31,9 @@ public:
     int unread(int number) const;
     int totalUnread() const;
 
+    // See HubTab::alert()
+    bool alertInHub(int number, const QString &roomId);
+
 signals:
     // Something that unread() counts
     void changed();

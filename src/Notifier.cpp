@@ -38,10 +38,11 @@ Notifier::Notifier(QObject *parent)
     connect(app, SIGNAL(asleep()),     this, SLOT(onAsleep()));
     connect(app, SIGNAL(awake()),      this, SLOT(onAwake()));
 
-    // Previews are off unless asked for. This only sets the default: the user's
+    // Previews and the LED are off unless asked for. This only sets the default: the user's
     // own choice in the phone's settings wins.
     NotificationDefaultApplicationSettings settings;
     settings.setPreview(NotificationPriorityPolicy::Allow);
+    settings.setLed(NotificationPolicy::Allow);
     settings.apply();
 }
 
@@ -49,6 +50,14 @@ Notifier::~Notifier()
 {
     letGo(mRingback, mRingbackHandle);
     letGo(mBeep, mBeepHandle);
+}
+
+QString Notifier::settings() const
+{
+    return "Notifications: alerts " + QString(mSettings.alertsEnabled() ? "on" : "off") +
+           ", LED " + QString::number((int)mSettings.led()) + ", sound " + QString::number((int)mSettings.sound()) +
+           ", preview " + QString::number((int)mSettings.preview()) +
+           ", mode " + QString::number((int)NotificationGlobalSettings().mode());
 }
 
 static QString place(int account, const QString &roomId)

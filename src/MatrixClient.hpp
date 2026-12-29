@@ -101,6 +101,7 @@ private slots:
     // A caller's picture arrived while a call is on
     void onCoverMediaDownloaded();
     void onMessagesArrived(const QString &roomId, const QString &title, const QString &text);
+    void onHubAlertFailed(const QVariantMap &item);
     void onOtherMessagesArrived(int account, const QString &roomId, const QString &title, const QString &text);
     void onCallChanged();
     void onCallNoticed(int account, const QString &roomId, const QString &title, const QString &text);
