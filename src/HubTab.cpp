@@ -375,7 +375,7 @@ void HubTab::sendChanges()
         item["unread"] = qMax(mApi->unreadCount(roomId), mApi->markedUnread(roomId) ? 1 : 0);
         item["total"]  = 1;
         item["mark"]   = mark;
-        item["direct"] = mApi->isDirectChat(roomId);
+        item["direct"] = mApi->isDirectMessage(roomId);
 
         // Skip what the Hub already shows
         QString shown = item["name"].toString() + "\n" + item["text"].toString() + "\n" +

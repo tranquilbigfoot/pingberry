@@ -7,13 +7,14 @@
 //   POST /test/message {room, body}: someone else writes
 //   POST /test/room {room}: we are in a new room, alone and without a name
 //   POST /test/event {room, type, key, content}: something about a room of /test/room changes
+//   POST /test/direct {user: [room]}: the account's list of direct chats changes elsewhere
 //   GET  /test/state
 const http = require("http");
 const ME = "@2c4e19f0:pingberry.online", FRIEND = "@friend:pingberry.online", START = 1700000000000;
-let rooms, faults, sent, byTxn, requests, count, waiting = [], open = new Set();
+let direct, rooms, faults, sent, byTxn, requests, count, waiting = [], open = new Set();
 
 function reset() {
-    faults = []; sent = []; byTxn = {}; requests = []; count = 0; waiting = [];
+    direct = null; faults = []; sent = []; byTxn = {}; requests = []; count = 0; waiting = [];
     rooms = { "!plain:x": { name: "Plain", events: [] }, "!other:x": { name: "Other", events: [] }, "!secret:x": { name: "Secret", events: [], encrypted: true } };
     // Seven at a time have the same time, so that pages of 50 begin and end in the middle of them
     for (let i = 0; i < 130; i++) add("!plain:x", FRIEND, "m.room.message", { msgtype: "m.text", body: "old " + i }, START + Math.floor(i / 7) * 1000);
@@ -38,7 +39,14 @@ function change(room, type, key, content) {
     add(room, key || ME, type, content, 0, undefined, key || "");
 }
 
-function sync(since) {
+function setDirect(content) {
+    direct = { n: ++count, content };
+    waiting.splice(0).forEach(f => f());
+}
+
+// filter is only looked at for the account's own data
+function sync(since, filter) {
+    const own = direct && (since === null ? filter.includes('"m.direct"') : direct.n > since) ? [{ type: "m.direct", content: direct.content }] : [];
     const join = {};
     for (const [id, r] of Object.entries(rooms)) {
         const events = since === null ? r.events.slice(-1) : r.events.filter(e => e.n > since);
@@ -46,7 +54,7 @@ function sync(since) {
         join[id] = { timeline: { events, limited: since === null && r.events.length > 1, prev_batch: "t" + (r.events.length - events.length) }, state: { events: since === null ? state(id, r) : [] },
             summary: { "m.joined_member_count": 2, "m.invited_member_count": 0 }, unread_notifications: { notification_count: 0, highlight_count: 0 }, ephemeral: { events: [] }, account_data: { events: [] } };
     }
-    return { next_batch: "s" + count, rooms: { join }, device_one_time_keys_count: { signed_curve25519: 50 }, device_unused_fallback_key_types: ["signed_curve25519"] };
+    return { next_batch: "s" + count, rooms: { join }, account_data: { events: own }, device_one_time_keys_count: { signed_curve25519: 50 }, device_unused_fallback_key_types: ["signed_curve25519"] };
 }
 
 const uploads = {}; // by media ID
@@ -58,6 +66,10 @@ function answer(method, p, url, raw) {
     if (p.endsWith("/keys/claim")) return [200, { one_time_keys: {} }];
     if (p.includes("/media/") && p.endsWith("/upload")) { uploads["up" + raw.length] = raw; return [200, { content_uri: "mxc://x/up" + raw.length }]; }
     if (p.includes("/media/download/")) return [200, uploads[p.split("/").pop()] || Buffer.alloc(60000, 7)];
+    if (p.endsWith("/account_data/m.direct")) {
+        if (method === "PUT") setDirect(body);
+        if (direct) return [200, direct.content];
+    }
     if (p.includes("/pushrules")) return [200, { global: { override: [], content: [], room: [], sender: [], underride: [] } }];
     if (p.includes("/joined_rooms")) return [200, { joined_rooms: Object.keys(rooms) }];
     if ((m = /\/rooms\/([^/]+)\/(.*)$/.exec(p)) && rooms[m[1]]) {
@@ -96,6 +108,7 @@ http.createServer((req, res) => {
                 change(body.room, "m.room.member", ME, { membership: "join", displayname: "Me" });
             }
             if (p === "/test/event") change(body.room, body.type, body.key, body.content);
+            if (p === "/test/direct") setDirect(body);
             if (p === "/test/redact") add(body.room, ME, "m.room.redaction", { redacts: body.id });
             return reply(200, p === "/test/state" ? { sent, requests } : {});
         }
@@ -107,7 +120,7 @@ http.createServer((req, res) => {
         if (fault && fault.mode === "hang") return;
         const since = url.searchParams.get("since");
         if (p.endsWith("/sync")) {
-            if (!since) return reply(200, sync(null));
+            if (!since) return reply(200, sync(null, url.searchParams.get("filter") || ""));
             const from = +since.slice(1), give = () => reply(200, sync(from));
             if (count > from) return give();
             const timer = setTimeout(give, +url.searchParams.get("timeout") || 0);

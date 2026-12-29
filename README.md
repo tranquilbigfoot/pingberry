@@ -29,7 +29,7 @@ Written in C++ and QML with Cascades and Qt 4.8. Encryption is done by [libolm](
 
 ## Chats and rooms
 
-- Direct messages, rooms and spaces, invites, search
+- Direct messages, rooms and spaces, invites, search. A group with a name is among the rooms, also while only one other person is in it
 - New rooms, encrypted or not, with people invited from the start
 - Details of a room: its members, invites, and what it notifies about
 - A note in rooms that were replaced by a newer one, with the way there

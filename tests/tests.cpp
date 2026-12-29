@@ -423,6 +423,82 @@ private slots:
         WAIT(look(room) == "Fred|mxc://x/friend", 5000);
     }
 
+    // A group that one other person has joined is among the rooms, unless the account says that
+    // it is a direct chat
+    void smallGroups()
+    {
+        const QString group = "!group:x", unnamed = "!unnamed:x", friendId = "@friend:pingberry.online";
+        const QString joins = "{\"membership\":\"join\",\"displayname\":\"Friend\"}";
+        ask("room", "{\"room\":\"" + group + "\"}");
+        change(group, "m.room.name", "", "{\"name\":\"Berry pickers\"}");
+        change(group, "m.room.member", friendId, joins);
+        ask("room", "{\"room\":\"" + unnamed + "\"}");
+        change(unnamed, "m.room.member", friendId, joins);
+        WAIT(api->isDirectChat(group) && api->isDirectChat(unnamed), 5000);
+        WAIT(!api->isDirectMessage(group), 5000);
+        QVERIFY(api->isDirectMessage(unnamed)); // no name, so it can only be a direct one
+
+        // Named by someone, but on the list
+        QSignalSpy lists(api, SIGNAL(roomListChanged()));
+        ask("direct", "{\"" + friendId + "\":[\"" + group + "\"]}");
+        WAIT(api->isDirectMessage(group) && lists.size() > 0, 5000);
+        lists.clear();
+        ask("direct", "{}");
+        WAIT(!api->isDirectMessage(group) && lists.size() > 0, 5000);
+
+        // The name comes and goes
+        lists.clear();
+        change(unnamed, "m.room.name", "", "{\"name\":\"Jam makers\"}");
+        WAIT(!api->isDirectMessage(unnamed) && lists.size() > 0, 5000);
+        lists.clear();
+        change(unnamed, "m.room.name", "", "{}");
+        WAIT(api->isDirectMessage(unnamed) && lists.size() > 0, 5000);
+
+        restart();
+        QVERIFY(!api->isDirectMessage(group) && api->isDirectMessage(unnamed));
+
+        // Writing to them must not open the group
+        QSignalSpy ready(api, SIGNAL(newChatReady(QString)));
+        api->startDirectChat(friendId);
+        WAIT(ready.size() == 1, 5000);
+        QVERIFY(ready.at(0).at(0).toString() != group);
+    }
+
+    // The list of direct chats is there from the first sync, or is asked for after an update
+    void directList()
+    {
+        const QString friendId = "@friend:pingberry.online";
+        QVERIFY(!api->isDirectMessage(PLAIN)); // has a name, and the account has no list
+        ask("direct", "{\"" + friendId + "\":[\"!plain:x\"]}");
+        WAIT(api->isDirectMessage(PLAIN), 5000);
+        delete api;
+        api = 0;
+        QDirIterator files(QDir::homePath(), QStringList() << "*.db", QDir::Files, QDirIterator::Subdirectories);
+        int changed = 0;
+        while (files.hasNext()) {
+            Database db;
+            if (!db.open(files.next()) || db.loadRoom(PLAIN).isEmpty()) continue;
+            db.saveSyncState("direct_rooms", "");
+            db.saveSyncState("direct_loaded", "");
+            changed++;
+        }
+        QCOMPARE(changed, 1);
+        fault("account_data/m.direct", "status", 1);
+        api = new MatrixApi;
+        api->restoreSession();
+        QTest::qWait(1000);
+        QVERIFY(api->isDirectMessage(OTHER)); // as before, while there is no answer
+        restart();
+        WAIT(!api->isDirectMessage(OTHER), 5000);
+        QVERIFY(api->isDirectMessage(PLAIN));
+
+        api->logout();
+        WAIT(!api->loggedIn(), 5000);
+        api->login(SERVER, "2c4e19f0", "password");
+        WAIT(api->loadRooms().size() == 3, 8000);
+        QVERIFY(api->isDirectMessage(PLAIN) && !api->isDirectMessage(OTHER));
+    }
+
     // Older builds called groups after the first who joined. That is put right at the next start.
     void wrongNames()
     {

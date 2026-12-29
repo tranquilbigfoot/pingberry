@@ -251,6 +251,9 @@ public slots:
     // True if there is exactly one other person in the room. People who were
     // invited count, here and in isGroupChat().
     Q_INVOKABLE bool isDirectChat(const QString &roomId) const;
+    // True if a chat with one other person is a direct message, and not a group with a name of
+    // its own that nobody else has joined yet. The account has a list of the direct ones.
+    Q_INVOKABLE bool isDirectMessage(const QString &roomId) const;
     // Spaces group other rooms. They are left out of loadRooms(). This gives
     // roomId, displayName and unread, the number of its chats with new messages.
     Q_INVOKABLE QVariantList loadSpaces();
@@ -746,6 +749,7 @@ private slots:
     void applyTag(const QString &roomId, const QString &tag);
     void onTagReply();
     void onBlockedLoaded();
+    void onDirectRoomsLoaded();
     void onBlockedReply();
     void onBlockedSaved();
     void onReportReply();
@@ -998,6 +1002,9 @@ private:
     QString roomError(QNetworkReply *reply, const QByteArray &data);
     void processLeftRooms(const QScriptValue &left);
     void recordDirectChat(const QString &roomId, const QString &userId);
+    QNetworkRequest directRoomsRequest();
+    // content is that of m.direct. Returns true if a chat belongs in the other list now.
+    bool saveDirectRooms(const QVariantMap &content);
     void failNewChat(const QString &msg);
     void addNewRoom(const QString &roomId, const QString &name, const QStringList &members,
                     bool space = false);
@@ -1017,6 +1024,8 @@ private:
     // Where a room's name is from: "name", "alias" (its address), "none" if it is called after
     // its members, or empty if we don't know yet
     QString nameSource(const QString &roomId);
+    // Returns true if the chat belongs in the other list now
+    bool setNameSource(const QString &roomId, const QString &source);
     void setRoomName(const QString &roomId, const QString &name, const QString &source);
     QString nameAfterMembers(const QString &roomId);
     static QString joinNames(const QStringList &names, int total);
@@ -1174,6 +1183,9 @@ private:
     QList<Database::Receipt> mReceipts;
     QSet<QString> mReceiptsAsked;       // rooms, see fetchReceipts()
     QSet<QString> mBlocked;
+    QSet<QString> mDirectRooms;         // the account's direct chats, from m.direct
+    bool mDirectRoomsKnown;             // until then, all chats with one other person count as direct
+    QSet<QString> mNamedRooms;          // those with a name or an address of their own, see nameSource()
     struct Presence {
         QString state;      // "online", "away" or "offline"
         qint64 lastActive;  // 0 if not known

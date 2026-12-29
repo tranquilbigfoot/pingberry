@@ -191,6 +191,7 @@ MatrixApi::MatrixApi(QObject *parent, int otherAccount)
     , mPresenceBusy(false)
     , mStatusSetAt(0)
     , mLive(false)
+    , mDirectRoomsKnown(false)
     , mStatusAskedAt(0)
     , mProfileBusy(false)
     , mPresenceFailures(0)
@@ -736,6 +737,8 @@ void MatrixApi::restoreSession()
 
     // Restore encrypted room list
     mBlocked = mDb.loadBlocked().toSet();
+    mDirectRooms = mDb.loadSyncState("direct_rooms").split('\n', QString::SkipEmptyParts).toSet();
+    mDirectRoomsKnown = mDb.loadSyncState("direct_loaded") == "1";
     QStringList encryptedRooms = mDb.loadEncryptedRooms();
     foreach (const QString &roomId, encryptedRooms)
         mEncryptedRooms.insert(roomId);
@@ -759,6 +762,7 @@ void MatrixApi::restoreSession()
         const QMap<QString, QString> named = mDb.loadSyncStates("named:");
         foreach (const QVariant &rv, rooms) {
             QString rid = rv.toMap()["roomId"].toString();
+            if (named.value(rid) == "name" || named.value(rid) == "alias") mNamedRooms.insert(rid);
             mRoomMembers[rid] = mDb.loadRoomMembers(rid).toSet();
             int memberCount = mDb.loadSyncState("members:" + rid).toInt();
             if (memberCount > 0)
@@ -784,6 +788,10 @@ void MatrixApi::restoreSession()
         if (mDb.loadSyncState("blocked_loaded") != "1") {
             QNetworkReply *blocked = mNam->get(blockedRequest());
             connect(blocked, SIGNAL(finished()), this, SLOT(onBlockedLoaded()));
+        }
+        if (!mDirectRoomsKnown) {
+            QNetworkReply *direct = mNam->get(directRoomsRequest());
+            connect(direct, SIGNAL(finished()), this, SLOT(onDirectRoomsLoaded()));
         }
         QNetworkReply *rules = mNam->get(buildRequest("/_matrix/client/v3/pushrules/"));
         connect(rules, SIGNAL(finished()), this, SLOT(onPushRulesReply()));
@@ -2131,6 +2139,9 @@ void MatrixApi::resetState()
     mPresenceQueue.clear();
     mPresenceAsked.clear();
     mBlocked.clear();
+    mDirectRooms.clear();
+    mDirectRoomsKnown = false;
+    mNamedRooms.clear();
     mPhotoQueue.clear();
     mPhotoCaptions.clear();
     mPhotoSending.clear();
@@ -2662,7 +2673,7 @@ void MatrixApi::doSync()
         // so that the room gets a new key.
         QString none = "{\"types\":[]}";
         QString filter = "{\"presence\":" + none +
-            ",\"account_data\":{\"types\":[\"m.push_rules\",\"m.ignored_user_list\"]}"
+            ",\"account_data\":{\"types\":[\"m.push_rules\",\"m.ignored_user_list\",\"m.direct\"]}"
             ",\"room\":{\"ephemeral\":" + none +
             ",\"account_data\":{\"types\":[\"m.marked_unread\",\"com.famedly.marked_unread\",\"m.tag\"]}"
             ",\"timeline\":{\"limit\":1}"
@@ -2790,7 +2801,7 @@ void MatrixApi::setShowPresence(bool show)
 
 QString MatrixApi::partnerOf(const QString &roomId) const
 {
-    if (!isDirectChat(roomId)) return QString();
+    if (!isDirectMessage(roomId)) return QString();
     foreach (const QString &userId, mRoomMembers.value(roomId)) {
         if (userId != mUserId) return userId;
     }
@@ -3375,7 +3386,7 @@ QVariantMap MatrixApi::unreadChats()
     QVariantMap counts = mDb.loadUnreadCounts();
     foreach (const QString &roomId, counts.keys()) {
         if (!isSpace(roomId))
-            (isDirectChat(roomId) ? direct : rooms)++;
+            (isDirectMessage(roomId) ? direct : rooms)++;
     }
     QVariantMap result;
     result["direct"] = direct;
@@ -5696,12 +5707,16 @@ void MatrixApi::applySync(const QScriptValue &val, bool isInitialSync)
         }
     }
 
+    bool listsDiffer = false; // a chat moved between the direct messages and the rooms
     foreach (const QVariant &v, val.property("account_data").property("events").toVariant().toList()) {
         if (v.toMap()["type"].toString() == "m.push_rules")
             applyPushRules(v.toMap()["content"].toMap()["global"].toMap());
         else if (v.toMap()["type"].toString() == "m.ignored_user_list")
             saveBlocked(v.toMap()["content"].toMap());
+        else if (v.toMap()["type"].toString() == "m.direct")
+            listsDiffer = saveDirectRooms(v.toMap()["content"].toMap()) || listsDiffer;
     }
+    if (isInitialSync && !mDirectRoomsKnown) saveDirectRooms(QVariantMap()); // there are none
 
     QSet<QString> seen;
     foreach (const QVariant &v, mOnlyReceives ? QVariantList()
@@ -5751,7 +5766,10 @@ void MatrixApi::applySync(const QScriptValue &val, bool isInitialSync)
     QScriptValue joinedRooms = val.property("rooms").property("join");
     if (!joinedRooms.isObject()) {
         log("No joined rooms in sync");
-        if (!isInitialSync) return;
+        if (!isInitialSync) {
+            if (listsDiffer) emit roomListChanged();
+            return;
+        }
         // A new account without any. Servers leave the list out then, but the pages wait for it.
         joinedRooms = mScript.newObject();
     }
@@ -5823,7 +5841,7 @@ void MatrixApi::applySync(const QScriptValue &val, bool isInitialSync)
             source = "";
         }
         if (isInitialSync || isNewRoom || source != sourceBefore)
-            mDb.saveSyncState("named:" + roomId, source);
+            listsDiffer = setNameSource(roomId, source) || listsDiffer;
         if (source.isEmpty() && !isInitialSync && (!givenName.isNull() || !alias.isNull() || !memberNames.isEmpty()))
             queueAvatarLookup(roomId);
 
@@ -5862,7 +5880,7 @@ void MatrixApi::applySync(const QScriptValue &val, bool isInitialSync)
         readRoomData(roomId, roomData.property("account_data").property("events").toVariant().toList());
     }
 
-    if (!isInitialSync && (!newRooms.isEmpty() || mSpacesDiffer))
+    if (!isInitialSync && (!newRooms.isEmpty() || mSpacesDiffer || listsDiffer))
         emit roomListChanged();
     foreach (const QString &rid, newRooms) {
         queueAvatarLookup(rid);
@@ -6992,10 +7010,21 @@ void MatrixApi::setRoomName(const QString &roomId, const QString &name, const QS
 {
     QVariantMap room = mDb.loadRoom(roomId);
     if (room.isEmpty()) return; // we left it meanwhile
+    bool moved = setNameSource(roomId, source);
+    if (!name.isEmpty() && room["displayName"].toString() != name) {
+        mDb.updateRoomName(roomId, name);
+        emit roomNameUpdated(roomId, name);
+    }
+    if (moved) emit roomListChanged();
+}
+
+bool MatrixApi::setNameSource(const QString &roomId, const QString &source)
+{
+    bool wasDirect = isDirectMessage(roomId);
     mDb.saveSyncState("named:" + roomId, source);
-    if (name.isEmpty() || room["displayName"].toString() == name) return;
-    mDb.updateRoomName(roomId, name);
-    emit roomNameUpdated(roomId, name);
+    if (source == "name" || source == "alias") mNamedRooms.insert(roomId);
+    else if (!source.isEmpty()) mNamedRooms.remove(roomId); // empty: stays as it was until we know
+    return isDirectMessage(roomId) != wasDirect;
 }
 
 QString MatrixApi::joinNames(const QStringList &names, int total)
@@ -7777,6 +7806,12 @@ bool MatrixApi::isDirectChat(const QString &roomId) const
     return otherMembers(roomId) == 1 && !isSpace(roomId);
 }
 
+bool MatrixApi::isDirectMessage(const QString &roomId) const
+{
+    return isDirectChat(roomId) &&
+           (!mDirectRoomsKnown || mDirectRooms.contains(roomId) || !mNamedRooms.contains(roomId));
+}
+
 int MatrixApi::otherMembers(const QString &roomId) const
 {
     const QSet<QString> members = mRoomMembers.value(roomId);
@@ -8519,7 +8554,7 @@ void MatrixApi::startDirectChat(const QString &address)
     // Reuse the chat if there is one already
     foreach (const QVariant &v, mDb.loadRooms()) {
         QString roomId = v.toMap()["roomId"].toString();
-        if (isDirectChat(roomId) && mRoomMembers.value(roomId).contains(userId)) {
+        if (isDirectMessage(roomId) && mRoomMembers.value(roomId).contains(userId)) {
             mNewChatBusy = false;
             emit newChatReady(roomId);
             return;
@@ -8592,11 +8627,55 @@ void MatrixApi::onDirectChatCreated()
     emit newChatReady(roomId);
 }
 
+QNetworkRequest MatrixApi::directRoomsRequest()
+{
+    return buildRequest("/_matrix/client/v3/user/" + QString::fromLatin1(QUrl::toPercentEncoding(mUserId)) +
+                        "/account_data/m.direct");
+}
+
+// Once, for accounts from before the list was used. Later syncs bring each change.
+void MatrixApi::onDirectRoomsLoaded()
+{
+    QNetworkReply *reply = qobject_cast<QNetworkReply*>(sender());
+    if (!reply) return;
+    reply->deleteLater();
+    if (mAccessToken.isEmpty() || mDirectRoomsKnown) return; // the sync was faster, and is newer
+    bool none = httpStatus(reply) == 404;
+    if (reply->error() != QNetworkReply::NoError && !none) {
+        log("Could not load the list of direct chats: " + reply->errorString()); // again at next start
+        return;
+    }
+    if (saveDirectRooms(none ? QVariantMap() : parseJson(reply->readAll())))
+        emit roomListChanged();
+}
+
+bool MatrixApi::saveDirectRooms(const QVariantMap &content)
+{
+    QSet<QString> rooms; // { userId: [roomId, ...] }
+    foreach (const QVariant &v, content)
+        rooms += v.toStringList().toSet();
+    QSet<QString> before;
+    foreach (const QString &roomId, mNamedRooms) // only these depend on the list
+        if (isDirectMessage(roomId)) before << roomId;
+    mDirectRooms = rooms;
+    mDirectRoomsKnown = true;
+    mDb.saveSyncState("direct_rooms", QStringList(rooms.toList()).join("\n"));
+    mDb.saveSyncState("direct_loaded", "1");
+    QSet<QString> now;
+    foreach (const QString &roomId, mNamedRooms)
+        if (isDirectMessage(roomId)) now << roomId;
+    return now != before;
+}
+
 // Tell our other devices that this is a direct chat
 void MatrixApi::recordDirectChat(const QString &roomId, const QString &userId)
 {
-    QNetworkReply *direct = mNam->get(buildRequest("/_matrix/client/v3/user/" +
-        QString::fromLatin1(QUrl::toPercentEncoding(mUserId)) + "/account_data/m.direct"));
+    // Not a group in our own lists either, until the sync brings the changed list
+    if (!mDirectRooms.contains(roomId)) {
+        mDirectRooms.insert(roomId);
+        mDb.saveSyncState("direct_rooms", QStringList(mDirectRooms.toList()).join("\n"));
+    }
+    QNetworkReply *direct = mNam->get(directRoomsRequest());
     direct->setProperty("roomId", roomId);
     direct->setProperty("userId", userId);
     connect(direct, SIGNAL(finished()), this, SLOT(onDirectListReply()));
@@ -8916,6 +8995,7 @@ void MatrixApi::forgetRooms(const QStringList &roomIds)
         mSpaces.remove(roomId);
         mSpaceChildren.remove(roomId);
         mNewRooms.remove(roomId);
+        mNamedRooms.remove(roomId);
         mAvatarQueue.removeAll(roomId);
         emit roomLeft(roomId);
     }

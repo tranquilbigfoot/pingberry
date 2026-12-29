@@ -116,8 +116,8 @@ TabbedPane {
         pushRoomList(matrixApi.loadRooms());
     }
 
-    // Show the rooms in both lists: chats with one other person under DMs, and
-    // everything else under Rooms. A space shows all of its chats under Rooms.
+    // Show the rooms in both lists: direct messages under DMs, and everything else
+    // under Rooms, also groups that only one other person has joined. A space shows all of its chats under Rooms.
     function pushRoomList(rooms) {
         var started = Date.now();
         console.log("QML: pushRoomList count=" + rooms.length);
@@ -129,7 +129,7 @@ TabbedPane {
         if (spaceId !== "" && !matrixApi.isSpace(spaceId)) spaceId = "";
         var inSpace = spaceId !== "" ? matrixApi.spaceRooms(spaceId) : null;
         for (var i = 0; i < rooms.length; i++) {
-            var direct = matrixApi.isDirectChat(rooms[i].roomId);
+            var direct = matrixApi.isDirectMessage(rooms[i].roomId);
             if (direct) dms.push(rooms[i]);
             if (inSpace ? inSpace[rooms[i].roomId] === true : !direct) others.push(rooms[i]);
         }
@@ -265,7 +265,7 @@ TabbedPane {
         }
         var room = matrixApi.roomInfo(roomId);
         if (!room.roomId) return;
-        var direct = matrixApi.isDirectChat(roomId);
+        var direct = matrixApi.isDirectMessage(roomId);
         rootPane.activeTab = direct ? dmTab : roomsTab;
         closeChat();
         openRoom(direct ? dmPane : roomsPane, room);
@@ -4856,7 +4856,7 @@ TabbedPane {
 
                 function show(chat) {
                     roomId = chat.roomId;
-                    direct = matrixApi.isDirectChat(roomId);
+                    direct = matrixApi.isDirectMessage(roomId);
                     loading = true;
                     canInvite = false;
                     memberCount = 0;
