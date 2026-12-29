@@ -5,6 +5,7 @@
 #include "LogFile.hpp"
 #include "Service.hpp"
 #include "Setup.hpp"
+#include "Tls.hpp"
 
 // The background program, see Service. The app starts it, and BB10 keeps it running.
 int main(int argc, char **argv)
@@ -13,6 +14,7 @@ int main(int argc, char **argv)
     bb::Application app(argc, argv);
     LogFile::start(bb::PackageInfo().version(), "pingberry-service.log");
     LogFile::write("---- The background program of Pingberry " + bb::PackageInfo().version() + " started");
+    Tls::prepare();
     Setup::certificates();
     QTextCodec::setCodecForTr(QTextCodec::codecForName("UTF-8"));
     QTranslator translator;

@@ -6,6 +6,7 @@
 #include "LogFile.hpp"
 #include "MatrixClient.hpp"
 #include "Setup.hpp"
+#include "Tls.hpp"
 #include "Turn.hpp"
 #include "Driver.hpp" // empty in builds for the phone
 
@@ -23,6 +24,7 @@ Q_DECL_EXPORT int main(int argc, char **argv)
         LogFile::write("---- Pingberry closes, as the accounts are still in use");
         return 1;
     }
+    Tls::prepare();
     KeyStore::prepare(); // while everything else starts
     Setup::certificates();
 

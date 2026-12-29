@@ -17,4 +17,4 @@ HEADERS += $$SRC/Database.hpp $$SRC/Emoji.hpp $$SRC/MatrixApi.hpp $$SRC/MediaWor
 SOURCES += $$PWD/tests.cpp $$PWD/standins.cpp \
     $$SRC/AccountFiles.cpp $$SRC/BackupCrypto.cpp $$SRC/CallLink.cpp $$SRC/Database.cpp $$SRC/Emoji.cpp $$SRC/FrameKeys.cpp $$SRC/LockedPicture.cpp $$SRC/LogFile.cpp \
     $$SRC/MatrixApi.cpp $$SRC/MediaFile.cpp $$SRC/MediaWorker.cpp $$SRC/OlmManager.cpp $$SRC/PhotoCleaner.cpp $$SRC/PhotoScaler.cpp $$SRC/SasVerification.cpp \
-    $$SRC/TimeZoneData.cpp $$SRC/TimeZones.cpp $$SRC/Turn.cpp $$SRC/VideoInfo.cpp
+    $$SRC/TimeZoneData.cpp $$SRC/TimeZones.cpp $$SRC/Tls.cpp $$SRC/Turn.cpp $$SRC/VideoInfo.cpp

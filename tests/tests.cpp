@@ -4,7 +4,9 @@
 #include "CallLink.hpp"
 #include "Database.hpp"
 #include "Emoji.hpp"
+#include "Tls.hpp"
 #include "Turn.hpp"
+#include <openssl/ssl.h>
 #include <QElapsedTimer>
 #include <QTcpSocket>
 #include <unistd.h>
@@ -352,6 +354,18 @@ private slots:
         QCOMPARE(arrived.at(0).at(0).toString(), OTHER);
         const QVariantMap last = ask("state").toMap()["requests"].toList().last().toMap();
         QVERIFY(last["path"].toString().endsWith("/sync") && last["filter"].toString().contains("\"presence\":{\"types\":[]}"));
+    }
+
+    // The OpenSSL here is newer than any on a phone. It must be left alone, as it would crash.
+    void newerOpenSsl()
+    {
+        Tls::prepare();
+        QVERIFY(Tls::has13());
+        SSL_CTX *context = SSL_CTX_new(SSLv23_client_method());
+        SSL *ssl = SSL_new(context);
+        QVERIFY(ssl);
+        SSL_free(ssl);
+        SSL_CTX_free(context);
     }
 
     void retryPauses()
