@@ -401,6 +401,9 @@ public slots:
     Q_INVOKABLE double mediaSize();
     Q_INVOKABLE void clearMedia();
     Q_INVOKABLE QString localMediaUrl(const QString &mxcUrl);
+    // The same for a picture in the list of chats. It is asked for once the list is there, and not
+    // for a day if the server doesn't have it. mediaDownloaded() follows.
+    Q_INVOKABLE QString listPicture(const QString &mxcUrl);
     // The same for a picture from memberAvatar(), cut to a circle. When it is downloaded but
     // not cut yet, this is empty too. pictureReady() says when to ask again.
     Q_INVOKABLE QString roundFace(const QString &mxcUrl);
@@ -659,6 +662,8 @@ private slots:
     void onSyncReply();
     void onMessagesReply();
     void onMediaDownloadReply();
+    void loadNextListPicture();
+    void saveMissingPictures();
     void onUploadReply();
     void onUploadLimitReply();
     void onPreviewUploadReply();
@@ -1164,6 +1169,9 @@ private:
 
     // mxc URLs being downloaded, decrypted or saved
     QSet<QString> mMediaDownloads;
+    QStringList mListPictures;          // see listPicture(), still to be asked for
+    QSet<QString> mListPicturesAsked;
+    QHash<QString, qint64> mMissingPictures; // when the server said that it doesn't have them
     MediaWorker mMediaWorker;
     // Pictures that need no smaller or round copy, or of which none could be made
     QSet<QString> mShownAsTheyAre;

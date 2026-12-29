@@ -8,51 +8,31 @@
 #include <math.h>
 #include <stdio.h> // ::rename
 #include <string.h>
-// libolm crypto primitives (exported from libolm for unit tests, but usable)
-#include <olm/crypto.h>
+#include <openssl/evp.h>
+#include <openssl/sha.h>
 
-// ---------------------------------------------------------------------------
-// AES-256-CTR helpers built on libolm's AES-256-CBC.
-// CTR mode: keystream = AES-ECB(counter_block), ciphertext = plaintext XOR keystream.
-// We use CBC-encrypt with zero IV on a single 16-byte block == ECB encrypt.
-// PKCS#7 padding appends a second block which we simply ignore.
-// ---------------------------------------------------------------------------
-
-void MediaFile::aes256CtrCrypt(const QByteArray &key, const QByteArray &iv,
+// With the phone's OpenSSL, as it does the whole file at once. libolm only offers single blocks
+// with a new key each time, which took a second for a photo.
+bool MediaFile::aes256CtrCrypt(const QByteArray &key, const QByteArray &iv,
                            const QByteArray &input, QByteArray &output)
 {
     output = QByteArray(input.size(), 0);
-    _olm_aes256_key aesKey;
-    memcpy(aesKey.key, key.constData(), 32);
-
-    // Counter block: iv (16 bytes), big-endian counter starting at 1.
-    // Matrix spec uses the IV as the initial counter block, incrementing per block.
-    unsigned char counter[16];
-    memcpy(counter, iv.constData(), 16);
-
-    for (int offset = 0; offset < input.size(); offset += 16) {
-        // Encrypt counter block via CBC with zero IV (== ECB for one block)
-        _olm_aes256_iv zeroIv;
-        memset(zeroIv.iv, 0, 16);
-        unsigned char encrypted[32]; // 16 data + 16 padding block
-        _olm_crypto_aes_encrypt_cbc(&aesKey, &zeroIv, counter, 16, encrypted);
-
-        int blockLen = qMin(16, input.size() - offset);
-        for (int i = 0; i < blockLen; i++)
-            output[offset + i] = input[offset + i] ^ encrypted[i];
-
-        // Increment counter (big-endian, last byte fastest)
-        for (int i = 15; i >= 0; i--) {
-            if (++counter[i] != 0) break;
-        }
-    }
+    if (key.size() != 32 || iv.size() != 16) return false;
+    // Matrix uses the IV as the first counter block
+    int size = 0;
+    EVP_CIPHER_CTX *context = EVP_CIPHER_CTX_new();
+    bool ok = context && EVP_EncryptInit_ex(context, EVP_aes_256_ctr(), 0, (const unsigned char*)key.constData(),
+                                            (const unsigned char*)iv.constData()) == 1 &&
+              EVP_EncryptUpdate(context, (unsigned char*)output.data(), &size,
+                                (const unsigned char*)input.constData(), input.size()) == 1 && size == input.size();
+    if (context) EVP_CIPHER_CTX_free(context);
+    return ok;
 }
 
 QByteArray MediaFile::sha256Hash(const QByteArray &data)
 {
     QByteArray out(32, 0);
-    _olm_crypto_sha256((const uint8_t*)data.constData(), data.size(),
-                       (uint8_t*)out.data());
+    SHA256((const unsigned char*)data.constData(), data.size(), (unsigned char*)out.data());
     return out;
 }
 
@@ -118,7 +98,7 @@ bool MediaFile::saveDownload(const QVariantMap &fileInfo, const QByteArray &data
 
     // Decrypt
     QByteArray plaintext;
-    aes256CtrCrypt(key, iv, data, plaintext);
+    if (!aes256CtrCrypt(key, iv, data, plaintext)) return false;
 
     return saveWhole(path, plaintext);
 }

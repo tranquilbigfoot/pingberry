@@ -9,7 +9,8 @@
 // writes whole files: beside the final name first, as "<name>.part", and then renamed.
 namespace MediaFile
 {
-    void aes256CtrCrypt(const QByteArray &key, const QByteArray &iv, const QByteArray &input, QByteArray &output);
+    // Locks and unlocks, which is the same in this mode
+    bool aes256CtrCrypt(const QByteArray &key, const QByteArray &iv, const QByteArray &input, QByteArray &output);
     QByteArray sha256Hash(const QByteArray &data);
 
     bool publishPart(const QString &part, const QString &path);

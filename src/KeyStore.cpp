@@ -2,9 +2,11 @@
 #include "KeyStore.hpp"
 #include "AppId.hpp"
 #include "BackupCrypto.hpp"
+#include "LogFile.hpp"
 
 #include <QDateTime>
 #include <QDir>
+#include <QElapsedTimer>
 #include <QFile>
 #include <QMap>
 #include <QSettings>
@@ -218,9 +220,9 @@ private:
 // One that did not answer in time. It can't be stopped, and nothing new is asked meanwhile.
 static Visit *waitingFor = 0;
 
-// Returns false if it didn't get done. Takes over the visit then. asked is for when the user
-// wants to try again: without the keys, the account can't be used at all.
-static bool make(Visit *visit, bool asked = false)
+// Starts it without waiting. Returns false if that isn't possible, and deletes the visit then.
+// asked is for when the user wants to try again: without the keys, the account can't be used at all.
+static bool begin(Visit *visit, bool asked)
 {
     QString version = bb::PackageInfo().version();
     QSettings settings(COMPANY, ENTRIES);
@@ -233,10 +235,12 @@ static bool make(Visit *visit, bool asked = false)
     if (settings.value("visiting").toBool()) {
         int crashes = settings.value("crashes").toInt() + 1;
         settings.setValue("visiting", false);
-        settings.setValue("crashes", crashes);
-        note("the app ended during the last visit, at: " + QSettings(COMPANY, NOTES).value("step").toString() +
+        // Other parts of the app start during a visit. If it was done, it wasn't the reason.
+        const bool wasDone = QSettings(COMPANY, NOTES).value("step").toString() == "done";
+        if (!wasDone) settings.setValue("crashes", crashes);
+        if (!wasDone) note("the app ended during the last visit, at: " + QSettings(COMPANY, NOTES).value("step").toString() +
              ", " + QString::number(crashes) + " in a row");
-        if (crashes >= MOST_CRASHES) {
+        if (!wasDone && crashes >= MOST_CRASHES) {
             settings.setValue("avoid", version);
             note("this build, " + version + ", makes no more by itself");
         }
@@ -245,9 +249,17 @@ static bool make(Visit *visit, bool asked = false)
         delete visit;
         return false;
     }
+    step("start");
     settings.setValue("visiting", true);
     settings.sync();
     visit->start();
+    return true;
+}
+
+// Waits for one that was started. Returns false if it didn't get done, and takes over the visit then.
+static bool finish(Visit *visit)
+{
+    QSettings settings(COMPANY, ENTRIES);
     bool done = visit->wait(LONGEST_WAIT);
     settings.setValue("visiting", false);
     if (done) {
@@ -263,6 +275,11 @@ static bool make(Visit *visit, bool asked = false)
     foreach (const QString &problem, visit->problems)
         note(problem);
     return true;
+}
+
+static bool make(Visit *visit, bool asked = false)
+{
+    return begin(visit, asked) && finish(visit);
 }
 
 // ---------------------------------------------------------------------------
@@ -285,25 +302,33 @@ static void cleanUpTest(Visit *visit)
     QFile::remove(QDir::homePath() + "/keystore_output.txt");
 }
 
+// The first visit, if prepare() started it and load() hasn't used it yet
+static Visit *early = 0;
+
 static void load(bool asked = false)
 {
     loaded = true;
     QSettings settings(COMPANY, ENTRIES);
-    Visit *visit = new Visit;
+    Visit *started = early, *visit = started ? started : new Visit;
+    early = 0;
     QMap<int, QByteArray> spares;
     foreach (const QString &name, settings.childKeys()) {
         if (name.startsWith("spare_"))
             spares[name.mid(6).toInt()] = QByteArray::fromHex(settings.value(name).toString().toLatin1());
-        else if (name.startsWith("entry_") && !keys.contains(name.mid(6).toInt()))
+        else if (!started && name.startsWith("entry_") && !keys.contains(name.mid(6).toInt()))
             visit->handles[name.mid(6).toInt()] = settings.value(name).toString();
     }
     QList<int> wanted = visit->handles.keys();
-    cleanUpTest(visit);
-    if (wanted.isEmpty() && visit->toDelete.isEmpty()) {
+    if (!started) cleanUpTest(visit);
+    if (!started && wanted.isEmpty() && visit->toDelete.isEmpty()) {
         delete visit;
         return;
     }
-    if (make(visit, asked)) {
+    QElapsedTimer time;
+    time.start();
+    bool made = started ? finish(visit) : make(visit, asked);
+    LogFile::write("Timing: waited for the key store for " + QString::number(time.elapsed()) + " ms");
+    if (made) {
         foreach (int account, visit->found.keys())
             keys[account] = visit->found[account];
         delete visit;
@@ -329,6 +354,18 @@ static void load(bool asked = false)
             }
         }
     }
+}
+
+void KeyStore::prepare()
+{
+    if (loaded || early) return;
+    QSettings settings(COMPANY, ENTRIES);
+    Visit *visit = new Visit;
+    foreach (const QString &name, settings.childKeys())
+        if (name.startsWith("entry_")) visit->handles[name.mid(6).toInt()] = settings.value(name).toString();
+    if (visit->handles.isEmpty()) delete visit;
+    else if (begin(visit, false)) early = visit;
+    // Otherwise load() tries again, and notes the reason
 }
 
 QByteArray KeyStore::key(int account)
@@ -386,6 +423,7 @@ QByteArray KeyStore::create(int account)
 void KeyStore::remove(int account)
 {
     if (!exists(account)) return;
+    if (early) load(); // only one visit at a time
     QSettings settings(COMPANY, ENTRIES);
     Visit *visit = new Visit;
     visit->toDelete << settings.value(entryName(account)).toString();
@@ -399,6 +437,7 @@ void KeyStore::remove(int account)
 
 void KeyStore::retry()
 {
+    if (early) load();
     load(true); // only looks for those that are missing
 }
 

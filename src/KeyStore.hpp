@@ -12,6 +12,10 @@
 // Manager may refuse while the phone is locked. Only for the main thread.
 namespace KeyStore
 {
+    // Starts reading the keys, which takes a second, so that other things can go on meanwhile.
+    // The first use of a key waits for what is left of it.
+    void prepare();
+
     // Empty if there is none, or if it can't be read; exists() tells which
     QByteArray key(int account);
     bool exists(int account);

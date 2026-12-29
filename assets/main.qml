@@ -604,12 +604,15 @@ TabbedPane {
 
     // Show the account in use, or let someone log in
     function startAccount() {
+        var started = Date.now();
         if (matrixApi.hasSavedSession) {
             loginSheet.close();
             signUpSheet.close();
             pinSheet.close();
             startSheet.close();
+            var closed = Date.now();
             matrixApi.restoreSession();
+            matrixApi.addToLog("Timing: pages closed in " + (closed - started) + " ms, account opened in " + (Date.now() - closed) + " ms");
         } else {
             usernameField.text = "";
             passwordField.text = "";
@@ -3105,8 +3108,8 @@ TabbedPane {
                     // The picture, large and high, as on the phone's own call screen
                     ImageView {
                         imageSource: callPage.facePath !== "" ? callPage.facePath : "asset:///images/default_avatar.png"
-                        preferredWidth: avatarSize
-                        preferredHeight: avatarSize
+                        preferredWidth: callPage.avatarSize
+                        preferredHeight: callPage.avatarSize
                         scalingMethod: ScalingMethod.AspectFill
                         horizontalAlignment: HorizontalAlignment.Center
                         verticalAlignment: VerticalAlignment.Top
@@ -5982,7 +5985,7 @@ TabbedPane {
                 // Local file for a picture. Empty while it downloads;
                 // matrixApiMediaDownloaded follows when it is ready.
                 function avatarPathFor(url) {
-                    return url.indexOf("mxc://") === 0 ? matrixApi.localMediaUrl(url) : "";
+                    return url.indexOf("mxc://") === 0 ? matrixApi.listPicture(url) : "";
                 }
                 
                 // Our own picture and address, above the list

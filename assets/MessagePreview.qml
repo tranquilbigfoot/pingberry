@@ -12,7 +12,7 @@ Container {
     property bool nativeStyle: true
     property bool dark: false
     property bool compact: false
-    property string art: ""             // the folder with the images of the theme
+    property string art: "asset:///images/themes/blue/" // the folder with the images of the theme
     property real paneWidth: 720
     property variant emojiBase
     property variant ownMetaColor

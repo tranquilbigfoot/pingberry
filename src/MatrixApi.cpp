@@ -739,6 +739,11 @@ void MatrixApi::restoreSession()
     mBlocked = mDb.loadBlocked().toSet();
     mDirectRooms = mDb.loadSyncState("direct_rooms").split('\n', QString::SkipEmptyParts).toSet();
     mDirectRoomsKnown = mDb.loadSyncState("direct_loaded") == "1";
+    const qint64 yesterday = QDateTime::currentMSecsSinceEpoch() - 24 * 3600 * 1000LL;
+    foreach (const QString &line, mDb.loadSyncState("missing_pictures").split('\n', QString::SkipEmptyParts)) {
+        qint64 asked = line.section(' ', 0, 0).toLongLong();
+        if (asked > yesterday) mMissingPictures[line.section(' ', 1)] = asked;
+    }
     QStringList encryptedRooms = mDb.loadEncryptedRooms();
     foreach (const QString &roomId, encryptedRooms)
         mEncryptedRooms.insert(roomId);
@@ -2169,6 +2174,9 @@ void MatrixApi::resetState()
     mAvatarQueue.clear();
     mAvatarLookupActive = false;
     mMediaDownloads.clear();
+    mListPictures.clear();
+    mListPicturesAsked.clear();
+    mMissingPictures.clear();
     mMediaWorker.cancel();
     mShownAsTheyAre.clear();
     mPreviewUploads.clear();
@@ -4652,6 +4660,38 @@ QString MatrixApi::localMediaUrl(const QString &mxcUrl)
     return downloadMedia(mxcUrl, QVariantMap());
 }
 
+QString MatrixApi::listPicture(const QString &mxcUrl)
+{
+    if (!mxcUrl.startsWith("mxc://")) return QString();
+    QString path = mediaCachePath(mxcUrl);
+    if (QFile::exists(path)) return "file://" + path;
+    if (mMissingPictures.contains(mxcUrl) || mListPictures.contains(mxcUrl)) return QString();
+    // One by one, as each takes some time to start, and the screen would stand still
+    if (mListPictures.isEmpty()) QTimer::singleShot(0, this, SLOT(loadNextListPicture()));
+    mListPictures << mxcUrl;
+    return QString();
+}
+
+void MatrixApi::loadNextListPicture()
+{
+    if (mListPictures.isEmpty() || mAccessToken.isEmpty()) return;
+    QString mxcUrl = mListPictures.takeFirst();
+    mListPicturesAsked.insert(mxcUrl);
+    downloadMedia(mxcUrl, QVariantMap());
+    if (!mListPictures.isEmpty()) QTimer::singleShot(0, this, SLOT(loadNextListPicture()));
+}
+
+// Each line has the time and the address
+void MatrixApi::saveMissingPictures()
+{
+    if (mAccessToken.isEmpty()) return;
+    QStringList lines;
+    foreach (const QString &url, mMissingPictures.keys())
+        lines << QString::number(mMissingPictures[url]) + " " + url;
+    if (mDb.loadSyncState("missing_pictures") != lines.join("\n"))
+        mDb.saveSyncState("missing_pictures", lines.join("\n"));
+}
+
 QString MatrixApi::roundFace(const QString &mxcUrl)
 {
     return madeFrom(mxcUrl, MediaJob::Round, "_round.png", 0);
@@ -4684,7 +4724,7 @@ void MatrixApi::onMediaWorkDone(int kind, const QString &mxcUrl, const QString &
     if (kind == MediaJob::Save) {
         mMediaDownloads.remove(mxcUrl);
         if (ok) {
-            log("Media cached in " + QString::number(ms) + " ms: " + target);
+            log("Media cached in " + QString::number(ms) + " ms, " + QString::number(QFileInfo(target).size() / 1024) + " KB: " + target);
             emit mediaDownloaded(mxcUrl, "file://" + target);
         } else {
             log("Could not decrypt or save media: " + mxcUrl);
@@ -4825,6 +4865,11 @@ void MatrixApi::onMediaDownloadReply()
         int status = reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
         log("Media download failed [" + QString::number(status) + "]: " +
             reply->url().toString());
+        if (status == 404 && mListPicturesAsked.contains(mxcUrl)) {
+            if (mMissingPictures.isEmpty() || !mMissingPictures.contains(mxcUrl))
+                QTimer::singleShot(1000, this, SLOT(saveMissingPictures()));
+            mMissingPictures[mxcUrl] = QDateTime::currentMSecsSinceEpoch();
+        }
         mMediaDownloads.remove(mxcUrl);
         failMedia(mxcUrl);
         return;
@@ -10194,7 +10239,10 @@ void MatrixApi::uploadFile(const QString &roomId, const QString &filePath, const
         }
         iv.append(QByteArray(8, 0)); // the counter half starts at zero
         QByteArray ciphertext;
-        aes256CtrCrypt(key, iv, fileData, ciphertext);
+        if (!aes256CtrCrypt(key, iv, fileData, ciphertext)) {
+            failUpload(roomId, txnId, tr("Could not encrypt the attachment, so it was not sent."));
+            return;
+        }
         uploadData = ciphertext;
 
         // Stash key/iv on the reply so onUploadReply can build the file object
@@ -10316,7 +10364,10 @@ void MatrixApi::sendVoiceMessage(const QString &roomId, const QString &filePath,
         }
         iv.append(QByteArray(8, 0)); // the counter half starts at zero
         QByteArray ciphertext;
-        aes256CtrCrypt(key, iv, fileData, ciphertext);
+        if (!aes256CtrCrypt(key, iv, fileData, ciphertext)) {
+            failUpload(roomId, txnId, tr("Could not encrypt the attachment, so it was not sent."));
+            return;
+        }
         uploadData = ciphertext;
 
         QString endpoint = "/_matrix/media/v3/upload?filename=" + voiceName + ".encrypted";

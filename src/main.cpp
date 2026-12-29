@@ -12,6 +12,7 @@
 #include <QSslCertificate>
 #include <QSslConfiguration>
 #include <QSslSocket>
+#include "KeyStore.hpp"
 #include "LogFile.hpp"
 #include "MatrixClient.hpp"
 #include "Driver.hpp" // empty in builds for the phone
@@ -72,6 +73,7 @@ Q_DECL_EXPORT int main(int argc, char **argv)
     LogFile::start(bb::PackageInfo().version());
     LogFile::write("---- Pingberry " + bb::PackageInfo().version() + " started");
 
+    KeyStore::prepare(); // while everything else starts
     setUpCertificateChecking();
 
     // Source strings in C++ tr() calls are UTF-8

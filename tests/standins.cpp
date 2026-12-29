@@ -6,6 +6,7 @@
 
 static QMap<int, QByteArray> sKeys;
 
+void KeyStore::prepare()                 {}
 QByteArray KeyStore::key(int account)    { return sKeys.value(account); }
 bool KeyStore::exists(int account)       { return sKeys.contains(account); }
 QByteArray KeyStore::create(int account) { return sKeys[account] = QByteArray(32, char('a' + account)); }

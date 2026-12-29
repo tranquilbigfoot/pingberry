@@ -499,6 +499,35 @@ private slots:
         QVERIFY(api->isDirectMessage(PLAIN) && !api->isDirectMessage(OTHER));
     }
 
+    // Pictures of the list that the server has lost are not asked for at every start
+    void missingPictures()
+    {
+        const QString gone = "mxc://x/gone", there = "mxc://x/there";
+        fault("download/x/gone", "status", 100, ",\"status\":404");
+        QSignalSpy arrived(api, SIGNAL(mediaDownloaded(QString,QString)));
+        QCOMPARE(api->listPicture(gone), QString());
+        api->listPicture(gone);
+        api->listPicture(there);
+        QCOMPARE(times("download/x/").size(), 0); // not while the list is being made
+        WAIT(arrived.size() == 1 && times("download/x/gone").size() == 1, 5000);
+        QVERIFY(api->listPicture(there).startsWith("file://"));
+        QTest::qWait(1500);
+        api->listPicture(gone);
+        restart();
+        api->listPicture(gone);
+        QTest::qWait(500);
+        QCOMPARE(times("download/x/gone").size(), 1);
+        api->localMediaUrl(gone); // when someone opens it, it is tried
+        WAIT(times("download/x/gone").size() == 2, 5000);
+        // A server that has a problem now may have it later
+        fault("download/x/busy", "status", 1, ",\"status\":500");
+        api->listPicture("mxc://x/busy");
+        WAIT(times("download/x/busy").size() == 1, 5000);
+        QTest::qWait(300);
+        api->listPicture("mxc://x/busy");
+        WAIT(times("download/x/busy").size() == 2, 5000);
+    }
+
     // Older builds called groups after the first who joined. That is put right at the next start.
     void wrongNames()
     {
@@ -730,6 +759,12 @@ private slots:
 
     void encryptedDownload()
     {
+        // From NIST SP 800-38A, F.5.5, where the counter also carries over
+        QByteArray locked, plain = QByteArray::fromHex("6bc1bee22e409f96e93d7e117393172aae2d8a571e03ac9c9eb76fac45af8e51");
+        QVERIFY(MediaFile::aes256CtrCrypt(QByteArray::fromHex("603deb1015ca71be2b73aef0857d77811f352c073b6108d72d9810a30914dff4"),
+                                          QByteArray::fromHex("f0f1f2f3f4f5f6f7f8f9fafbfcfdfeff"), plain, locked));
+        QCOMPARE(locked.toHex(), QByteArray("601ec313775789a5b7a7f504bbf3d228f443e3ca4d62b59aca84e990cacaf5c5"));
+        QVERIFY(!MediaFile::aes256CtrCrypt(QByteArray("short"), QByteArray(16, 'i'), plain, locked));
         QByteArray key(32, 'k'), iv(16, 'i'), secret, text(100001, 't');
         MediaFile::aes256CtrCrypt(key, iv, text, secret);
         QVariantMap file, jwk, hashes;
