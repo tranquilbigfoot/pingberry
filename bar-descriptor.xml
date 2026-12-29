@@ -72,7 +72,7 @@
 
     <!-- Fourth digit segment of the package version. First three segments are taken from the
          <versionNumber> element.  Must be an integer from 0 to 2^16-1 -->
-    <buildId>256</buildId>
+    <buildId>257</buildId>
 
     <!-- A string value (such as "v1", "2.5", or "Alpha 1") that represents the version of the application, as it should be shown to users. Optional. -->
     <!-- <versionLabel></versionLabel> -->
@@ -100,12 +100,28 @@
         <systemChrome>none</systemChrome>
     </initialWindow>
 
+    <!-- Shown until the app is there. Made by branding/make-splash.sh -->
+    <splashScreens>
+        <image>splash-720x720.png</image>
+        <image>splash-1440x1440.png</image>
+        <image>splash-720x1280.png</image>
+        <image>splash-1280x720.png</image>
+        <image>splash-768x1280.png</image>
+        <image>splash-1280x768.png</image>
+    </splashScreens>
+
     <!--  The icon for the application, which should be 114x114. -->
     <icon>
         <image>icon.png</image>
     </icon>
 
     <asset path="icon.png">icon.png</asset>
+    <asset path="branding/splash/splash-720x720.png">splash-720x720.png</asset>
+    <asset path="branding/splash/splash-1440x1440.png">splash-1440x1440.png</asset>
+    <asset path="branding/splash/splash-720x1280.png">splash-720x1280.png</asset>
+    <asset path="branding/splash/splash-1280x720.png">splash-1280x720.png</asset>
+    <asset path="branding/splash/splash-768x1280.png">splash-768x1280.png</asset>
+    <asset path="branding/splash/splash-1280x768.png">splash-1280x768.png</asset>
     <asset path="assets">assets</asset>
     <!-- Icons that the Hub loads itself -->
     <asset path="hub" public="true">hub</asset>

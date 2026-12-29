@@ -232,6 +232,7 @@ The demo account is `matrixApi.login('http://192.168.80.1:8009', '@2c4e19f0:ping
 | `src/HubTab`, `src/Notifier` | The Hub and notifications |
 | `src/OtherAccounts` | Receiving for the accounts that are not in use |
 | `branding/make-welcome.js` | The pictures of the welcome pages |
+| `branding/make-splash.sh` | The picture shown while the app starts |
 | `tests/` | Tests of the core, for `tools/test-linux.sh`. In `tests/room/`, those of calls through a server |
 | `tools/` | Scripts for the emoji font, for checking the QML, for the simulator and for extracting translations |
 | `translations/` | The `.ts` files per language and the Makefile that compiles them into `assets/translations/` |
