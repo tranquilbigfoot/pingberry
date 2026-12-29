@@ -94,14 +94,7 @@ You need a phone with BlackBerry 10.3.1 or later. It was tried on a Q20 (Classic
 3. Open Pingberry, and log in with a Matrix account that has a password. If someone gave you an invite code, you can get a Pingberry PIN instead: the PIN of your phone becomes your address on pingberry.online.
 4. For your older encrypted messages, enter your recovery key or compare emoji with another device.
 
-Good to know:
-
-- **After the phone was restarted**, messages only arrive once the app was opened. While it is closed, a call only shows in the Hub, and the phone doesn't ring.
-- Messages are stored on the phone without encryption. Protect the phone with a password.
-- Servers that only allow logging in through a browser don't work yet.
-- Calls are with one person, in the older way of Matrix. The other device can see your internet address during a call.
-- Nobody independent has reviewed the security of this app.
-- Found a security problem? Please report it privately, with "Report a vulnerability" on this project's Security page on GitHub, and not as a public issue.
+Before you start, read [Good to know](GOOD-TO-KNOW.md): what doesn't work yet, what is stored on the phone, and how to report a security problem.
 
 ## Building
 
@@ -287,3 +280,7 @@ Copyright (C) 2026 Bigfoot Creations. Pingberry is free software under the GNU G
 ### Parts made by others
 
 libolm (Apache 2.0), h264swdec from Android (Apache 2.0), libvpx (BSD), Opus, Ogg and opusfile (BSD), Noto Color Emoji (SIL Open Font License 1.1), Twemoji (CC BY 4.0; for both see `assets/emoji/LICENSE.txt`), Mozilla's root certificates (MPL 2.0).
+
+## Thanks
+
+To [JBraddockm](https://github.com/JBraddockm), the maker of [Trellis](https://github.com/JBraddockm/trellis), which brings TLS 1.3 to BlackBerry 10. On a phone where Trellis is active, Pingberry's connections use it too.
