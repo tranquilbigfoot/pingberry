@@ -10,6 +10,7 @@
 #include "Call.hpp"
 #include "KeyStore.hpp"
 #include "LogFile.hpp"
+#include "ServiceLink.hpp"
 #include "NetworkWatch.hpp"
 #include "Notifier.hpp"
 #include "HubTab.hpp"
@@ -92,7 +93,11 @@ MatrixClient::MatrixClient(QObject *parent)
     mHub = new HubConnection(this);
     connect(mHub, SIGNAL(ready()), mNotifier, SLOT(useOwnHubTab()));
     connect(mHub, SIGNAL(message(QString)), mApi, SLOT(addToLog(QString)));
+    connect(mHub->worker(), SIGNAL(alertFailed(QVariantMap)), this, SLOT(onHubAlertFailed(QVariantMap)));
+    mApi->addToLog(mNotifier->settings());
     mHubTab = new HubTab(mApi, mHub, this);
+    mService = new ServiceLink(this);
+    connect(mService, SIGNAL(message(QString)), mApi, SLOT(addToLog(QString)));
     mOthers = new OtherAccounts(mApi, mHub, this);
     connect(mOthers, SIGNAL(messagesArrived(int,QString,QString,QString)),
             this, SLOT(onOtherMessagesArrived(int,QString,QString,QString)));
@@ -225,6 +230,7 @@ void MatrixClient::saveLog()
     if (log.isEmpty()) log = mApi->debugLog().toUtf8();
     QByteArray text = "Pingberry " + bb::PackageInfo().version().toUtf8() + "\n\n" +
                       KeyStore::history().join("\n").toUtf8() + "\n\n" + log;
+    text += "\n\n==== While the app was closed\n\n" + LogFile::readOther("pingberry-service.log");
     QString folder("/accounts/1000/shared/downloads/Pingberry");
     QDir().mkpath(folder);
     QFile file(folder + "/pingberry-log.txt");
@@ -332,6 +338,18 @@ QVariantList MatrixClient::licenseText() const
     return paragraphs;
 }
 
+bool MatrixClient::whenClosed() const
+{
+    return ServiceLink::enabled();
+}
+
+void MatrixClient::setWhenClosed(bool on)
+{
+    if (on == whenClosed()) return;
+    mService->setEnabled(on);
+    emit whenClosedChanged();
+}
+
 bool MatrixClient::allActive() const
 {
     return OtherAccounts::enabled();
@@ -351,12 +369,23 @@ int MatrixClient::unreadIn(int account) const
 
 void MatrixClient::onMessagesArrived(const QString &roomId, const QString &title, const QString &text)
 {
+    // The Hub does it if it can, as the LED doesn't blink for what Notifier sends
+    if (!mNotifier->inBackground()) return;
+    mApi->addToLog(mNotifier->settings());
+    if (mHubTab->alert(roomId)) return;
     mNotifier->show(mApi->accountNumber(), roomId, title, text, false);
+}
+
+void MatrixClient::onHubAlertFailed(const QVariantMap &item)
+{
+    mNotifier->show(item["account"].toInt(), item["roomId"].toString(), item["name"].toString(),
+                    item["text"].toString(), true);
 }
 
 void MatrixClient::onOtherMessagesArrived(int account, const QString &roomId, const QString &title,
                                           const QString &text)
 {
+    if (mOthers->alertInHub(account, roomId)) return;
     // Say for whom it is, as "Anna (to ben)"
     QString name = Pin::shownName(AccountFiles(account).userId());
     mNotifier->show(account, roomId, title + " (to " + name + ")", text, true);
@@ -627,7 +656,7 @@ void MatrixClient::onCoverMediaDownloaded()
 
 QString MatrixClient::hubStatus() const
 {
-    return mHub->status();
+    return mHub->status() + "\n\nWhile the app is closed\n" + mService->status();
 }
 
 QString MatrixClient::takeRequestedRoom()

@@ -11,6 +11,7 @@
 #include <QTimer>
 #include <bb/device/VibrationController>
 #include <bb/multimedia/MediaPlayer>
+#include <bb/platform/NotificationApplicationSettings>
 #include <audio/audio_manager_routing.h>
 
 class Notifier : public QObject
@@ -22,6 +23,8 @@ public:
 
     // Minimised, covered, or the screen is off
     bool inBackground() const { return mAsleep || !mFullscreen; }
+    // How the phone is set for this app, for the log
+    QString settings() const;
 
 public slots:
     // account is its number, and always if it should also be shown while the app is
@@ -59,6 +62,7 @@ private:
     unsigned int callSoundHandle(unsigned int &handle, bool loud);
     void letGo(bb::multimedia::MediaPlayer *&player, unsigned int &handle);
 
+    bb::platform::NotificationApplicationSettings mSettings; // kept, as it may know them later
     bb::device::VibrationController mVibration;
     QTime mLastBuzz;
     int mBuzzes;            // still to come

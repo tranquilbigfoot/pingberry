@@ -50,11 +50,9 @@ Ideas for Pingberry. The order within a part is a suggestion, not a promise. Siz
 
 ## Project
 
-- **Remove leftovers** of the old `MatrixClientService` from the debug parts of `bar-descriptor.xml`.
 - **Split up `main.qml` and `MatrixApi.cpp`.** They have about 9,800 and 10,000 lines, which makes changes slower and riskier.
 
 ## Tried, and why not
 
-- **Messages while the app is closed.** A background program worked (commit `f42ddd1`), but its notifications only arrived while the app was minimised.
 - **An entry in the phone's Settings, Accounts.** The phone doesn't show ours.
 - **Changing the color of the app's icon.** BB10 sets it when the app is installed.

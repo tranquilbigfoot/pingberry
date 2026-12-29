@@ -1171,6 +1171,28 @@ static const SSL_METHOD *newestDtls()
 #endif
 }
 
+// With Trellis, the phone's OpenSSL is 1.1.1. What the SDK's headers do themselves by looking into
+// a certificate would crash there, and the options have a function.
+static ASN1_TIME *validity(X509 *cert, bool end)
+{
+#if !defined(_WIN32) && OPENSSL_VERSION_NUMBER < 0x10100000L
+    typedef ASN1_TIME *(*Get)(const X509 *);
+    Get get = reinterpret_cast<Get>(dlsym(RTLD_DEFAULT, end ? "X509_getm_notAfter" : "X509_getm_notBefore"));
+    if (get) return get(cert);
+#endif
+    return end ? X509_get_notAfter(cert) : X509_get_notBefore(cert);
+}
+
+static void setOptions(SSL_CTX *context, unsigned long options)
+{
+#if !defined(_WIN32) && OPENSSL_VERSION_NUMBER < 0x10100000L
+    typedef unsigned long (*Set)(SSL_CTX *, unsigned long);
+    Set set = reinterpret_cast<Set>(dlsym(RTLD_DEFAULT, "SSL_CTX_set_options"));
+    if (set) { set(context, options); return; }
+#endif
+    SSL_CTX_set_options(context, options);
+}
+
 bool CallLink::prepareHandshake()
 {
     mContext = SSL_CTX_new(newestDtls());
@@ -1186,8 +1208,8 @@ bool CallLink::prepareHandshake()
     if (ok) {
         X509_set_version(cert, 2);
         ASN1_INTEGER_set(X509_get_serialNumber(cert), 1);
-        X509_gmtime_adj(X509_get_notBefore(cert), -86400);
-        X509_gmtime_adj(X509_get_notAfter(cert), 30 * 86400);
+        X509_gmtime_adj(validity(cert, false), -86400);
+        X509_gmtime_adj(validity(cert, true), 30 * 86400);
         X509_set_pubkey(cert, key);
         X509_NAME *name = const_cast<X509_NAME *>(X509_get_subject_name(cert)); // newer ones say const
         X509_NAME_add_entry_by_txt(name, "CN", MBSTRING_ASC, reinterpret_cast<const Byte *>("call"), -1, -1, 0);
@@ -1198,7 +1220,7 @@ bool CallLink::prepareHandshake()
     }
     if (ok) {
         SSL_CTX_set_tmp_ecdh(mContext, ec);
-        SSL_CTX_set_options(mContext, SSL_OP_SINGLE_ECDH_USE | SSL_OP_NO_QUERY_MTU | SSL_OP_NO_TICKET);
+        setOptions(mContext, SSL_OP_SINGLE_ECDH_USE | SSL_OP_NO_QUERY_MTU | SSL_OP_NO_TICKET);
         SSL_CTX_set_read_ahead(mContext, 1);
         SSL_CTX_set_verify(mContext, SSL_VERIFY_PEER | SSL_VERIFY_FAIL_IF_NO_PEER_CERT, acceptAny);
         ok = SSL_CTX_set_cipher_list(mContext, "ECDHE+AESGCM:ECDHE+AES:!aNULL:!eNULL") == 1 &&

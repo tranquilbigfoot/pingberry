@@ -14,10 +14,13 @@ public:
     // After the Application was created, which has a message handler of its own
     // The log only has runs of one build: with another version than last time, it starts
     // anew. The same version installed again goes on with it.
-    static void start(const QString &version);
+    // The background program has one of its own, with another name.
+    static void start(const QString &version, const QString &name = "pingberry.log");
     static void write(const QString &line);
     // Everything there is, the oldest first
     static QByteArray read();
+    // That of the other program
+    static QByteArray readOther(const QString &name);
     static void clear();
 };
 

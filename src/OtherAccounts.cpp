@@ -102,6 +102,11 @@ void OtherAccounts::close(int number)
     mCurrent->addToLog("Closed account " + QString::number(number));
 }
 
+bool OtherAccounts::alertInHub(int number, const QString &roomId)
+{
+    return mOpen.contains(number) && mOpen[number].hubTab->alert(roomId);
+}
+
 int OtherAccounts::unread(int number) const
 {
     if (!mOpen.contains(number)) return 0;

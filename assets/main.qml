@@ -56,12 +56,45 @@ TabbedPane {
     property variant emojiStyle: googleEmoji.style
     property variant twemoji: null
 
+    // Pages that are rarely opened are only made then, as each one makes the start of the app
+    // slower. What is in them can't be reached from outside, only the functions of their box.
+    property variant welcomeBox: null
+    property variant licenseBox: null
+    property variant hubStatusBox: null
+    property variant debugBox: null
+    property variant themeBox: null
+    property variant recoveryBox: null
+    property variant newKeyBox: null
+    property variant signUpBox: null
+    property variant newChatBox: null
+    property variant newRoomBox: null
+    property variant browseBox: null
+    property variant messageSearchBox: null
+    property variant detailsBox: null   // and the members
+
+    function openPage(name, definition) { pageBox(name, definition).open(); }
+
+    function pageBox(name, definition) {
+        var property = name + "Box";
+        if (!rootPane[property]) {
+            var started = Date.now();
+            var box = definition.createObject();
+            pageBoxes.add(box); // something has to own it
+            rootPane[property] = box;
+            matrixApi.addToLog("Timing: page " + name + " made in " + (Date.now() - started) + " ms");
+        }
+        return rootPane[property];
+    }
+
+    // The chat whose details were opened last
+    function detailsRoom() { return detailsBox ? detailsBox.roomId : ""; }
+
     function showEmojiFont() {
         var font = chatBackground.emojiFont;
         if (font === "twemoji") {
             if (!twemoji) {
                 var second = twemojiDef.createObject();
-                emojiFonts.add(second); // something has to own it
+                pageBoxes.add(second); // something has to own it
                 twemoji = second;
             }
             emojiStyle = twemoji.style;
@@ -304,6 +337,8 @@ TabbedPane {
 
     onCreationCompleted: {
         console.log("QML: rootPane.onCreationCompleted hasSavedSession=" + matrixApi.hasSavedSession);
+        chatBackground.emojiFontChanged.connect(showEmojiFont);
+        showEmojiFont();
         matrixApi.roomsReceived.connect(function(rooms) {
             console.log("QML: roomsReceived count=" + rooms.length);
             if (rootPane.isNewLogin) {
@@ -316,13 +351,13 @@ TabbedPane {
                 rootPane.pushRoomList(rooms);
             }
             // Also after a start, if the app was closed on the way
-            if (matrixApi.recoveryPending) newKeyPage.show();
+            if (matrixApi.recoveryPending) openPage("newKey", newKeyDef);
         });
         
         matrixApi.loggedInChanged.connect(function() {
             if (matrixApi.loggedIn) {
                 loginSheet.close();
-                signUpSheet.close();
+                if (signUpBox) signUpBox.close();
                 pinSheet.close();
                 startSheet.close();
             }
@@ -351,7 +386,7 @@ TabbedPane {
             readersSheet.close();
             statusSheet.close();
             personPage.waiting = false;
-            newKeySheet.close();
+            if (newKeyBox) newKeyBox.close();
             rootPane.isNewLogin = false;
             rootPane.spaceId = "";
             clearPane(dmPane);
@@ -409,10 +444,9 @@ TabbedPane {
         });
 
         matrixApi.roomLeft.connect(function(roomId) {
-            if (roomId === detailsPage.roomId) {
-                membersSheet.close();
-                searchSheet.close();
-                detailsSheet.close();
+            if (roomId === detailsRoom()) {
+                if (messageSearchBox) messageSearchBox.close();
+                detailsBox.close();
             }
             if (roomId === pinsPage.roomId) pinsSheet.close();
             if (roomId === readersPage.roomId) readersSheet.close();
@@ -430,7 +464,7 @@ TabbedPane {
         matrixApi.blockedChanged.connect(function() {
             blockedPage.fill();
             contactsPage.fill();
-            detailsPage.blocked = matrixApi.isBlocked(detailsPage.partnerId);
+            if (detailsBox) detailsBox.showBlocked();
             personPage.blocked = matrixApi.isBlocked(personPage.userId);
         });
         matrixApi.memberNameChanged.connect(function(roomId, userId) {
@@ -451,29 +485,22 @@ TabbedPane {
         });
 
         matrixApi.newChatReady.connect(function(roomId) {
-            newChatPage.busy = false;
-            newChatSheet.close();
-            newRoomPage.busy = false;
-            newRoomSheet.close();
-            browsePage.joining = false;
-            browseSheet.close();
+            if (newChatBox) newChatBox.done();
+            if (newRoomBox) newRoomBox.done();
+            if (browseBox) browseBox.done();
             personPage.waiting = false;
             replacedDialog.waiting = false;
             personSheet.close();
             readersSheet.close();
-            membersSheet.close();
-            detailsSheet.close();
+            if (detailsBox) detailsBox.close();
             rootPane.goToRoom(roomId);
         });
         // A notification was tapped
         accountService.roomRequested.connect(rootPane.openRequestedRoom);
         matrixApi.newChatFailed.connect(function(message) {
-            newChatPage.busy = false;
-            newChatStatus.text = message;
-            newRoomPage.busy = false;
-            newRoomStatus.text = message;
-            browsePage.joining = false;
-            browseStatus.text = message;
+            if (newChatBox) newChatBox.failed(message);
+            if (newRoomBox) newRoomBox.failed(message);
+            if (browseBox) browseBox.failed(message);
             if (personPage.waiting || replacedDialog.waiting) {
                 personPage.waiting = false;
                 replacedDialog.waiting = false;
@@ -482,52 +509,39 @@ TabbedPane {
             }
         });
         matrixApi.roomDetailsLoaded.connect(function(roomId, details) {
-            if (roomId === detailsPage.roomId) detailsPage.fill(details);
+            if (roomId === detailsRoom()) detailsBox.fill(details);
         });
-        matrixApi.notificationsChanged.connect(function(roomId) { detailsPage.showMode(); });
+        matrixApi.notificationsChanged.connect(function(roomId) { if (detailsBox) detailsBox.showMode(); });
         matrixApi.pinsChanged.connect(function(roomId) { pinsPage.refresh(roomId); });
         matrixApi.messageLoaded.connect(function(roomId, eventId) { pinsPage.refresh(roomId); });
         matrixApi.messageChanged.connect(function(roomId, eventId) { pinsPage.refresh(roomId); });
         matrixApi.searchExtended.connect(function(roomId, more, since, problem) {
-            if (roomId === searchPage.roomId) searchPage.extended(more, since, problem);
+            if (messageSearchBox && roomId === messageSearchBox.roomId) messageSearchBox.extended(more, since, problem);
         });
         matrixApi.invited.connect(function(roomId, userId) {
             sendFailedToast.body = qsTr("Invited %1.").arg(userId);
             sendFailedToast.show();
-            if (roomId === detailsPage.roomId) matrixApi.loadRoomDetails(roomId);
+            if (roomId === detailsRoom()) matrixApi.loadRoomDetails(roomId);
         });
         matrixApi.spaceBrowsed.connect(function(rooms, message) {
-            browsePage.loading = false;
-            browseStatus.text = message;
-            browseModel.clear();
-            for (var i = 0; i < rooms.length; i++) browseModel.append(rooms[i]);
+            if (browseBox) browseBox.fill(rooms, message);
         });
-        matrixApi.signUpFailed.connect(function(message) { signUpPage.problem = message; });
+        matrixApi.signUpFailed.connect(function(message) { if (signUpBox) signUpBox.failed(message); });
         matrixApi.recoveryCreated.connect(function() {
             // Asked for here, as a start of the app loads the key without telling the pages
-            newKeyPage.key = matrixApi.recoveryKey;
-            newKeyPage.state = "ready";
+            if (newKeyBox) newKeyBox.ready(matrixApi.recoveryKey);
         });
         matrixApi.recoveryFailed.connect(function(message) {
-            newKeyPage.problem = message;
-            newKeyPage.state = "failed";
+            if (newKeyBox) newKeyBox.failed(message);
         });
         matrixApi.signUpChecked.connect(function(state) { pinPage.signUp = state; });
-        matrixApi.personFound.connect(function(userId, name) { newRoomPage.found(userId, name); });
+        matrixApi.personFound.connect(function(userId, name) { if (newRoomBox) newRoomBox.personFound(userId, name); });
         matrixApi.personNotFound.connect(function(message) {
-            newRoomPage.looking = false;
-            newRoomStatus.text = message;
+            if (newRoomBox) newRoomBox.notFound(message);
         });
         matrixApi.searchFinished.connect(function(results, message) {
-            if (newRoomPage.looking) {
-                newRoomPage.looking = false;
-                newRoomStatus.text = message;
-                newRoomPage.showResults(results);
-                return;
-            }
-            newChatPage.busy = false;
-            newChatStatus.text = message;
-            newChatPage.showResults(results);
+            if (newRoomBox && newRoomBox.looking) newRoomBox.found(results, message);
+            else if (newChatBox) newChatBox.found(results, message);
         });
 
         matrixApi.mediaDownloaded.connect(rootPane.matrixApiMediaDownloaded);
@@ -556,12 +570,8 @@ TabbedPane {
         });
 
         matrixApi.keyRestoreFinished.connect(function(success, message) {
-            recoveryPage.busy = false;
-            if (!success) {
-                recoveryStatus.text = message;
-                return;
-            }
-            recoverySheet.close();
+            if (recoveryBox) recoveryBox.finished(success ? "" : message);
+            if (!success) return;
             if (dmPane.top.objectName === "encryptionSetupPage") {
                 rootPane.pushRoomList(dmPane.top.rooms);
             }
@@ -607,7 +617,7 @@ TabbedPane {
         var started = Date.now();
         if (matrixApi.hasSavedSession) {
             loginSheet.close();
-            signUpSheet.close();
+            if (signUpBox) signUpBox.close();
             pinSheet.close();
             startSheet.close();
             var closed = Date.now();
@@ -619,7 +629,7 @@ TabbedPane {
             var others = matrixApi.accounts().length > 0;
             startPage.others = others;
             // The start page follows when the welcome pages are closed
-            if (!others && !accountService.welcomeSeen()) welcomeSheet.open();
+            if (!others && !accountService.welcomeSeen()) openPage("welcome", welcomeDef);
             else startSheet.open();
         }
         fillAccounts();
@@ -1360,6 +1370,11 @@ TabbedPane {
                 }
                 // A list, as the trackpad only moves between things that it can select
                 Container {
+                    // Nothing to see. This page always exists, so it can own others, see openPage()
+                    Container {
+                        id: pageBoxes
+                        visible: false
+                    }
                     ListView {
                         property string userId: matrixApi.userId
                         property string backupStatus: matrixApi.backupStatus
@@ -1425,7 +1440,7 @@ TabbedPane {
                             if (key === "profile") profileSheet.open();
                             else if (key === "accounts") rootPane.openAccounts();
                             else if (key === "chats") rootPane.openSettings(chatSettingsPageDef);
-                            else if (key === "theme") backgroundSheet.open();
+                            else if (key === "theme") rootPane.openPage("theme", themeDef);
                             else if (key === "security") rootPane.openSettings(securityPageDef);
                             else if (key === "storage") rootPane.openSettings(storagePageDef);
                             else if (key === "about") rootPane.openSettings(aboutPageDef);
@@ -1485,6 +1500,22 @@ TabbedPane {
                                 checked: accountService.allActive
                                 verticalAlignment: VerticalAlignment.Center
                                 onCheckedChanged: { accountService.allActive = checked; }
+                            }
+                        }
+                        Container {
+                            horizontalAlignment: HorizontalAlignment.Fill
+                            layout: StackLayout { orientation: LayoutOrientation.LeftToRight }
+                            topMargin: 20; bottomMargin: 20
+                            Label {
+                                text: qsTr("Receive messages while Pingberry is closed. Uses more battery and data.")
+                                multiline: true
+                                verticalAlignment: VerticalAlignment.Center
+                                layoutProperties: StackLayoutProperties { spaceQuota: 1 }
+                            }
+                            ToggleButton {
+                                checked: accountService.whenClosed
+                                verticalAlignment: VerticalAlignment.Center
+                                onCheckedChanged: { accountService.whenClosed = checked; }
                             }
                         }
                         Button {
@@ -1716,7 +1747,7 @@ TabbedPane {
                         Button {
                             text: qsTr("Restore encrypted messages")
                             horizontalAlignment: HorizontalAlignment.Fill
-                            onClicked: { recoverySheet.open(); }
+                            onClicked: { rootPane.openPage("recovery", recoveryDef); }
                         }
 
                         Label {
@@ -1862,31 +1893,28 @@ TabbedPane {
                             text: qsTr("Welcome pages")
                             horizontalAlignment: HorizontalAlignment.Fill
                             bottomMargin: 40
-                            onClicked: { welcomeSheet.open(); }
+                            onClicked: { rootPane.openPage("welcome", welcomeDef); }
                         }
 
                         Button {
                             text: qsTr("Licenses")
                             horizontalAlignment: HorizontalAlignment.Fill
                             bottomMargin: 40
-                            onClicked: { licenseSheet.open(); }
+                            onClicked: { rootPane.openPage("license", licenseDef); }
                         }
 
                         Button {
                             text: qsTr("Hub status")
                             horizontalAlignment: HorizontalAlignment.Fill
                             bottomMargin: 40
-                            onClicked: {
-                                hubStatusText.text = accountService.hubStatus();
-                                hubStatusSheet.open();
-                            }
+                            onClicked: { rootPane.openPage("hubStatus", hubStatusDef); }
                         }
 
                         Button {
                             text: qsTr("Debug log")
                             horizontalAlignment: HorizontalAlignment.Fill
                             bottomMargin: 40
-                            onClicked: { debugSheet.open(); }
+                            onClicked: { rootPane.openPage("debug", debugDef); }
                         }
 
                         Label {
@@ -2185,221 +2213,237 @@ TabbedPane {
             }
         },
         // A few pages about the app, before the first login. Also in Help and about.
-        Sheet {
-            id: welcomeSheet
-            peekEnabled: false // the pages are swiped sideways
-            onOpened: { welcomeNext.requestFocus(); }
-            onClosed: {
-                accountService.setWelcomeSeen();
-                welcomePage.show(0, ScrollAnimation.None);
-                if (!matrixApi.hasSavedSession) startSheet.open();
-            }
-            Page {
-                id: welcomePage
-                property int current: 0
-                property int count: 6
+        ComponentDefinition {
+            id: welcomeDef
+            Container {
+                function open() { welcomeSheet.open(); }
+                attachedObjects: [
+                    Sheet {
+                        id: welcomeSheet
+                        peekEnabled: false // the pages are swiped sideways
+                        onOpened: { welcomeNext.requestFocus(); }
+                        onClosed: {
+                            accountService.setWelcomeSeen();
+                            welcomePage.show(0, ScrollAnimation.None);
+                            if (!matrixApi.hasSavedSession) startSheet.open();
+                        }
+                        Page {
+                            id: welcomePage
+                            property int current: 0
+                            property int count: 6
 
-                function dots(number) {
-                    var text = "";
-                    for (var i = 0; i < number; i++) text += "\u25CF ";
-                    return text;
-                }
-
-                function show(index, animation) {
-                    current = index;
-                    welcomeList.scrollToItem([index], animation);
-                }
-
-                Container {
-                    horizontalAlignment: HorizontalAlignment.Fill
-                    verticalAlignment: VerticalAlignment.Fill
-                    layout: StackLayout {}
-
-                    ListView {
-                        id: welcomeList
-                        // Each page is as wide as the list, which is known once it is shown
-                        property real pageWidth: 0
-                        property real pageHeight: 0
-                        property bool compact: rootPane.compact
-                        property string accent: rootPane.accent
-                        horizontalAlignment: HorizontalAlignment.Fill
-                        layoutProperties: StackLayoutProperties { spaceQuota: 1 }
-                        layout: StackListLayout { orientation: LayoutOrientation.LeftToRight }
-                        flickMode: FlickMode.SingleItem
-                        snapMode: SnapMode.LeadingEdge
-                        scrollIndicatorMode: ScrollIndicatorMode.None
-                        dataModel: ArrayDataModel { id: welcomeModel }
-                        attachedObjects: [
-                            LayoutUpdateHandler {
-                                onLayoutFrameChanged: {
-                                    welcomeList.pageHeight = layoutFrame.height;
-                                    if (layoutFrame.width <= 0 || layoutFrame.width === welcomeList.pageWidth) return;
-                                    welcomeList.pageWidth = layoutFrame.width;
-                                    if (welcomeModel.size() === 0) welcomeList.fill();
-                                    else welcomePage.show(welcomePage.current, ScrollAnimation.None); // turned
-                                }
-                            },
-                            ListScrollStateHandler {
-                                // Only at rest, as two pages are visible on the way
-                                onScrollingChanged: {
-                                    if (scrolling) return;
-                                    if (atEnd) welcomePage.current = welcomePage.count - 1;
-                                    else if (firstVisibleItem.length > 0) welcomePage.current = firstVisibleItem[0];
-                                }
+                            function dots(number) {
+                                var text = "";
+                                for (var i = 0; i < number; i++) text += "\u25CF ";
+                                return text;
                             }
-                        ]
-                        function fill() {
-                            var pages = [
-                                { image: "logo", title: qsTr("Welcome to Pingberry"),
-                                  text: qsTr("Chat, call and share photos over Matrix, on your BlackBerry. Swipe, or tap Next, for a quick look around.") },
-                                { image: "welcome-account", title: qsTr("Your Matrix account"),
-                                  text: qsTr("Matrix is an open network with many servers, a bit like email. Use an account that you have, or get a Pingberry PIN: your phone's PIN becomes your address.") },
-                                { image: "welcome-lock", title: qsTr("Private chats"),
-                                  text: qsTr("Only the people in an encrypted chat can read it, not the servers. On this phone, messages are stored without encryption, so protect it with a password.") },
-                                { image: "welcome-looks", title: qsTr("Make it yours"),
-                                  text: qsTr("Choose cards or bubbles, colors, a background and emoji in Settings, Chat theme. And if someone needs a nudge, send a PING!!!") },
-                                { image: "welcome-video", title: qsTr("Voice and video calls"),
-                                  text: qsTr("Call from a chat with one person. When you answer, your camera is off at first. During a call, the other device can see your internet address.") },
-                                { image: "welcome-minimise", title: qsTr("Keep it minimised"),
-                                  text: qsTr("Messages and calls only arrive while Pingberry is open or minimised, so don't close it. These pages are also in Settings, Help and about.") }
-                            ];
-                            for (var i = 0; i < pages.length; i++) welcomeModel.append(pages[i]);
-                        }
-                        // A click of the trackpad, or a tap
-                        onTriggered: {
-                            var next = indexPath[0] + 1;
-                            if (next < welcomePage.count) welcomePage.show(next, ScrollAnimation.Smooth);
-                        }
-                        listItemComponents: [
-                            ListItemComponent {
-                                type: ""
+
+                            function show(index, animation) {
+                                current = index;
+                                welcomeList.scrollToItem([index], animation);
+                            }
+
+                            Container {
+                                horizontalAlignment: HorizontalAlignment.Fill
+                                verticalAlignment: VerticalAlignment.Fill
+                                layout: StackLayout {}
+
+                                ListView {
+                                    id: welcomeList
+                                    // Each page is as wide as the list, which is known once it is shown
+                                    property real pageWidth: 0
+                                    property real pageHeight: 0
+                                    property bool compact: rootPane.compact
+                                    property string accent: rootPane.accent
+                                    horizontalAlignment: HorizontalAlignment.Fill
+                                    layoutProperties: StackLayoutProperties { spaceQuota: 1 }
+                                    layout: StackListLayout { orientation: LayoutOrientation.LeftToRight }
+                                    flickMode: FlickMode.SingleItem
+                                    snapMode: SnapMode.LeadingEdge
+                                    scrollIndicatorMode: ScrollIndicatorMode.None
+                                    dataModel: ArrayDataModel { id: welcomeModel }
+                                    attachedObjects: [
+                                        LayoutUpdateHandler {
+                                            onLayoutFrameChanged: {
+                                                welcomeList.pageHeight = layoutFrame.height;
+                                                if (layoutFrame.width <= 0 || layoutFrame.width === welcomeList.pageWidth) return;
+                                                welcomeList.pageWidth = layoutFrame.width;
+                                                if (welcomeModel.size() === 0) welcomeList.fill();
+                                                else welcomePage.show(welcomePage.current, ScrollAnimation.None); // turned
+                                            }
+                                        },
+                                        ListScrollStateHandler {
+                                            // Only at rest, as two pages are visible on the way
+                                            onScrollingChanged: {
+                                                if (scrolling) return;
+                                                if (atEnd) welcomePage.current = welcomePage.count - 1;
+                                                else if (firstVisibleItem.length > 0) welcomePage.current = firstVisibleItem[0];
+                                            }
+                                        }
+                                    ]
+                                    function fill() {
+                                        var pages = [
+                                            { image: "logo", title: qsTr("Welcome to Pingberry"),
+                                              text: qsTr("Chat, call and share photos over Matrix, on your BlackBerry. Swipe, or tap Next, for a quick look around.") },
+                                            { image: "welcome-account", title: qsTr("Your Matrix account"),
+                                              text: qsTr("Matrix is an open network with many servers, a bit like email. Use an account that you have, or get a Pingberry PIN: your phone's PIN becomes your address.") },
+                                            { image: "welcome-lock", title: qsTr("Private chats"),
+                                              text: qsTr("Only the people in an encrypted chat can read it, not the servers. On this phone, messages are stored without encryption, so protect it with a password.") },
+                                            { image: "welcome-looks", title: qsTr("Make it yours"),
+                                              text: qsTr("Choose cards or bubbles, colors, a background and emoji in Settings, Chat theme. And if someone needs a nudge, send a PING!!!") },
+                                            { image: "welcome-video", title: qsTr("Voice and video calls"),
+                                              text: qsTr("Call from a chat with one person. When you answer, your camera is off at first. During a call, the other device can see your internet address.") },
+                                            { image: "welcome-minimise", title: qsTr("Keep it minimised"),
+                                              text: qsTr("Messages and calls only arrive while Pingberry is open or minimised, so don't close it. These pages are also in Settings, Help and about.") }
+                                        ];
+                                        for (var i = 0; i < pages.length; i++) welcomeModel.append(pages[i]);
+                                    }
+                                    // A click of the trackpad, or a tap
+                                    onTriggered: {
+                                        var next = indexPath[0] + 1;
+                                        if (next < welcomePage.count) welcomePage.show(next, ScrollAnimation.Smooth);
+                                    }
+                                    listItemComponents: [
+                                        ListItemComponent {
+                                            type: ""
+                                            Container {
+                                                id: welcomeItem
+                                                preferredWidth: welcomeItem.ListItem.view.pageWidth
+                                                preferredHeight: welcomeItem.ListItem.view.pageHeight
+                                                layout: DockLayout {}
+                                                Container {
+                                                    horizontalAlignment: HorizontalAlignment.Fill
+                                                    verticalAlignment: VerticalAlignment.Center
+                                                    leftPadding: 50; rightPadding: 50
+                                                    ImageView {
+                                                        imageSource: "asset:///images/" + ListItemData.image + ".png"
+                                                        preferredWidth: welcomeItem.ListItem.view.compact ? 170 : 240
+                                                        preferredHeight: preferredWidth
+                                                        horizontalAlignment: HorizontalAlignment.Center
+                                                        bottomMargin: welcomeItem.ListItem.view.compact ? 20 : 50
+                                                    }
+                                                    Label {
+                                                        text: ListItemData.title
+                                                        multiline: true; textStyle.textAlign: TextAlign.Center // longer in some languages
+                                                        textStyle.fontSize: FontSize.XLarge
+                                                        textStyle.fontWeight: FontWeight.Bold
+                                                        textStyle.color: Color.create(welcomeItem.ListItem.view.accent)
+                                                        horizontalAlignment: HorizontalAlignment.Center
+                                                        bottomMargin: 10
+                                                    }
+                                                    Label {
+                                                        text: ListItemData.text
+                                                        multiline: true
+                                                        textStyle.textAlign: TextAlign.Center
+                                                        horizontalAlignment: HorizontalAlignment.Center
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                                // One dot for each page, the one shown in color
                                 Container {
-                                    id: welcomeItem
-                                    preferredWidth: welcomeItem.ListItem.view.pageWidth
-                                    preferredHeight: welcomeItem.ListItem.view.pageHeight
-                                    layout: DockLayout {}
-                                    Container {
-                                        horizontalAlignment: HorizontalAlignment.Fill
-                                        verticalAlignment: VerticalAlignment.Center
-                                        leftPadding: 50; rightPadding: 50
-                                        ImageView {
-                                            imageSource: "asset:///images/" + ListItemData.image + ".png"
-                                            preferredWidth: welcomeItem.ListItem.view.compact ? 170 : 240
-                                            preferredHeight: preferredWidth
-                                            horizontalAlignment: HorizontalAlignment.Center
-                                            bottomMargin: welcomeItem.ListItem.view.compact ? 20 : 50
-                                        }
-                                        Label {
-                                            text: ListItemData.title
-                                            multiline: true; textStyle.textAlign: TextAlign.Center // longer in some languages
-                                            textStyle.fontSize: FontSize.XLarge
-                                            textStyle.fontWeight: FontWeight.Bold
-                                            textStyle.color: Color.create(welcomeItem.ListItem.view.accent)
-                                            horizontalAlignment: HorizontalAlignment.Center
-                                            bottomMargin: 10
-                                        }
-                                        Label {
-                                            text: ListItemData.text
-                                            multiline: true
-                                            textStyle.textAlign: TextAlign.Center
-                                            horizontalAlignment: HorizontalAlignment.Center
-                                        }
+                                    horizontalAlignment: HorizontalAlignment.Center
+                                    layout: StackLayout { orientation: LayoutOrientation.LeftToRight }
+                                    Label {
+                                        text: welcomePage.dots(welcomePage.current)
+                                        visible: text !== ""
+                                        textStyle.fontSize: FontSize.XSmall
+                                        textStyle.color: Color.create("#999999")
+                                        leftMargin: 0; rightMargin: 0
+                                    }
+                                    Label {
+                                        text: welcomePage.dots(1)
+                                        visible: text !== ""
+                                        textStyle.fontSize: FontSize.XSmall
+                                        textStyle.color: Color.create(rootPane.accent)
+                                        leftMargin: 0; rightMargin: 0
+                                    }
+                                    Label {
+                                        text: welcomePage.dots(welcomePage.count - 1 - welcomePage.current)
+                                        visible: text !== ""
+                                        textStyle.fontSize: FontSize.XSmall
+                                        textStyle.color: Color.create("#999999")
+                                        leftMargin: 0; rightMargin: 0
                                     }
                                 }
-                            }
-                        ]
-                    }
-                    // One dot for each page, the one shown in color
-                    Container {
-                        horizontalAlignment: HorizontalAlignment.Center
-                        layout: StackLayout { orientation: LayoutOrientation.LeftToRight }
-                        Label {
-                            text: welcomePage.dots(welcomePage.current)
-                            visible: text !== ""
-                            textStyle.fontSize: FontSize.XSmall
-                            textStyle.color: Color.create("#999999")
-                            leftMargin: 0; rightMargin: 0
-                        }
-                        Label {
-                            text: welcomePage.dots(1)
-                            visible: text !== ""
-                            textStyle.fontSize: FontSize.XSmall
-                            textStyle.color: Color.create(rootPane.accent)
-                            leftMargin: 0; rightMargin: 0
-                        }
-                        Label {
-                            text: welcomePage.dots(welcomePage.count - 1 - welcomePage.current)
-                            visible: text !== ""
-                            textStyle.fontSize: FontSize.XSmall
-                            textStyle.color: Color.create("#999999")
-                            leftMargin: 0; rightMargin: 0
-                        }
-                    }
-                    Container {
-                        horizontalAlignment: HorizontalAlignment.Fill
-                        leftPadding: 20; rightPadding: 20; bottomPadding: 16
-                        layout: StackLayout { orientation: LayoutOrientation.LeftToRight }
-                        Button {
-                            // Stays in its place on the last page, so that the other doesn't jump
-                            text: welcomePage.current > 0 ? qsTr("Back") : qsTr("Skip")
-                            layoutProperties: StackLayoutProperties { spaceQuota: 1 }
-                            onClicked: {
-                                if (welcomePage.current > 0) welcomePage.show(welcomePage.current - 1, ScrollAnimation.Smooth);
-                                else welcomeSheet.close();
-                            }
-                        }
-                        Button {
-                            id: welcomeNext
-                            text: welcomePage.current < welcomePage.count - 1 ? qsTr("Next")
-                                : matrixApi.hasSavedSession ? qsTr("Done") : qsTr("Get started")
-                            layoutProperties: StackLayoutProperties { spaceQuota: 1 }
-                            onClicked: {
-                                if (welcomePage.current < welcomePage.count - 1)
-                                    welcomePage.show(welcomePage.current + 1, ScrollAnimation.Smooth);
-                                else welcomeSheet.close();
-                            }
-                        }
-                    }
-                }
-            }
-        },
-        Sheet {
-            id: licenseSheet
-            // A list of paragraphs, as one label with all of it would be very slow
-            onOpened: {
-                var parts = accountService.licenseText();
-                licenseModel.clear();
-                for (var i = 0; i < parts.length; i++) licenseModel.append({ text: parts[i] });
-            }
-            onClosed: { licenseModel.clear(); }
-            Page {
-                titleBar: TitleBar {
-                    title: qsTr("Licenses")
-                    dismissAction: ActionItem {
-                        title: qsTr("Close")
-                        onTriggered: { licenseSheet.close(); }
-                    }
-                }
-                Container {
-                    ListView {
-                        dataModel: ArrayDataModel { id: licenseModel }
-                        listItemComponents: [
-                            ListItemComponent {
-                                type: ""
                                 Container {
                                     horizontalAlignment: HorizontalAlignment.Fill
-                                    leftPadding: 20; rightPadding: 20; topPadding: 10; bottomPadding: 10
-                                    Label {
-                                        text: ListItemData.text
-                                        multiline: true
-                                        textFormat: TextFormat.Plain
-                                        textStyle.fontSize: FontSize.XSmall
+                                    leftPadding: 20; rightPadding: 20; bottomPadding: 16
+                                    layout: StackLayout { orientation: LayoutOrientation.LeftToRight }
+                                    Button {
+                                        // Stays in its place on the last page, so that the other doesn't jump
+                                        text: welcomePage.current > 0 ? qsTr("Back") : qsTr("Skip")
+                                        layoutProperties: StackLayoutProperties { spaceQuota: 1 }
+                                        onClicked: {
+                                            if (welcomePage.current > 0) welcomePage.show(welcomePage.current - 1, ScrollAnimation.Smooth);
+                                            else welcomeSheet.close();
+                                        }
+                                    }
+                                    Button {
+                                        id: welcomeNext
+                                        text: welcomePage.current < welcomePage.count - 1 ? qsTr("Next")
+                                            : matrixApi.hasSavedSession ? qsTr("Done") : qsTr("Get started")
+                                        layoutProperties: StackLayoutProperties { spaceQuota: 1 }
+                                        onClicked: {
+                                            if (welcomePage.current < welcomePage.count - 1)
+                                                welcomePage.show(welcomePage.current + 1, ScrollAnimation.Smooth);
+                                            else welcomeSheet.close();
+                                        }
                                     }
                                 }
                             }
-                        ]
+                        }
                     }
-                }
+                ]
+            }
+        },
+        ComponentDefinition {
+            id: licenseDef
+            Container {
+                function open() { licenseSheet.open(); }
+                attachedObjects: [
+                    Sheet {
+                        id: licenseSheet
+                        // A list of paragraphs, as one label with all of it would be very slow
+                        onOpened: {
+                            var parts = accountService.licenseText();
+                            licenseModel.clear();
+                            for (var i = 0; i < parts.length; i++) licenseModel.append({ text: parts[i] });
+                        }
+                        onClosed: { licenseModel.clear(); }
+                        Page {
+                            titleBar: TitleBar {
+                                title: qsTr("Licenses")
+                                dismissAction: ActionItem {
+                                    title: qsTr("Close")
+                                    onTriggered: { licenseSheet.close(); }
+                                }
+                            }
+                            Container {
+                                ListView {
+                                    dataModel: ArrayDataModel { id: licenseModel }
+                                    listItemComponents: [
+                                        ListItemComponent {
+                                            type: ""
+                                            Container {
+                                                horizontalAlignment: HorizontalAlignment.Fill
+                                                leftPadding: 20; rightPadding: 20; topPadding: 10; bottomPadding: 10
+                                                Label {
+                                                    text: ListItemData.text
+                                                    multiline: true
+                                                    textFormat: TextFormat.Plain
+                                                    textStyle.fontSize: FontSize.XSmall
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    }
+                ]
             }
         },
         // Which way in: an account that someone has, or a new one on our own server. Also for
@@ -2561,7 +2605,7 @@ TabbedPane {
                                     visible: pinPage.pin !== "" && pinPage.signUp === "open"
                                     text: qsTr("Use this PIN")
                                     horizontalAlignment: HorizontalAlignment.Fill
-                                    onClicked: { signUpPage.show(); }
+                                    onClicked: { rootPane.openPage("signUp", signUpDef); }
                                 }
                                 Button {
                                     visible: pinPage.pin === "" || pinPage.signUp === "unreachable"
@@ -2583,230 +2627,257 @@ TabbedPane {
                 }
             }
         },
-        Sheet {
-            id: signUpSheet
-            peekEnabled: false
-            Page {
-                id: signUpPage
-                property string problem: ""
-                property string invite: ""
-                property string first: ""
-                property string second: ""
-                property bool wrong: second !== "" && second !== first.substring(0, second.length)
+        ComponentDefinition {
+            id: signUpDef
+            Container {
+                function open() { signUpPage.show(); }
+                function close() { signUpSheet.close(); }
+                function failed(message) { signUpPage.problem = message; }
+                attachedObjects: [
+                    Sheet {
+                        id: signUpSheet
+                        peekEnabled: false
+                        Page {
+                            id: signUpPage
+                            property string problem: ""
+                            property string invite: ""
+                            property string first: ""
+                            property string second: ""
+                            property bool wrong: second !== "" && second !== first.substring(0, second.length)
 
-                function show() {
-                    problem = "";
-                    signUpInvite.text = ""; invite = "";
-                    signUpFirst.text = ""; first = "";
-                    signUpSecond.text = ""; second = "";
-                    signUpRules.checked = false;
-                    signUpSheet.open();
-                }
+                            function show() {
+                                problem = "";
+                                signUpInvite.text = ""; invite = "";
+                                signUpFirst.text = ""; first = "";
+                                signUpSecond.text = ""; second = "";
+                                signUpRules.checked = false;
+                                signUpSheet.open();
+                            }
 
-                function go() {
-                    if (matrixApi.loading) return;
-                    problem = invite.replace(/[\s\-]/g, "") === "" ? qsTr("Enter your invite code first.")
-                            : first.length < 10 ? qsTr("The password needs at least 10 characters.")
-                            : first !== second ? qsTr("The two passwords are not the same.")
-                            : !signUpRules.checked ? qsTr("Please accept the rules first.") : "";
-                    if (problem === "") matrixApi.signUp(pinPage.pin, first, invite);
-                }
+                            function go() {
+                                if (matrixApi.loading) return;
+                                problem = invite.replace(/[\s\-]/g, "") === "" ? qsTr("Enter your invite code first.")
+                                        : first.length < 10 ? qsTr("The password needs at least 10 characters.")
+                                        : first !== second ? qsTr("The two passwords are not the same.")
+                                        : !signUpRules.checked ? qsTr("Please accept the rules first.") : "";
+                                if (problem === "") matrixApi.signUp(pinPage.pin, first, invite);
+                            }
 
-                titleBar: TitleBar {
-                    title: qsTr("Sign Up")
-                    dismissAction: ActionItem {
-                        title: qsTr("Back")
-                        enabled: !matrixApi.loading
-                        onTriggered: { signUpSheet.close(); }
-                    }
-                }
-                Container {
-                    horizontalAlignment: HorizontalAlignment.Fill
-                    verticalAlignment: VerticalAlignment.Fill
-                    layout: DockLayout {}
-                    attachedObjects: [ LayoutUpdateHandler { id: signUpPlace } ]
-                    ScrollView {
-                        horizontalAlignment: HorizontalAlignment.Fill
-                        verticalAlignment: VerticalAlignment.Fill
-                        scrollViewProperties.scrollMode: ScrollMode.Vertical
-                        Container {
-                            minHeight: signUpPlace.layoutFrame.height
-                            horizontalAlignment: HorizontalAlignment.Fill
-                            layout: DockLayout {}
+                            titleBar: TitleBar {
+                                title: qsTr("Sign Up")
+                                dismissAction: ActionItem {
+                                    title: qsTr("Back")
+                                    enabled: !matrixApi.loading
+                                    onTriggered: { signUpSheet.close(); }
+                                }
+                            }
                             Container {
                                 horizontalAlignment: HorizontalAlignment.Fill
-                                verticalAlignment: VerticalAlignment.Center
-                                topPadding: 30; leftPadding: 40; rightPadding: 40; bottomPadding: 30
-                                Label { text: qsTr("Invite code"); textStyle.fontSize: FontSize.Small; bottomMargin: 4 }
-                                TextField {
-                                    id: signUpInvite
-                                    hintText: qsTr("From whoever invited you")
-                                    enabled: !matrixApi.loading
-                                    onTextChanging: { signUpPage.invite = text; }
-                                    onTextChanged: { signUpPage.invite = text; }
-                                    input.flags: TextInputFlag.AutoCapitalizationOff | TextInputFlag.AutoCorrectionOff | TextInputFlag.PredictionOff | TextInputFlag.SpellCheckOff | TextInputFlag.AutoPeriodOff | TextInputFlag.WordSubstitutionOff
-                                    bottomMargin: 20
-                                }
-                                Label { text: qsTr("Password for PIN %1").arg(pinPage.pin); textStyle.fontSize: FontSize.Small; bottomMargin: 4 }
-                                TextField {
-                                    id: signUpFirst
-                                    hintText: qsTr("At least 10 characters")
-                                    inputMode: TextFieldInputMode.Password
-                                    enabled: !matrixApi.loading
-                                    onTextChanging: { signUpPage.first = text; }
-                                    onTextChanged: { signUpPage.first = text; }
-                                    bottomMargin: 20
-                                }
-                                Label { text: qsTr("The same again"); textStyle.fontSize: FontSize.Small; bottomMargin: 4 }
-                                TextField {
-                                    id: signUpSecond
-                                    hintText: qsTr("Password")
-                                    inputMode: TextFieldInputMode.Password
-                                    enabled: !matrixApi.loading
-                                    onTextChanging: { signUpPage.second = text; }
-                                    onTextChanged: { signUpPage.second = text; }
-                                    bottomMargin: 20
-                                }
-                                Container {
+                                verticalAlignment: VerticalAlignment.Fill
+                                layout: DockLayout {}
+                                attachedObjects: [ LayoutUpdateHandler { id: signUpPlace } ]
+                                ScrollView {
                                     horizontalAlignment: HorizontalAlignment.Fill
-                                    layout: StackLayout { orientation: LayoutOrientation.LeftToRight }
-                                    Label {
-                                        text: qsTr("No spam, no harassment, nothing illegal. Accounts that break these rules are closed. If I forget my password, only whoever runs the server can help. I accept this.")
-                                        multiline: true
-                                        textStyle.fontSize: FontSize.Small
-                                        verticalAlignment: VerticalAlignment.Center
-                                        layoutProperties: StackLayoutProperties { spaceQuota: 1 }
+                                    verticalAlignment: VerticalAlignment.Fill
+                                    scrollViewProperties.scrollMode: ScrollMode.Vertical
+                                    Container {
+                                        minHeight: signUpPlace.layoutFrame.height
+                                        horizontalAlignment: HorizontalAlignment.Fill
+                                        layout: DockLayout {}
+                                        Container {
+                                            horizontalAlignment: HorizontalAlignment.Fill
+                                            verticalAlignment: VerticalAlignment.Center
+                                            topPadding: 30; leftPadding: 40; rightPadding: 40; bottomPadding: 30
+                                            Label { text: qsTr("Invite code"); textStyle.fontSize: FontSize.Small; bottomMargin: 4 }
+                                            TextField {
+                                                id: signUpInvite
+                                                hintText: qsTr("From whoever invited you")
+                                                enabled: !matrixApi.loading
+                                                onTextChanging: { signUpPage.invite = text; }
+                                                onTextChanged: { signUpPage.invite = text; }
+                                                input.flags: TextInputFlag.AutoCapitalizationOff | TextInputFlag.AutoCorrectionOff | TextInputFlag.PredictionOff | TextInputFlag.SpellCheckOff | TextInputFlag.AutoPeriodOff | TextInputFlag.WordSubstitutionOff
+                                                bottomMargin: 20
+                                            }
+                                            Label { text: qsTr("Password for PIN %1").arg(pinPage.pin); textStyle.fontSize: FontSize.Small; bottomMargin: 4 }
+                                            TextField {
+                                                id: signUpFirst
+                                                hintText: qsTr("At least 10 characters")
+                                                inputMode: TextFieldInputMode.Password
+                                                enabled: !matrixApi.loading
+                                                onTextChanging: { signUpPage.first = text; }
+                                                onTextChanged: { signUpPage.first = text; }
+                                                bottomMargin: 20
+                                            }
+                                            Label { text: qsTr("The same again"); textStyle.fontSize: FontSize.Small; bottomMargin: 4 }
+                                            TextField {
+                                                id: signUpSecond
+                                                hintText: qsTr("Password")
+                                                inputMode: TextFieldInputMode.Password
+                                                enabled: !matrixApi.loading
+                                                onTextChanging: { signUpPage.second = text; }
+                                                onTextChanged: { signUpPage.second = text; }
+                                                bottomMargin: 20
+                                            }
+                                            Container {
+                                                horizontalAlignment: HorizontalAlignment.Fill
+                                                layout: StackLayout { orientation: LayoutOrientation.LeftToRight }
+                                                Label {
+                                                    text: qsTr("No spam, no harassment, nothing illegal. Accounts that break these rules are closed. If I forget my password, only whoever runs the server can help. I accept this.")
+                                                    multiline: true
+                                                    textStyle.fontSize: FontSize.Small
+                                                    verticalAlignment: VerticalAlignment.Center
+                                                    layoutProperties: StackLayoutProperties { spaceQuota: 1 }
+                                                }
+                                                ToggleButton {
+                                                    id: signUpRules
+                                                    enabled: !matrixApi.loading
+                                                    verticalAlignment: VerticalAlignment.Center
+                                                }
+                                            }
+                                            Label {
+                                                visible: text !== ""
+                                                text: signUpPage.wrong ? qsTr("The two passwords are not the same.")
+                                                    : signUpPage.problem !== "" ? signUpPage.problem : matrixApi.errorMessage
+                                                multiline: true
+                                                textStyle.color: Color.Red
+                                                textStyle.fontSize: FontSize.Small
+                                            }
+                                            Button {
+                                                text: matrixApi.loading ? qsTr("One moment...") : qsTr("Get my PIN")
+                                                enabled: !matrixApi.loading
+                                                horizontalAlignment: HorizontalAlignment.Fill
+                                                topMargin: 20
+                                                onClicked: { signUpPage.go(); }
+                                            }
+                                        }
                                     }
-                                    ToggleButton {
-                                        id: signUpRules
-                                        enabled: !matrixApi.loading
-                                        verticalAlignment: VerticalAlignment.Center
-                                    }
-                                }
-                                Label {
-                                    visible: text !== ""
-                                    text: signUpPage.wrong ? qsTr("The two passwords are not the same.")
-                                        : signUpPage.problem !== "" ? signUpPage.problem : matrixApi.errorMessage
-                                    multiline: true
-                                    textStyle.color: Color.Red
-                                    textStyle.fontSize: FontSize.Small
-                                }
-                                Button {
-                                    text: matrixApi.loading ? qsTr("One moment...") : qsTr("Get my PIN")
-                                    enabled: !matrixApi.loading
-                                    horizontalAlignment: HorizontalAlignment.Fill
-                                    topMargin: 20
-                                    onClicked: { signUpPage.go(); }
                                 }
                             }
                         }
                     }
-                }
+                ]
             }
         },
         // The recovery key of a new account. There is no way past it without the file.
-        Sheet {
-            id: newKeySheet
-            peekEnabled: false
-            onClosed: { newKeyPage.state = "making"; newKeyPage.fileName = ""; newKeyPage.key = ""; } // for the next account
-            Page {
-                id: newKeyPage
-                property string state: "making"     // or "ready" or "failed"
-                property string problem: ""
-                property string key: ""
-                property string fileName: ""        // once it is saved
-
-                function show() {
-                    if (state === "ready" && fileName !== "") return; // open, and saved already
-                    newKeySheet.open();
-                    make();
+        ComponentDefinition {
+            id: newKeyDef
+            Container {
+                function open() { newKeyPage.show(); }
+                function close() { newKeySheet.close(); }
+                function ready(key) {
+                    newKeyPage.key = key;
+                    newKeyPage.state = "ready";
                 }
-
-                function make() {
-                    state = "making";
-                    problem = "";
-                    fileName = "";
-                    matrixApi.createRecovery();
+                function failed(message) {
+                    newKeyPage.problem = message;
+                    newKeyPage.state = "failed";
                 }
+                attachedObjects: [
+                    Sheet {
+                        id: newKeySheet
+                        peekEnabled: false
+                        onClosed: { newKeyPage.state = "making"; newKeyPage.fileName = ""; newKeyPage.key = ""; } // for the next account
+                        Page {
+                            id: newKeyPage
+                            property string state: "making"     // or "ready" or "failed"
+                            property string problem: ""
+                            property string key: ""
+                            property string fileName: ""        // once it is saved
 
-                titleBar: TitleBar { title: qsTr("Your Recovery Key") }
-                Container {
-                    horizontalAlignment: HorizontalAlignment.Fill
-                    verticalAlignment: VerticalAlignment.Fill
-                    layout: DockLayout {}
-                    attachedObjects: [ LayoutUpdateHandler { id: newKeyPlace } ]
-                    ScrollView {
-                        horizontalAlignment: HorizontalAlignment.Fill
-                        verticalAlignment: VerticalAlignment.Fill
-                        scrollViewProperties.scrollMode: ScrollMode.Vertical
-                        Container {
-                            minHeight: newKeyPlace.layoutFrame.height
-                            horizontalAlignment: HorizontalAlignment.Fill
-                            layout: DockLayout {}
+                            function show() {
+                                if (state === "ready" && fileName !== "") return; // open, and saved already
+                                newKeySheet.open();
+                                make();
+                            }
+
+                            function make() {
+                                state = "making";
+                                problem = "";
+                                fileName = "";
+                                matrixApi.createRecovery();
+                            }
+
+                            titleBar: TitleBar { title: qsTr("Your Recovery Key") }
                             Container {
                                 horizontalAlignment: HorizontalAlignment.Fill
-                                verticalAlignment: VerticalAlignment.Center
-                                topPadding: 30; leftPadding: 40; rightPadding: 40; bottomPadding: 30
-                                ActivityIndicator {
-                                    running: newKeyPage.state === "making"; visible: running
-                                    preferredWidth: 100
-                                    horizontalAlignment: HorizontalAlignment.Center
-                                }
-                                Label {
-                                    text: newKeyPage.state === "making" ? qsTr("Your account is ready. Making your keys...")
-                                        : newKeyPage.state === "failed" ? newKeyPage.problem
-                                        : newKeyPage.fileName !== "" ? qsTr("Saved in Documents as %1.\n\nCopy it off your phone soon: if you lose the phone, you lose the file with it. Other apps on the phone can read it too.").arg(newKeyPage.fileName)
-                                        : qsTr("With this key you can read your encrypted messages on a new phone. Nobody can give you another one, also not Pingberry.")
-                                    multiline: true
-                                    textFormat: TextFormat.Plain
-                                    bottomMargin: 20
-                                }
-                                Label {
-                                    visible: newKeyPage.state === "ready"
-                                    text: newKeyPage.key
-                                    multiline: true
-                                    textFormat: TextFormat.Plain
-                                    textStyle.fontWeight: FontWeight.Bold
-                                    textStyle.textAlign: TextAlign.Center
+                                verticalAlignment: VerticalAlignment.Fill
+                                layout: DockLayout {}
+                                attachedObjects: [ LayoutUpdateHandler { id: newKeyPlace } ]
+                                ScrollView {
                                     horizontalAlignment: HorizontalAlignment.Fill
-                                    bottomMargin: 20
-                                }
-                                Label {
-                                    visible: newKeyPage.state === "ready" && newKeyPage.problem !== ""
-                                    text: newKeyPage.problem
-                                    multiline: true
-                                    textStyle.color: Color.Red
-                                    textStyle.fontSize: FontSize.Small
-                                }
-                                Button {
-                                    visible: newKeyPage.state === "failed"
-                                    text: qsTr("Try again")
-                                    horizontalAlignment: HorizontalAlignment.Fill
-                                    onClicked: { newKeyPage.make(); }
-                                }
-                                Button {
-                                    visible: newKeyPage.state === "ready"
-                                    text: newKeyPage.fileName === "" ? qsTr("Save as a file") : qsTr("Save again")
-                                    horizontalAlignment: HorizontalAlignment.Fill
-                                    onClicked: {
-                                        newKeyPage.fileName = accountService.saveRecoveryFile(matrixApi.userId, matrixApi.recoveryFileText());
-                                        newKeyPage.problem = newKeyPage.fileName !== "" ? "" : qsTr("The file could not be saved. Is there enough space on the phone?");
-                                    }
-                                }
-                                Button {
-                                    visible: newKeyPage.state === "ready"
-                                    enabled: newKeyPage.fileName !== ""
-                                    text: qsTr("Continue")
-                                    horizontalAlignment: HorizontalAlignment.Fill
-                                    onClicked: {
-                                        matrixApi.recoverySaved();
-                                        newKeySheet.close();
+                                    verticalAlignment: VerticalAlignment.Fill
+                                    scrollViewProperties.scrollMode: ScrollMode.Vertical
+                                    Container {
+                                        minHeight: newKeyPlace.layoutFrame.height
+                                        horizontalAlignment: HorizontalAlignment.Fill
+                                        layout: DockLayout {}
+                                        Container {
+                                            horizontalAlignment: HorizontalAlignment.Fill
+                                            verticalAlignment: VerticalAlignment.Center
+                                            topPadding: 30; leftPadding: 40; rightPadding: 40; bottomPadding: 30
+                                            ActivityIndicator {
+                                                running: newKeyPage.state === "making"; visible: running
+                                                preferredWidth: 100
+                                                horizontalAlignment: HorizontalAlignment.Center
+                                            }
+                                            Label {
+                                                text: newKeyPage.state === "making" ? qsTr("Your account is ready. Making your keys...")
+                                                    : newKeyPage.state === "failed" ? newKeyPage.problem
+                                                    : newKeyPage.fileName !== "" ? qsTr("Saved in Documents as %1.\n\nCopy it off your phone soon: if you lose the phone, you lose the file with it. Other apps on the phone can read it too.").arg(newKeyPage.fileName)
+                                                    : qsTr("With this key you can read your encrypted messages on a new phone. Nobody can give you another one, also not Pingberry.")
+                                                multiline: true
+                                                textFormat: TextFormat.Plain
+                                                bottomMargin: 20
+                                            }
+                                            Label {
+                                                visible: newKeyPage.state === "ready"
+                                                text: newKeyPage.key
+                                                multiline: true
+                                                textFormat: TextFormat.Plain
+                                                textStyle.fontWeight: FontWeight.Bold
+                                                textStyle.textAlign: TextAlign.Center
+                                                horizontalAlignment: HorizontalAlignment.Fill
+                                                bottomMargin: 20
+                                            }
+                                            Label {
+                                                visible: newKeyPage.state === "ready" && newKeyPage.problem !== ""
+                                                text: newKeyPage.problem
+                                                multiline: true
+                                                textStyle.color: Color.Red
+                                                textStyle.fontSize: FontSize.Small
+                                            }
+                                            Button {
+                                                visible: newKeyPage.state === "failed"
+                                                text: qsTr("Try again")
+                                                horizontalAlignment: HorizontalAlignment.Fill
+                                                onClicked: { newKeyPage.make(); }
+                                            }
+                                            Button {
+                                                visible: newKeyPage.state === "ready"
+                                                text: newKeyPage.fileName === "" ? qsTr("Save as a file") : qsTr("Save again")
+                                                horizontalAlignment: HorizontalAlignment.Fill
+                                                onClicked: {
+                                                    newKeyPage.fileName = accountService.saveRecoveryFile(matrixApi.userId, matrixApi.recoveryFileText());
+                                                    newKeyPage.problem = newKeyPage.fileName !== "" ? "" : qsTr("The file could not be saved. Is there enough space on the phone?");
+                                                }
+                                            }
+                                            Button {
+                                                visible: newKeyPage.state === "ready"
+                                                enabled: newKeyPage.fileName !== ""
+                                                text: qsTr("Continue")
+                                                horizontalAlignment: HorizontalAlignment.Fill
+                                                onClicked: {
+                                                    matrixApi.recoverySaved();
+                                                    newKeySheet.close();
+                                                }
+                                            }
+                                        }
                                     }
                                 }
                             }
                         }
                     }
-                }
+                ]
             }
         },
         Sheet {
@@ -2912,7 +2983,7 @@ TabbedPane {
                         Button {
                             text: qsTr("I have a recovery key")
                             horizontalAlignment: HorizontalAlignment.Fill
-                            onClicked: { recoverySheet.open(); }
+                            onClicked: { rootPane.openPage("recovery", recoveryDef); }
                         }
                         Button {
                             text: qsTr("I have a key backup file")
@@ -2998,27 +3069,38 @@ TabbedPane {
                 }
             }
         },
-        Sheet {
-            id: hubStatusSheet
-            Page {
-                titleBar: TitleBar {
-                    title: qsTr("Hub Status")
-                    dismissAction: ActionItem {
-                        title: qsTr("Close")
-                        onTriggered: { hubStatusSheet.close(); }
-                    }
-                    acceptAction: ActionItem {
-                        title: qsTr("Refresh")
-                        onTriggered: { hubStatusText.text = accountService.hubStatus(); }
-                    }
+        ComponentDefinition {
+            id: hubStatusDef
+            Container {
+                function open() {
+                    hubStatusText.text = accountService.hubStatus();
+                    hubStatusSheet.open();
                 }
-                Container {
-                    TextArea {
-                        id: hubStatusText
-                        editable: false
-                        textStyle.fontSize: FontSize.XSmall
+                attachedObjects: [
+                    Sheet {
+                        id: hubStatusSheet
+                        Page {
+                            titleBar: TitleBar {
+                                title: qsTr("Hub Status")
+                                dismissAction: ActionItem {
+                                    title: qsTr("Close")
+                                    onTriggered: { hubStatusSheet.close(); }
+                                }
+                                acceptAction: ActionItem {
+                                    title: qsTr("Refresh")
+                                    onTriggered: { hubStatusText.text = accountService.hubStatus(); }
+                                }
+                            }
+                            Container {
+                                TextArea {
+                                    id: hubStatusText
+                                    editable: false
+                                    textStyle.fontSize: FontSize.XSmall
+                                }
+                            }
+                        }
                     }
-                }
+                ]
             }
         },
         // A voice call, see src/Call. It opens by itself when someone calls.
@@ -3471,37 +3553,45 @@ TabbedPane {
                 }
             }
         },
-        Sheet {
-            id: debugSheet
-            // Only filled while it is open: it can be long, and is slow to show again for
-            // every new line
-            onOpened: { debugText.text = matrixApi.debugLog; }
-            onClosed: { debugText.text = ""; }
-            Page {
-                titleBar: TitleBar {
-                    title: qsTr("Debug Log")
-                    dismissAction: ActionItem {
-                        title: qsTr("Close")
-                        onTriggered: debugSheet.close()
+        ComponentDefinition {
+            id: debugDef
+            Container {
+                function open() { debugSheet.open(); }
+                attachedObjects: [
+                    Sheet {
+                        id: debugSheet
+                        // Only filled while it is open: it can be long, and is slow to show again for
+                        // every new line
+                        onOpened: { debugText.text = matrixApi.debugLog; }
+                        onClosed: { debugText.text = ""; }
+                        Page {
+                            titleBar: TitleBar {
+                                title: qsTr("Debug Log")
+                                dismissAction: ActionItem {
+                                    title: qsTr("Close")
+                                    onTriggered: debugSheet.close()
+                                }
+                                acceptAction: ActionItem {
+                                    title: qsTr("Refresh")
+                                    onTriggered: { debugText.text = matrixApi.debugLog; }
+                                }
+                            }
+                            Container {
+                                TextArea {
+                                    id: debugText
+                                    editable: false
+                                    textStyle.fontSize: FontSize.XXSmall
+                                    layoutProperties: StackLayoutProperties { spaceQuota: 1 }
+                                }
+                                Button {
+                                    text: qsTr("Save as a file")
+                                    horizontalAlignment: HorizontalAlignment.Fill
+                                    onClicked: { accountService.saveLog(); }
+                                }
+                            }
+                        }
                     }
-                    acceptAction: ActionItem {
-                        title: qsTr("Refresh")
-                        onTriggered: { debugText.text = matrixApi.debugLog; }
-                    }
-                }
-                Container {
-                    TextArea {
-                        id: debugText
-                        editable: false
-                        textStyle.fontSize: FontSize.XXSmall
-                        layoutProperties: StackLayoutProperties { spaceQuota: 1 }
-                    }
-                    Button {
-                        text: qsTr("Save as a file")
-                        horizontalAlignment: HorizontalAlignment.Fill
-                        onClicked: { accountService.saveLog(); }
-                    }
-                }
+                ]
             }
         },
         FilePicker {
@@ -3598,7 +3688,7 @@ TabbedPane {
             Container {
                 id: searchResult
                 property string address: ""
-                property variant page: newChatPage // that asked for it
+                property variant page: null // that asked for it
                 property alias name: resultName.text
                 property alias detail: resultDetail.text
                 horizontalAlignment: HorizontalAlignment.Fill
@@ -3626,119 +3716,140 @@ TabbedPane {
                 ]
             }
         },
-        Sheet {
-            id: newChatSheet
-            content: Page {
-                id: newChatPage
-                property bool people: true
-                property bool busy: false
-                property string typed: ""
-                // A full address can be used as it is, anything else is searched for
-                property bool complete: isAddress(typed)
-
-                function isAddress(text) {
-                    var t = text.replace(/^\s+/, "").replace(/\s+$/, "");
-                    if (t.indexOf("matrix.to/#/") >= 0) return true;
-                    if (people && matrixApi.isPersonAddress(t)) return true;
-                    return /^[@#][^:\s]+:\S+$/.test(t) || /^!\S+$/.test(t);
+        ComponentDefinition {
+            id: newChatDef
+            Container {
+                function show(forPeople) { newChatPage.show(forPeople); }
+                function done() {
+                    newChatPage.busy = false;
+                    newChatSheet.close();
                 }
-
-                function show(forPeople) {
-                    people = forPeople;
-                    busy = false;
-                    newChatField.text = "";
-                    typed = "";
-                    newChatStatus.text = "";
-                    resultList.removeAll();
-                    newChatSheet.open();
+                function failed(message) {
+                    newChatPage.busy = false;
+                    newChatStatus.text = message;
                 }
-
-                function pick(address) {
-                    newChatField.text = address;
-                    typed = address;
-                    newChatStatus.text = "";
-                    resultList.removeAll();
+                function found(results, message) {
+                    failed(message);
+                    newChatPage.showResults(results);
                 }
+                attachedObjects: [
+                    Sheet {
+                        id: newChatSheet
+                        content: Page {
+                            id: newChatPage
+                            property bool people: true
+                            property bool busy: false
+                            property string typed: ""
+                            // A full address can be used as it is, anything else is searched for
+                            property bool complete: isAddress(typed)
 
-                function showResults(results) {
-                    resultList.removeAll();
-                    for (var i = 0; i < results.length; i++) {
-                        var row = searchResultDef.createObject();
-                        row.address = results[i].address;
-                        row.name = results[i].name;
-                        row.detail = results[i].detail;
-                        resultList.add(row);
-                    }
-                }
-
-                function go() {
-                    if (busy || typed.replace(/\s/g, "") === "") return;
-                    busy = true;
-                    newChatStatus.text = "";
-                    if (complete) {
-                        if (people) matrixApi.startDirectChat(typed);
-                        else matrixApi.joinRoom(typed);
-                    } else {
-                        if (people) matrixApi.searchPeople(typed);
-                        else matrixApi.searchRooms(typed);
-                    }
-                }
-
-                titleBar: TitleBar {
-                    title: newChatPage.people ? qsTr("New DM") : qsTr("Join Room")
-                    dismissAction: ActionItem {
-                        title: qsTr("Cancel")
-                        onTriggered: { newChatSheet.close(); }
-                    }
-                }
-                ScrollView {
-                    Container {
-                        topPadding: 40; leftPadding: 30; rightPadding: 30; bottomPadding: 40
-                        Label {
-                            text: newChatPage.people && matrixApi.usesPins
-                                ? qsTr("Enter someone's PIN, like 2BF1C34A, their address if they are on another server, or a name to search for.")
-                                : newChatPage.people
-                                ? qsTr("Enter someone's address, like @name:example.org, or a name to search for.")
-                                : qsTr("Enter a room's address, like #room:example.org, paste a matrix.to link, or search for public rooms on your server.")
-                            multiline: true; bottomMargin: 20
-                        }
-                        TextField {
-                            id: newChatField
-                            hintText: !newChatPage.people ? "#room:example.org" : matrixApi.usesPins ? "2BF1C34A" : "@name:example.org"
-                            enabled: !newChatPage.busy
-                            // The text property lags behind while typing, so track both signals
-                            onTextChanging: { newChatPage.typed = text; }
-                            onTextChanged: { newChatPage.typed = text; }
-                            input {
-                                flags: TextInputFlag.AutoCapitalizationOff | TextInputFlag.AutoCorrectionOff | TextInputFlag.PredictionOff | TextInputFlag.SpellCheckOff | TextInputFlag.AutoPeriodOff | TextInputFlag.WordSubstitutionOff
-                                submitKey: SubmitKey.Go
-                                onSubmitted: { newChatPage.go(); }
+                            function isAddress(text) {
+                                var t = text.replace(/^\s+/, "").replace(/\s+$/, "");
+                                if (t.indexOf("matrix.to/#/") >= 0) return true;
+                                if (people && matrixApi.isPersonAddress(t)) return true;
+                                return /^[@#][^:\s]+:\S+$/.test(t) || /^!\S+$/.test(t);
                             }
-                            bottomMargin: 20
-                        }
-                        Button {
-                            text: !newChatPage.complete ? qsTr("Search") : newChatPage.people ? qsTr("Start chat") : qsTr("Join room")
-                            enabled: !newChatPage.busy
-                            horizontalAlignment: HorizontalAlignment.Fill
-                            onClicked: { newChatPage.go(); }
-                        }
-                        ActivityIndicator {
-                            running: newChatPage.busy; visible: newChatPage.busy
-                            horizontalAlignment: HorizontalAlignment.Center; topMargin: 20
-                        }
-                        Label {
-                            id: newChatStatus
-                            visible: text !== ""
-                            textStyle.color: Color.Red
-                            textStyle.fontSize: FontSize.Small; multiline: true; topMargin: 20
-                        }
-                        Container {
-                            id: resultList
-                            horizontalAlignment: HorizontalAlignment.Fill
-                            topMargin: 20
+
+                            function show(forPeople) {
+                                people = forPeople;
+                                busy = false;
+                                newChatField.text = "";
+                                typed = "";
+                                newChatStatus.text = "";
+                                resultList.removeAll();
+                                newChatSheet.open();
+                            }
+
+                            function pick(address) {
+                                newChatField.text = address;
+                                typed = address;
+                                newChatStatus.text = "";
+                                resultList.removeAll();
+                            }
+
+                            function showResults(results) {
+                                resultList.removeAll();
+                                for (var i = 0; i < results.length; i++) {
+                                    var row = searchResultDef.createObject();
+                                    row.page = newChatPage;
+                                    row.address = results[i].address;
+                                    row.name = results[i].name;
+                                    row.detail = results[i].detail;
+                                    resultList.add(row);
+                                }
+                            }
+
+                            function go() {
+                                if (busy || typed.replace(/\s/g, "") === "") return;
+                                busy = true;
+                                newChatStatus.text = "";
+                                if (complete) {
+                                    if (people) matrixApi.startDirectChat(typed);
+                                    else matrixApi.joinRoom(typed);
+                                } else {
+                                    if (people) matrixApi.searchPeople(typed);
+                                    else matrixApi.searchRooms(typed);
+                                }
+                            }
+
+                            titleBar: TitleBar {
+                                title: newChatPage.people ? qsTr("New DM") : qsTr("Join Room")
+                                dismissAction: ActionItem {
+                                    title: qsTr("Cancel")
+                                    onTriggered: { newChatSheet.close(); }
+                                }
+                            }
+                            ScrollView {
+                                Container {
+                                    topPadding: 40; leftPadding: 30; rightPadding: 30; bottomPadding: 40
+                                    Label {
+                                        text: newChatPage.people && matrixApi.usesPins
+                                            ? qsTr("Enter someone's PIN, like 2BF1C34A, their address if they are on another server, or a name to search for.")
+                                            : newChatPage.people
+                                            ? qsTr("Enter someone's address, like @name:example.org, or a name to search for.")
+                                            : qsTr("Enter a room's address, like #room:example.org, paste a matrix.to link, or search for public rooms on your server.")
+                                        multiline: true; bottomMargin: 20
+                                    }
+                                    TextField {
+                                        id: newChatField
+                                        hintText: !newChatPage.people ? "#room:example.org" : matrixApi.usesPins ? "2BF1C34A" : "@name:example.org"
+                                        enabled: !newChatPage.busy
+                                        // The text property lags behind while typing, so track both signals
+                                        onTextChanging: { newChatPage.typed = text; }
+                                        onTextChanged: { newChatPage.typed = text; }
+                                        input {
+                                            flags: TextInputFlag.AutoCapitalizationOff | TextInputFlag.AutoCorrectionOff | TextInputFlag.PredictionOff | TextInputFlag.SpellCheckOff | TextInputFlag.AutoPeriodOff | TextInputFlag.WordSubstitutionOff
+                                            submitKey: SubmitKey.Go
+                                            onSubmitted: { newChatPage.go(); }
+                                        }
+                                        bottomMargin: 20
+                                    }
+                                    Button {
+                                        text: !newChatPage.complete ? qsTr("Search") : newChatPage.people ? qsTr("Start chat") : qsTr("Join room")
+                                        enabled: !newChatPage.busy
+                                        horizontalAlignment: HorizontalAlignment.Fill
+                                        onClicked: { newChatPage.go(); }
+                                    }
+                                    ActivityIndicator {
+                                        running: newChatPage.busy; visible: newChatPage.busy
+                                        horizontalAlignment: HorizontalAlignment.Center; topMargin: 20
+                                    }
+                                    Label {
+                                        id: newChatStatus
+                                        visible: text !== ""
+                                        textStyle.color: Color.Red
+                                        textStyle.fontSize: FontSize.Small; multiline: true; topMargin: 20
+                                    }
+                                    Container {
+                                        id: resultList
+                                        horizontalAlignment: HorizontalAlignment.Fill
+                                        topMargin: 20
+                                    }
+                                }
+                            }
                         }
                     }
-                }
+                ]
             }
         },
         ComponentDefinition {
@@ -3777,190 +3888,216 @@ TabbedPane {
                 }
             }
         },
-        Sheet {
-            id: newRoomSheet
-            // Or the answer to a search in New DM would end up here
-            onClosed: { newRoomPage.looking = false; }
-            content: Page {
-                id: newRoomPage
-                property bool busy: false       // creating it
-                property bool looking: false    // for someone to invite
-                property string typedName: ""
-                property string typedPerson: ""
-
-                function show() {
-                    busy = false;
-                    looking = false;
-                    newRoomName.text = "";
-                    typedName = "";
-                    newRoomPerson.text = "";
-                    typedPerson = "";
-                    newRoomStatus.text = "";
-                    newRoomEncrypted.checked = true;
-                    newRoomResults.removeAll();
-                    guestList.removeAll();
-                    newRoomSheet.open();
+        ComponentDefinition {
+            id: newRoomDef
+            Container {
+                property alias looking: newRoomPage.looking
+                function show() { newRoomPage.show(); }
+                function done() {
+                    newRoomPage.busy = false;
+                    newRoomSheet.close();
                 }
-
-                function guests() {
-                    var ids = [];
-                    for (var i = 0; i < guestList.count(); i++) {
-                        if (guestList.at(i).visible) ids.push(guestList.at(i).userId);
-                    }
-                    return ids;
+                function failed(message) {
+                    newRoomPage.busy = false;
+                    newRoomStatus.text = message;
                 }
-
-                function add() {
-                    if (busy || looking || typedPerson.replace(/\s/g, "") === "") return;
-                    looking = true;
-                    newRoomStatus.text = "";
-                    newRoomResults.removeAll();
-                    if (matrixApi.isPersonAddress(typedPerson)) matrixApi.findPerson(typedPerson);
-                    else matrixApi.searchPeople(typedPerson);
+                function personFound(userId, name) { newRoomPage.found(userId, name); }
+                function notFound(message) {
+                    newRoomPage.looking = false;
+                    newRoomStatus.text = message;
                 }
-
-                // A search result was tapped
-                function pick(address) {
-                    newRoomPerson.text = address;
-                    typedPerson = address;
-                    add();
+                function found(results, message) {
+                    notFound(message);
+                    newRoomPage.showResults(results);
                 }
+                attachedObjects: [
+                    Sheet {
+                        id: newRoomSheet
+                        // Or the answer to a search in New DM would end up here
+                        onClosed: { newRoomPage.looking = false; }
+                        content: Page {
+                            id: newRoomPage
+                            property bool busy: false       // creating it
+                            property bool looking: false    // for someone to invite
+                            property string typedName: ""
+                            property string typedPerson: ""
 
-                function found(userId, name) {
-                    if (!looking) return; // the page was opened again meanwhile
-                    looking = false;
-                    if (guests().indexOf(userId) < 0) {
-                        var row = guestDef.createObject();
-                        row.userId = userId;
-                        row.name = name;
-                        guestList.add(row);
-                    }
-                    newRoomPerson.text = "";
-                    typedPerson = "";
-                    newRoomPerson.requestFocus();
-                }
+                            function show() {
+                                busy = false;
+                                looking = false;
+                                newRoomName.text = "";
+                                typedName = "";
+                                newRoomPerson.text = "";
+                                typedPerson = "";
+                                newRoomStatus.text = "";
+                                newRoomEncrypted.checked = true;
+                                newRoomResults.removeAll();
+                                guestList.removeAll();
+                                newRoomSheet.open();
+                            }
 
-                function showResults(results) {
-                    newRoomResults.removeAll();
-                    for (var i = 0; i < results.length; i++) {
-                        var row = searchResultDef.createObject();
-                        row.page = newRoomPage;
-                        row.address = results[i].address;
-                        row.name = results[i].name;
-                        row.detail = results[i].detail;
-                        newRoomResults.add(row);
-                    }
-                }
+                            function guests() {
+                                var ids = [];
+                                for (var i = 0; i < guestList.count(); i++) {
+                                    if (guestList.at(i).visible) ids.push(guestList.at(i).userId);
+                                }
+                                return ids;
+                            }
 
-                function create() {
-                    if (busy || looking) return;
-                    // Otherwise they would be forgotten without a word
-                    if (typedPerson.replace(/\s/g, "") !== "") {
-                        newRoomStatus.text = qsTr("Tap Add for the person you typed, or clear the field.");
-                        return;
-                    }
-                    busy = true;
-                    newRoomStatus.text = "";
-                    matrixApi.createRoom(typedName, guests(), newRoomEncrypted.checked);
-                }
+                            function add() {
+                                if (busy || looking || typedPerson.replace(/\s/g, "") === "") return;
+                                looking = true;
+                                newRoomStatus.text = "";
+                                newRoomResults.removeAll();
+                                if (matrixApi.isPersonAddress(typedPerson)) matrixApi.findPerson(typedPerson);
+                                else matrixApi.searchPeople(typedPerson);
+                            }
 
-                titleBar: TitleBar {
-                    title: qsTr("New Room")
-                    dismissAction: ActionItem {
-                        title: qsTr("Cancel")
-                        onTriggered: { newRoomSheet.close(); }
-                    }
-                    acceptAction: ActionItem {
-                        title: qsTr("Create")
-                        enabled: !newRoomPage.busy && !newRoomPage.looking && newRoomPage.typedName.replace(/\s/g, "") !== ""
-                        onTriggered: { newRoomPage.create(); }
-                    }
-                }
-                ScrollView {
-                    Container {
-                        topPadding: 30; leftPadding: 30; rightPadding: 30; bottomPadding: 40
-                        Label { text: qsTr("Name"); textStyle.fontSize: FontSize.Small; bottomMargin: 4 }
-                        TextField {
-                            id: newRoomName
-                            hintText: qsTr("What is it about?")
-                            enabled: !newRoomPage.busy
-                            onTextChanging: { newRoomPage.typedName = text; }
-                            onTextChanged: { newRoomPage.typedName = text; }
-                            bottomMargin: 20
-                        }
-                        Label {
-                            text: matrixApi.usesPins ? qsTr("Invite people by PIN, address or name") : qsTr("Invite people by address or name")
-                            textStyle.fontSize: FontSize.Small
-                            bottomMargin: 4
-                        }
-                        Container {
-                            horizontalAlignment: HorizontalAlignment.Fill
-                            layout: StackLayout { orientation: LayoutOrientation.LeftToRight }
-                            TextField {
-                                id: newRoomPerson
-                                hintText: matrixApi.usesPins ? "2BF1C34A" : "@name:example.org"
-                                enabled: !newRoomPage.busy && !newRoomPage.looking
-                                verticalAlignment: VerticalAlignment.Center
-                                layoutProperties: StackLayoutProperties { spaceQuota: 1 }
-                                onTextChanging: { newRoomPage.typedPerson = text; }
-                                onTextChanged: { newRoomPage.typedPerson = text; }
-                                input {
-                                    flags: TextInputFlag.AutoCapitalizationOff | TextInputFlag.AutoCorrectionOff | TextInputFlag.PredictionOff | TextInputFlag.SpellCheckOff | TextInputFlag.AutoPeriodOff | TextInputFlag.WordSubstitutionOff
-                                    submitKey: SubmitKey.Go
-                                    onSubmitted: { newRoomPage.add(); }
+                            // A search result was tapped
+                            function pick(address) {
+                                newRoomPerson.text = address;
+                                typedPerson = address;
+                                add();
+                            }
+
+                            function found(userId, name) {
+                                if (!looking) return; // the page was opened again meanwhile
+                                looking = false;
+                                if (guests().indexOf(userId) < 0) {
+                                    var row = guestDef.createObject();
+                                    row.userId = userId;
+                                    row.name = name;
+                                    guestList.add(row);
+                                }
+                                newRoomPerson.text = "";
+                                typedPerson = "";
+                                newRoomPerson.requestFocus();
+                            }
+
+                            function showResults(results) {
+                                newRoomResults.removeAll();
+                                for (var i = 0; i < results.length; i++) {
+                                    var row = searchResultDef.createObject();
+                                    row.page = newRoomPage;
+                                    row.address = results[i].address;
+                                    row.name = results[i].name;
+                                    row.detail = results[i].detail;
+                                    newRoomResults.add(row);
                                 }
                             }
-                            Button {
-                                text: matrixApi.isPersonAddress(newRoomPage.typedPerson) || newRoomPage.typedPerson === "" ? qsTr("Add") : qsTr("Search")
-                                enabled: !newRoomPage.busy && !newRoomPage.looking
-                                preferredWidth: 180
-                                verticalAlignment: VerticalAlignment.Center
-                                onClicked: { newRoomPage.add(); }
+
+                            function create() {
+                                if (busy || looking) return;
+                                // Otherwise they would be forgotten without a word
+                                if (typedPerson.replace(/\s/g, "") !== "") {
+                                    newRoomStatus.text = qsTr("Tap Add for the person you typed, or clear the field.");
+                                    return;
+                                }
+                                busy = true;
+                                newRoomStatus.text = "";
+                                matrixApi.createRoom(typedName, guests(), newRoomEncrypted.checked);
                             }
-                        }
-                        ActivityIndicator {
-                            running: newRoomPage.busy || newRoomPage.looking; visible: running
-                            horizontalAlignment: HorizontalAlignment.Center; topMargin: 10
-                        }
-                        Label {
-                            id: newRoomStatus
-                            visible: text !== ""
-                            textStyle.color: Color.Red
-                            textStyle.fontSize: FontSize.Small; multiline: true; topMargin: 10
-                        }
-                        Container {
-                            id: newRoomResults
-                            horizontalAlignment: HorizontalAlignment.Fill
-                        }
-                        Container {
-                            id: guestList
-                            horizontalAlignment: HorizontalAlignment.Fill
-                            topMargin: 10; bottomMargin: 20
-                        }
-                        Container {
-                            horizontalAlignment: HorizontalAlignment.Fill
-                            layout: StackLayout { orientation: LayoutOrientation.LeftToRight }
-                            Label {
-                                text: qsTr("Encrypted. This can't be turned off later.")
-                                multiline: true
-                                verticalAlignment: VerticalAlignment.Center
-                                layoutProperties: StackLayoutProperties { spaceQuota: 1 }
+
+                            titleBar: TitleBar {
+                                title: qsTr("New Room")
+                                dismissAction: ActionItem {
+                                    title: qsTr("Cancel")
+                                    onTriggered: { newRoomSheet.close(); }
+                                }
+                                acceptAction: ActionItem {
+                                    title: qsTr("Create")
+                                    enabled: !newRoomPage.busy && !newRoomPage.looking && newRoomPage.typedName.replace(/\s/g, "") !== ""
+                                    onTriggered: { newRoomPage.create(); }
+                                }
                             }
-                            ToggleButton {
-                                id: newRoomEncrypted
-                                checked: true
-                                enabled: !newRoomPage.busy
-                                verticalAlignment: VerticalAlignment.Center
+                            ScrollView {
+                                Container {
+                                    topPadding: 30; leftPadding: 30; rightPadding: 30; bottomPadding: 40
+                                    Label { text: qsTr("Name"); textStyle.fontSize: FontSize.Small; bottomMargin: 4 }
+                                    TextField {
+                                        id: newRoomName
+                                        hintText: qsTr("What is it about?")
+                                        enabled: !newRoomPage.busy
+                                        onTextChanging: { newRoomPage.typedName = text; }
+                                        onTextChanged: { newRoomPage.typedName = text; }
+                                        bottomMargin: 20
+                                    }
+                                    Label {
+                                        text: matrixApi.usesPins ? qsTr("Invite people by PIN, address or name") : qsTr("Invite people by address or name")
+                                        textStyle.fontSize: FontSize.Small
+                                        bottomMargin: 4
+                                    }
+                                    Container {
+                                        horizontalAlignment: HorizontalAlignment.Fill
+                                        layout: StackLayout { orientation: LayoutOrientation.LeftToRight }
+                                        TextField {
+                                            id: newRoomPerson
+                                            hintText: matrixApi.usesPins ? "2BF1C34A" : "@name:example.org"
+                                            enabled: !newRoomPage.busy && !newRoomPage.looking
+                                            verticalAlignment: VerticalAlignment.Center
+                                            layoutProperties: StackLayoutProperties { spaceQuota: 1 }
+                                            onTextChanging: { newRoomPage.typedPerson = text; }
+                                            onTextChanged: { newRoomPage.typedPerson = text; }
+                                            input {
+                                                flags: TextInputFlag.AutoCapitalizationOff | TextInputFlag.AutoCorrectionOff | TextInputFlag.PredictionOff | TextInputFlag.SpellCheckOff | TextInputFlag.AutoPeriodOff | TextInputFlag.WordSubstitutionOff
+                                                submitKey: SubmitKey.Go
+                                                onSubmitted: { newRoomPage.add(); }
+                                            }
+                                        }
+                                        Button {
+                                            text: matrixApi.isPersonAddress(newRoomPage.typedPerson) || newRoomPage.typedPerson === "" ? qsTr("Add") : qsTr("Search")
+                                            enabled: !newRoomPage.busy && !newRoomPage.looking
+                                            preferredWidth: 180
+                                            verticalAlignment: VerticalAlignment.Center
+                                            onClicked: { newRoomPage.add(); }
+                                        }
+                                    }
+                                    ActivityIndicator {
+                                        running: newRoomPage.busy || newRoomPage.looking; visible: running
+                                        horizontalAlignment: HorizontalAlignment.Center; topMargin: 10
+                                    }
+                                    Label {
+                                        id: newRoomStatus
+                                        visible: text !== ""
+                                        textStyle.color: Color.Red
+                                        textStyle.fontSize: FontSize.Small; multiline: true; topMargin: 10
+                                    }
+                                    Container {
+                                        id: newRoomResults
+                                        horizontalAlignment: HorizontalAlignment.Fill
+                                    }
+                                    Container {
+                                        id: guestList
+                                        horizontalAlignment: HorizontalAlignment.Fill
+                                        topMargin: 10; bottomMargin: 20
+                                    }
+                                    Container {
+                                        horizontalAlignment: HorizontalAlignment.Fill
+                                        layout: StackLayout { orientation: LayoutOrientation.LeftToRight }
+                                        Label {
+                                            text: qsTr("Encrypted. This can't be turned off later.")
+                                            multiline: true
+                                            verticalAlignment: VerticalAlignment.Center
+                                            layoutProperties: StackLayoutProperties { spaceQuota: 1 }
+                                        }
+                                        ToggleButton {
+                                            id: newRoomEncrypted
+                                            checked: true
+                                            enabled: !newRoomPage.busy
+                                            verticalAlignment: VerticalAlignment.Center
+                                        }
+                                    }
+                                    Label {
+                                        text: qsTr("Only people who are invited can join. With just one other person, it is listed among your DMs.")
+                                        multiline: true
+                                        textStyle.fontSize: FontSize.XSmall
+                                        textStyle.color: Color.create("#888888")
+                                    }
+                                }
                             }
-                        }
-                        Label {
-                            text: qsTr("Only people who are invited can join. With just one other person, it is listed among your DMs.")
-                            multiline: true
-                            textStyle.fontSize: FontSize.XSmall
-                            textStyle.color: Color.create("#888888")
                         }
                     }
-                }
+                ]
             }
         },
         SystemDialog {
@@ -3994,403 +4131,444 @@ TabbedPane {
             cancelButton.label: qsTr("Cancel")
             onFinished: {
                 if (joinDialog.result !== SystemUiResult.ConfirmButtonSelection) return;
-                browsePage.joining = true;
-                browseStatus.text = "";
+                rootPane.browseBox.joining();
                 matrixApi.joinRoom(room.address, room.name, room.space);
             }
         },
-        Sheet {
-            id: browseSheet
-            content: Page {
-                id: browsePage
-                property bool loading: false
-                property bool joining: false
-
-                function show(spaceId) {
-                    browseModel.clear();
+        ComponentDefinition {
+            id: browseDef
+            Container {
+                function show(spaceId) { browsePage.show(spaceId); }
+                function done() {
+                    browsePage.joining = false;
+                    browseSheet.close();
+                }
+                function failed(message) {
+                    browsePage.joining = false;
+                    browseStatus.text = message;
+                }
+                function joining() {
+                    browsePage.joining = true;
                     browseStatus.text = "";
-                    joining = false;
-                    loading = true;
-                    browseTitle.title = matrixApi.roomInfo(spaceId).displayName;
-                    browseSheet.open();
-                    matrixApi.browseSpace(spaceId);
                 }
+                function fill(rooms, message) {
+                    browsePage.loading = false;
+                    browseStatus.text = message;
+                    browseModel.clear();
+                    for (var i = 0; i < rooms.length; i++) browseModel.append(rooms[i]);
+                }
+                attachedObjects: [
+                    Sheet {
+                        id: browseSheet
+                        content: Page {
+                            id: browsePage
+                            property bool loading: false
+                            property bool joining: false
 
-                titleBar: TitleBar {
-                    id: browseTitle
-                    dismissAction: ActionItem {
-                        title: qsTr("Close")
-                        onTriggered: { browseSheet.close(); }
-                    }
-                }
-                Container {
-                    Container {
-                        visible: browseStatus.text !== ""
-                        topPadding: 20; bottomPadding: 20; leftPadding: 20; rightPadding: 20
-                        Label {
-                            id: browseStatus
-                            text: ""
-                            multiline: true
+                            function show(spaceId) {
+                                browseModel.clear();
+                                browseStatus.text = "";
+                                joining = false;
+                                loading = true;
+                                browseTitle.title = matrixApi.roomInfo(spaceId).displayName;
+                                browseSheet.open();
+                                matrixApi.browseSpace(spaceId);
+                            }
+
+                            titleBar: TitleBar {
+                                id: browseTitle
+                                dismissAction: ActionItem {
+                                    title: qsTr("Close")
+                                    onTriggered: { browseSheet.close(); }
+                                }
+                            }
+                            Container {
+                                Container {
+                                    visible: browseStatus.text !== ""
+                                    topPadding: 20; bottomPadding: 20; leftPadding: 20; rightPadding: 20
+                                    Label {
+                                        id: browseStatus
+                                        text: ""
+                                        multiline: true
+                                    }
+                                }
+                                ActivityIndicator {
+                                    visible: browsePage.loading || browsePage.joining
+                                    running: visible
+                                    preferredWidth: 100; preferredHeight: 100
+                                    horizontalAlignment: HorizontalAlignment.Center
+                                }
+                                ListView {
+                                    layoutProperties: StackLayoutProperties { spaceQuota: 1 }
+                                    dataModel: ArrayDataModel { id: browseModel }
+                                    property variant emojiBase: rootPane.emojiStyle
+                                    property string accent: rootPane.accent
+                                    property string pressed: rootPane.accentTint("33")
+                                    listItemComponents: [
+                                        ListItemComponent {
+                                            type: ""
+                                            Container {
+                                                id: browseItem
+                                                horizontalAlignment: HorizontalAlignment.Fill
+                                                background: ListItem.active ? Color.create(browseItem.ListItem.view.pressed) : Color.Transparent
+                                                Container {
+                                                    topPadding: 16; bottomPadding: 16; leftPadding: 20; rightPadding: 20
+                                                    Label {
+                                                        text: ListItemData.name
+                                                        textFormat: TextFormat.Plain
+                                                        textStyle.base: browseItem.ListItem.view.emojiBase
+                                                        bottomMargin: 0
+                                                    }
+                                                    Label {
+                                                        text: (ListItemData.space ? qsTr("Space, ") : "") +
+                                                              (ListItemData.members === 1 ? qsTr("%1 member").arg(ListItemData.members) : qsTr("%1 members").arg(ListItemData.members)) +
+                                                              (ListItemData.canJoin ? "" : qsTr(", needs an invite"))
+                                                        textStyle.fontSize: FontSize.XSmall
+                                                        textStyle.color: Color.create("#888888")
+                                                        topMargin: 0; bottomMargin: 0
+                                                    }
+                                                    Label {
+                                                        visible: ListItemData.topic !== ""
+                                                        text: ListItemData.topic
+                                                        textFormat: TextFormat.Plain
+                                                        textStyle.base: browseItem.ListItem.view.emojiBase
+                                                        textStyle.fontSize: FontSize.Small
+                                                        topMargin: 4
+                                                    }
+                                                }
+                                                Divider { topMargin: 0; bottomMargin: 0 }
+                                            }
+                                        }
+                                    ]
+                                    onTriggered: {
+                                        var room = browseModel.data(indexPath);
+                                        if (browsePage.joining) return;
+                                        if (!room.canJoin) {
+                                            browseStatus.text = qsTr("Someone has to invite you to %1 first.").arg(room.name);
+                                            return;
+                                        }
+                                        joinDialog.room = room;
+                                        joinDialog.title = room.space ? qsTr("Join Space") : qsTr("Join Room");
+                                        joinDialog.body = qsTr("Join %1?").arg(room.name) + (room.topic !== "" ? "\n\n" + room.topic : "");
+                                        joinDialog.show();
+                                    }
+                                }
+                            }
                         }
                     }
-                    ActivityIndicator {
-                        visible: browsePage.loading || browsePage.joining
-                        running: visible
-                        preferredWidth: 100; preferredHeight: 100
-                        horizontalAlignment: HorizontalAlignment.Center
-                    }
-                    ListView {
-                        layoutProperties: StackLayoutProperties { spaceQuota: 1 }
-                        dataModel: ArrayDataModel { id: browseModel }
-                        property variant emojiBase: rootPane.emojiStyle
-                        property string accent: rootPane.accent
-                        property string pressed: rootPane.accentTint("33")
-                        listItemComponents: [
-                            ListItemComponent {
-                                type: ""
+                ]
+            }
+        },
+        ComponentDefinition {
+            id: themeDef
+            Container {
+                function open() { backgroundSheet.open(); }
+                attachedObjects: [
+                    Sheet {
+                        id: backgroundSheet
+                        onOpened: { themePage.showOwn(); }
+                        content: Page {
+                            id: themePage
+                            property real paneWidth: 720
+                            // For the preview, as in the newest chat
+                            property string ownName: ""
+                            property string ownFaceUrl: ""
+                            property string ownFacePath: ""
+
+                            function showOwn() {
+                                var rooms = matrixApi.loadRooms();
+                                if (rooms.length > 0) {
+                                    ownName = matrixApi.memberName(rooms[0].roomId, matrixApi.userId);
+                                    ownFaceUrl = matrixApi.memberAvatar(rooms[0].roomId, matrixApi.userId);
+                                } else {
+                                    ownName = matrixApi.userId.substring(1).split(":")[0];
+                                    ownFaceUrl = "";
+                                }
+                                ownFacePath = ownFaceUrl !== "" ? matrixApi.localMediaUrl(ownFaceUrl) : "";
+                            }
+
+                            titleBar: TitleBar {
+                                title: qsTr("Chat Theme")
+                                dismissAction: ActionItem {
+                                    title: qsTr("Done")
+                                    onTriggered: { backgroundSheet.close(); }
+                                }
+                            }
+                            Container {
+                                // The preview stays in place, to see what the choices below it do
                                 Container {
-                                    id: browseItem
+                                    layout: DockLayout {}
                                     horizontalAlignment: HorizontalAlignment.Fill
-                                    background: ListItem.active ? Color.create(browseItem.ListItem.view.pressed) : Color.Transparent
+                                    // Always the same, so that the page doesn't move with the style
+                                    preferredHeight: rootPane.compact ? 300 : 420
+                                    minHeight: rootPane.compact ? 300 : 420
+                                    maxHeight: rootPane.compact ? 300 : 420
+                                    background: rootPane.wall
+                                    attachedObjects: [
+                                        LayoutUpdateHandler {
+                                            onLayoutFrameChanged: {
+                                                if (layoutFrame.width > 0) themePage.paneWidth = layoutFrame.width;
+                                            }
+                                        }
+                                    ]
+                                    ImageView {
+                                        visible: chatBackground.photo !== ""
+                                        imageSource: chatBackground.photo
+                                        scalingMethod: ScalingMethod.AspectFill
+                                        horizontalAlignment: HorizontalAlignment.Fill
+                                        verticalAlignment: VerticalAlignment.Fill
+                                    }
                                     Container {
-                                        topPadding: 16; bottomPadding: 16; leftPadding: 20; rightPadding: 20
-                                        Label {
-                                            text: ListItemData.name
-                                            textFormat: TextFormat.Plain
-                                            textStyle.base: browseItem.ListItem.view.emojiBase
-                                            bottomMargin: 0
+                                        visible: chatBackground.photo !== ""
+                                        background: rootPane.wall
+                                        opacity: rootPane.photoDimming
+                                        horizontalAlignment: HorizontalAlignment.Fill
+                                        verticalAlignment: VerticalAlignment.Fill
+                                    }
+                                    Container {
+                                        horizontalAlignment: HorizontalAlignment.Fill
+                                        verticalAlignment: VerticalAlignment.Center
+                                        MessagePreview {
+                                            name: "Anna"
+                                            text: qsTr("How does this look? \uD83D\uDE00")
+                                            time: qsTr("10:24 AM")
+                                            nativeStyle: rootPane.nativeStyle
+                                            dark: rootPane.dark
+                                            compact: rootPane.compact
+                                            art: rootPane.art
+                                            paneWidth: themePage.paneWidth
+                                            emojiBase: rootPane.emojiStyle
+                                            ownMetaColor: Color.create(rootPane.dark ? chatBackground.metaDark : chatBackground.metaLight)
                                         }
-                                        Label {
-                                            text: (ListItemData.space ? qsTr("Space, ") : "") +
-                                                  (ListItemData.members === 1 ? qsTr("%1 member").arg(ListItemData.members) : qsTr("%1 members").arg(ListItemData.members)) +
-                                                  (ListItemData.canJoin ? "" : qsTr(", needs an invite"))
-                                            textStyle.fontSize: FontSize.XSmall
-                                            textStyle.color: Color.create("#888888")
-                                            topMargin: 0; bottomMargin: 0
-                                        }
-                                        Label {
-                                            visible: ListItemData.topic !== ""
-                                            text: ListItemData.topic
-                                            textFormat: TextFormat.Plain
-                                            textStyle.base: browseItem.ListItem.view.emojiBase
-                                            textStyle.fontSize: FontSize.Small
-                                            topMargin: 4
+                                        MessagePreview {
+                                            isOwn: true
+                                            name: themePage.ownName
+                                            facePath: themePage.ownFacePath
+                                            text: qsTr("Easy to read \uD83D\uDC4D")
+                                            time: qsTr("10:25 AM")
+                                            nativeStyle: rootPane.nativeStyle
+                                            dark: rootPane.dark
+                                            compact: rootPane.compact
+                                            art: rootPane.art
+                                            paneWidth: themePage.paneWidth
+                                            emojiBase: rootPane.emojiStyle
+                                            ownMetaColor: Color.create(rootPane.dark ? chatBackground.metaDark : chatBackground.metaLight)
                                         }
                                     }
-                                    Divider { topMargin: 0; bottomMargin: 0 }
+                                    ActivityIndicator {
+                                        visible: chatBackground.busy
+                                        running: chatBackground.busy
+                                        preferredWidth: 120; preferredHeight: 120
+                                        horizontalAlignment: HorizontalAlignment.Center
+                                        verticalAlignment: VerticalAlignment.Center
+                                    }
+                                }
+
+                                ScrollView {
+                                    layoutProperties: StackLayoutProperties { spaceQuota: 1 }
+                                    scrollViewProperties.scrollMode: ScrollMode.Vertical
+                                    Container {
+                                        horizontalAlignment: HorizontalAlignment.Fill
+                                        topPadding: 30; bottomPadding: 30; leftPadding: 20; rightPadding: 20
+                                        Label {
+                                            text: qsTr("Messages")
+                                            textStyle.fontWeight: FontWeight.Bold
+                                        }
+                                        SegmentedControl {
+                                            id: styleChoice
+                                            focusAutoShow: FocusAutoShow.None // or the page scrolls to it when it is tapped
+                                            // It may select something by itself while the page is made
+                                            property bool ready: false
+                                            horizontalAlignment: HorizontalAlignment.Fill
+                                            Option { text: qsTr("Native") }
+                                            Option { text: qsTr("Modern") }
+                                            onSelectedIndexChanged: {
+                                                if (ready && selectedIndex >= 0) chatBackground.setModern(selectedIndex === 1);
+                                            }
+                                        }
+                                        Label {
+                                            text: qsTr("Emoji")
+                                            textStyle.fontWeight: FontWeight.Bold
+                                            topMargin: 30
+                                        }
+                                        SegmentedControl {
+                                            id: emojiChoice
+                                            focusAutoShow: FocusAutoShow.None // or the page scrolls to it when it is tapped
+                                            property bool ready: false
+                                            property variant fonts: ["noto", "twemoji"]
+                                            horizontalAlignment: HorizontalAlignment.Fill
+                                            Option { text: "Google" }
+                                            Option { text: "Twemoji" }
+                                            onSelectedIndexChanged: {
+                                                if (ready && selectedIndex >= 0) chatBackground.setEmojiFont(fonts[selectedIndex]);
+                                            }
+                                        }
+                                        Label {
+                                            text: "\uD83D\uDE00 \uD83D\uDE02 \uD83D\uDE0D \uD83D\uDC4D \uD83C\uDF89 \uD83D\uDC3B \uD83C\uDF55 \uD83D\uDE97"
+                                            textFormat: TextFormat.Plain
+                                            textStyle.base: rootPane.emojiStyle
+                                            textStyle.fontSize: FontSize.XLarge
+                                            horizontalAlignment: HorizontalAlignment.Center
+                                        }
+                                        Label {
+                                            text: qsTr("Titles, messages, buttons and tabs")
+                                            textStyle.fontWeight: FontWeight.Bold
+                                            topMargin: 30
+                                        }
+                                        Container {
+                                            id: themeRow1
+                                            horizontalAlignment: HorizontalAlignment.Fill
+                                            layout: StackLayout { orientation: LayoutOrientation.LeftToRight }
+                                        }
+                                        Container {
+                                            id: themeRow2
+                                            horizontalAlignment: HorizontalAlignment.Fill
+                                            layout: StackLayout { orientation: LayoutOrientation.LeftToRight }
+                                        }
+                                        Label {
+                                            text: qsTr("Background")
+                                            textStyle.fontWeight: FontWeight.Bold
+                                            topMargin: 30
+                                        }
+                                        Container {
+                                            id: swatchRow1
+                                            horizontalAlignment: HorizontalAlignment.Fill
+                                            layout: StackLayout { orientation: LayoutOrientation.LeftToRight }
+                                        }
+                                        Container {
+                                            id: swatchRow2
+                                            horizontalAlignment: HorizontalAlignment.Fill
+                                            layout: StackLayout { orientation: LayoutOrientation.LeftToRight }
+                                        }
+                                        Button {
+                                            text: chatBackground.busy ? qsTr("Preparing photo...") : qsTr("Choose a photo")
+                                            enabled: !chatBackground.busy
+                                            horizontalAlignment: HorizontalAlignment.Fill
+                                            topMargin: 30
+                                            onClicked: { backgroundPicker.open(); }
+                                        }
+                                        Label {
+                                            text: qsTr("Photos are dimmed to keep messages readable. The theme is used in all chats of this account, and only you can see it.")
+                                            multiline: true
+                                            textStyle.fontSize: FontSize.XSmall
+                                            textStyle.color: Color.create("#888888")
+                                            topMargin: 20
+                                        }
+                                    }
                                 }
                             }
-                        ]
-                        onTriggered: {
-                            var room = browseModel.data(indexPath);
-                            if (browsePage.joining) return;
-                            if (!room.canJoin) {
-                                browseStatus.text = qsTr("Someone has to invite you to %1 first.").arg(room.name);
-                                return;
+                            onCreationCompleted: {
+                                styleChoice.selectedIndex = chatBackground.modern ? 1 : 0;
+                                styleChoice.ready = true;
+                                emojiChoice.selectedIndex = Math.max(0, emojiChoice.fonts.indexOf(chatBackground.emojiFont));
+                                emojiChoice.ready = true;
+                                chatBackground.emojiFontChanged.connect(function() {
+                                    emojiChoice.selectedIndex = Math.max(0, emojiChoice.fonts.indexOf(chatBackground.emojiFont));
+                                });
+                                matrixApi.mediaDownloaded.connect(function(mxc, localPath) {
+                                    if (themePage.ownFaceUrl !== "" && mxc === themePage.ownFaceUrl) themePage.ownFacePath = localPath;
+                                });
+                                matrixApi.memberNameChanged.connect(function(roomId, userId) {
+                                    // Only once the page was opened
+                                    if (userId === matrixApi.userId && themePage.ownName !== "") themePage.showOwn();
+                                });
+                                // Another account may have another style
+                                chatBackground.themeChanged.connect(function() {
+                                    styleChoice.selectedIndex = chatBackground.modern ? 1 : 0;
+                                });
+                                var themes = chatBackground.themes();
+                                for (var t = 0; t < themes.length; t++) {
+                                    var theme = swatchDef.createObject();
+                                    theme.name = themes[t].name;
+                                    theme.accent = themes[t].accent;
+                                    (t < 4 ? themeRow1 : themeRow2).add(theme);
+                                }
+                                for (var i = 0; i < rootPane.wallColors.length; i++) {
+                                    var swatch = swatchDef.createObject();
+                                    swatch.name = rootPane.wallColors[i][0];
+                                    (i < 4 ? swatchRow1 : swatchRow2).add(swatch);
+                                }
+                                chatBackground.failed.connect(function(message) {
+                                    sendFailedToast.body = message;
+                                    sendFailedToast.show();
+                                });
                             }
-                            joinDialog.room = room;
-                            joinDialog.title = room.space ? qsTr("Join Space") : qsTr("Join Room");
-                            joinDialog.body = qsTr("Join %1?").arg(room.name) + (room.topic !== "" ? "\n\n" + room.topic : "");
-                            joinDialog.show();
                         }
                     }
-                }
+                ]
             }
         },
-        Sheet {
-            id: backgroundSheet
-            onOpened: { themePage.showOwn(); }
-            content: Page {
-                id: themePage
-                property real paneWidth: 720
-                // For the preview, as in the newest chat
-                property string ownName: ""
-                property string ownFaceUrl: ""
-                property string ownFacePath: ""
-
-                function showOwn() {
-                    var rooms = matrixApi.loadRooms();
-                    if (rooms.length > 0) {
-                        ownName = matrixApi.memberName(rooms[0].roomId, matrixApi.userId);
-                        ownFaceUrl = matrixApi.memberAvatar(rooms[0].roomId, matrixApi.userId);
-                    } else {
-                        ownName = matrixApi.userId.substring(1).split(":")[0];
-                        ownFaceUrl = "";
-                    }
-                    ownFacePath = ownFaceUrl !== "" ? matrixApi.localMediaUrl(ownFaceUrl) : "";
+        ComponentDefinition {
+            id: recoveryDef
+            Container {
+                function open() { recoverySheet.open(); }
+                function close() { recoverySheet.close(); }
+                function finished(message) { // empty if it worked
+                    recoveryPage.busy = false;
+                    if (message === "") recoverySheet.close();
+                    else recoveryStatus.text = message;
                 }
+                attachedObjects: [
+                    Sheet {
+                        id: recoverySheet
+                        // Don't leave the key sitting in the text field
+                        onClosed: { recoveryKeyField.text = ""; recoveryStatus.text = ""; }
+                        content: Page {
+                            id: recoveryPage
+                            property bool busy: false
+                            property string typedKey: ""
 
-                titleBar: TitleBar {
-                    title: qsTr("Chat Theme")
-                    dismissAction: ActionItem {
-                        title: qsTr("Done")
-                        onTriggered: { backgroundSheet.close(); }
-                    }
-                }
-                Container {
-                    // The preview stays in place, to see what the choices below it do
-                    Container {
-                        layout: DockLayout {}
-                        horizontalAlignment: HorizontalAlignment.Fill
-                        // Always the same, so that the page doesn't move with the style
-                        preferredHeight: rootPane.compact ? 300 : 420
-                        minHeight: rootPane.compact ? 300 : 420
-                        maxHeight: rootPane.compact ? 300 : 420
-                        background: rootPane.wall
-                        attachedObjects: [
-                            LayoutUpdateHandler {
-                                onLayoutFrameChanged: {
-                                    if (layoutFrame.width > 0) themePage.paneWidth = layoutFrame.width;
+                            titleBar: TitleBar {
+                                title: qsTr("Recovery Key")
+                                dismissAction: ActionItem {
+                                    title: qsTr("Cancel")
+                                    enabled: !recoveryPage.busy
+                                    onTriggered: { recoverySheet.close(); }
                                 }
                             }
-                        ]
-                        ImageView {
-                            visible: chatBackground.photo !== ""
-                            imageSource: chatBackground.photo
-                            scalingMethod: ScalingMethod.AspectFill
-                            horizontalAlignment: HorizontalAlignment.Fill
-                            verticalAlignment: VerticalAlignment.Fill
-                        }
-                        Container {
-                            visible: chatBackground.photo !== ""
-                            background: rootPane.wall
-                            opacity: rootPane.photoDimming
-                            horizontalAlignment: HorizontalAlignment.Fill
-                            verticalAlignment: VerticalAlignment.Fill
-                        }
-                        Container {
-                            horizontalAlignment: HorizontalAlignment.Fill
-                            verticalAlignment: VerticalAlignment.Center
-                            MessagePreview {
-                                name: "Anna"
-                                text: qsTr("How does this look? \uD83D\uDE00")
-                                time: qsTr("10:24 AM")
-                                nativeStyle: rootPane.nativeStyle
-                                dark: rootPane.dark
-                                compact: rootPane.compact
-                                art: rootPane.art
-                                paneWidth: themePage.paneWidth
-                                emojiBase: rootPane.emojiStyle
-                                ownMetaColor: Color.create(rootPane.dark ? chatBackground.metaDark : chatBackground.metaLight)
-                            }
-                            MessagePreview {
-                                isOwn: true
-                                name: themePage.ownName
-                                facePath: themePage.ownFacePath
-                                text: qsTr("Easy to read \uD83D\uDC4D")
-                                time: qsTr("10:25 AM")
-                                nativeStyle: rootPane.nativeStyle
-                                dark: rootPane.dark
-                                compact: rootPane.compact
-                                art: rootPane.art
-                                paneWidth: themePage.paneWidth
-                                emojiBase: rootPane.emojiStyle
-                                ownMetaColor: Color.create(rootPane.dark ? chatBackground.metaDark : chatBackground.metaLight)
-                            }
-                        }
-                        ActivityIndicator {
-                            visible: chatBackground.busy
-                            running: chatBackground.busy
-                            preferredWidth: 120; preferredHeight: 120
-                            horizontalAlignment: HorizontalAlignment.Center
-                            verticalAlignment: VerticalAlignment.Center
-                        }
-                    }
-
-                    ScrollView {
-                        layoutProperties: StackLayoutProperties { spaceQuota: 1 }
-                        scrollViewProperties.scrollMode: ScrollMode.Vertical
-                        Container {
-                            horizontalAlignment: HorizontalAlignment.Fill
-                            topPadding: 30; bottomPadding: 30; leftPadding: 20; rightPadding: 20
-                            Label {
-                                text: qsTr("Messages")
-                                textStyle.fontWeight: FontWeight.Bold
-                            }
-                            SegmentedControl {
-                                id: styleChoice
-                                focusAutoShow: FocusAutoShow.None // or the page scrolls to it when it is tapped
-                                // It may select something by itself while the page is made
-                                property bool ready: false
-                                horizontalAlignment: HorizontalAlignment.Fill
-                                Option { text: qsTr("Native") }
-                                Option { text: qsTr("Modern") }
-                                onSelectedIndexChanged: {
-                                    if (ready && selectedIndex >= 0) chatBackground.setModern(selectedIndex === 1);
+                            ScrollView {
+                                Container {
+                                    topPadding: 40; leftPadding: 30; rightPadding: 30; bottomPadding: 40
+                                    Label {
+                                        text: qsTr("Enter the recovery key you saved when you set up key backup in Element. Older versions call it a Security Key.")
+                                        multiline: true; bottomMargin: 30
+                                    }
+                                    TextArea {
+                                        id: recoveryKeyField
+                                        hintText: "EsTc 1234 5678 ..."
+                                        enabled: !recoveryPage.busy
+                                        // The text property lags behind while typing, so track both signals
+                                        onTextChanging: { recoveryPage.typedKey = text; }
+                                        onTextChanged: { recoveryPage.typedKey = text; }
+                                        // Case matters, so the keyboard must not change anything
+                                        input.flags: TextInputFlag.AutoCapitalizationOff | TextInputFlag.AutoCorrectionOff | TextInputFlag.PredictionOff | TextInputFlag.SpellCheckOff | TextInputFlag.AutoPeriodOff | TextInputFlag.WordSubstitutionOff
+                                        bottomMargin: 20
+                                    }
+                                    Button {
+                                        text: recoveryPage.busy ? qsTr("Restoring...") : qsTr("Restore")
+                                        enabled: !recoveryPage.busy
+                                        horizontalAlignment: HorizontalAlignment.Fill
+                                        onClicked: {
+                                            recoveryStatus.text = "";
+                                            recoveryPage.busy = true;
+                                            matrixApi.restoreKeyBackup(recoveryPage.typedKey);
+                                        }
+                                    }
+                                    ActivityIndicator {
+                                        running: recoveryPage.busy; visible: recoveryPage.busy
+                                        horizontalAlignment: HorizontalAlignment.Center; topMargin: 20
+                                    }
+                                    Label {
+                                        id: recoveryStatus
+                                        visible: text !== ""
+                                        textStyle.color: Color.Red
+                                        textStyle.fontSize: FontSize.Small; multiline: true; topMargin: 20
+                                    }
                                 }
                             }
-                            Label {
-                                text: qsTr("Emoji")
-                                textStyle.fontWeight: FontWeight.Bold
-                                topMargin: 30
-                            }
-                            SegmentedControl {
-                                id: emojiChoice
-                                focusAutoShow: FocusAutoShow.None // or the page scrolls to it when it is tapped
-                                property bool ready: false
-                                property variant fonts: ["noto", "twemoji"]
-                                horizontalAlignment: HorizontalAlignment.Fill
-                                Option { text: "Google" }
-                                Option { text: "Twemoji" }
-                                onSelectedIndexChanged: {
-                                    if (ready && selectedIndex >= 0) chatBackground.setEmojiFont(fonts[selectedIndex]);
-                                }
-                            }
-                            Label {
-                                text: "\uD83D\uDE00 \uD83D\uDE02 \uD83D\uDE0D \uD83D\uDC4D \uD83C\uDF89 \uD83D\uDC3B \uD83C\uDF55 \uD83D\uDE97"
-                                textFormat: TextFormat.Plain
-                                textStyle.base: rootPane.emojiStyle
-                                textStyle.fontSize: FontSize.XLarge
-                                horizontalAlignment: HorizontalAlignment.Center
-                            }
-                            Container {
-                                id: emojiFonts
-                                visible: false
-                            }
-                            Label {
-                                text: qsTr("Titles, messages, buttons and tabs")
-                                textStyle.fontWeight: FontWeight.Bold
-                                topMargin: 30
-                            }
-                            Container {
-                                id: themeRow1
-                                horizontalAlignment: HorizontalAlignment.Fill
-                                layout: StackLayout { orientation: LayoutOrientation.LeftToRight }
-                            }
-                            Container {
-                                id: themeRow2
-                                horizontalAlignment: HorizontalAlignment.Fill
-                                layout: StackLayout { orientation: LayoutOrientation.LeftToRight }
-                            }
-                            Label {
-                                text: qsTr("Background")
-                                textStyle.fontWeight: FontWeight.Bold
-                                topMargin: 30
-                            }
-                            Container {
-                                id: swatchRow1
-                                horizontalAlignment: HorizontalAlignment.Fill
-                                layout: StackLayout { orientation: LayoutOrientation.LeftToRight }
-                            }
-                            Container {
-                                id: swatchRow2
-                                horizontalAlignment: HorizontalAlignment.Fill
-                                layout: StackLayout { orientation: LayoutOrientation.LeftToRight }
-                            }
-                            Button {
-                                text: chatBackground.busy ? qsTr("Preparing photo...") : qsTr("Choose a photo")
-                                enabled: !chatBackground.busy
-                                horizontalAlignment: HorizontalAlignment.Fill
-                                topMargin: 30
-                                onClicked: { backgroundPicker.open(); }
-                            }
-                            Label {
-                                text: qsTr("Photos are dimmed to keep messages readable. The theme is used in all chats of this account, and only you can see it.")
-                                multiline: true
-                                textStyle.fontSize: FontSize.XSmall
-                                textStyle.color: Color.create("#888888")
-                                topMargin: 20
-                            }
                         }
                     }
-                }
-                onCreationCompleted: {
-                    styleChoice.selectedIndex = chatBackground.modern ? 1 : 0;
-                    styleChoice.ready = true;
-                    emojiChoice.selectedIndex = Math.max(0, emojiChoice.fonts.indexOf(chatBackground.emojiFont));
-                    emojiChoice.ready = true;
-                    chatBackground.emojiFontChanged.connect(function() {
-                        rootPane.showEmojiFont();
-                        emojiChoice.selectedIndex = Math.max(0, emojiChoice.fonts.indexOf(chatBackground.emojiFont));
-                    });
-                    rootPane.showEmojiFont();
-                    matrixApi.mediaDownloaded.connect(function(mxc, localPath) {
-                        if (themePage.ownFaceUrl !== "" && mxc === themePage.ownFaceUrl) themePage.ownFacePath = localPath;
-                    });
-                    matrixApi.memberNameChanged.connect(function(roomId, userId) {
-                        // Only once the page was opened
-                        if (userId === matrixApi.userId && themePage.ownName !== "") themePage.showOwn();
-                    });
-                    // Another account may have another style
-                    chatBackground.themeChanged.connect(function() {
-                        styleChoice.selectedIndex = chatBackground.modern ? 1 : 0;
-                    });
-                    var themes = chatBackground.themes();
-                    for (var t = 0; t < themes.length; t++) {
-                        var theme = swatchDef.createObject();
-                        theme.name = themes[t].name;
-                        theme.accent = themes[t].accent;
-                        (t < 4 ? themeRow1 : themeRow2).add(theme);
-                    }
-                    for (var i = 0; i < rootPane.wallColors.length; i++) {
-                        var swatch = swatchDef.createObject();
-                        swatch.name = rootPane.wallColors[i][0];
-                        (i < 4 ? swatchRow1 : swatchRow2).add(swatch);
-                    }
-                    chatBackground.failed.connect(function(message) {
-                        sendFailedToast.body = message;
-                        sendFailedToast.show();
-                    });
-                }
-            }
-        },
-        Sheet {
-            id: recoverySheet
-            // Don't leave the key sitting in the text field
-            onClosed: { recoveryKeyField.text = ""; recoveryStatus.text = ""; }
-            content: Page {
-                id: recoveryPage
-                property bool busy: false
-                property string typedKey: ""
-
-                titleBar: TitleBar {
-                    title: qsTr("Recovery Key")
-                    dismissAction: ActionItem {
-                        title: qsTr("Cancel")
-                        enabled: !recoveryPage.busy
-                        onTriggered: { recoverySheet.close(); }
-                    }
-                }
-                ScrollView {
-                    Container {
-                        topPadding: 40; leftPadding: 30; rightPadding: 30; bottomPadding: 40
-                        Label {
-                            text: qsTr("Enter the recovery key you saved when you set up key backup in Element. Older versions call it a Security Key.")
-                            multiline: true; bottomMargin: 30
-                        }
-                        TextArea {
-                            id: recoveryKeyField
-                            hintText: "EsTc 1234 5678 ..."
-                            enabled: !recoveryPage.busy
-                            // The text property lags behind while typing, so track both signals
-                            onTextChanging: { recoveryPage.typedKey = text; }
-                            onTextChanged: { recoveryPage.typedKey = text; }
-                            // Case matters, so the keyboard must not change anything
-                            input.flags: TextInputFlag.AutoCapitalizationOff | TextInputFlag.AutoCorrectionOff | TextInputFlag.PredictionOff | TextInputFlag.SpellCheckOff | TextInputFlag.AutoPeriodOff | TextInputFlag.WordSubstitutionOff
-                            bottomMargin: 20
-                        }
-                        Button {
-                            text: recoveryPage.busy ? qsTr("Restoring...") : qsTr("Restore")
-                            enabled: !recoveryPage.busy
-                            horizontalAlignment: HorizontalAlignment.Fill
-                            onClicked: {
-                                recoveryStatus.text = "";
-                                recoveryPage.busy = true;
-                                matrixApi.restoreKeyBackup(recoveryPage.typedKey);
-                            }
-                        }
-                        ActivityIndicator {
-                            running: recoveryPage.busy; visible: recoveryPage.busy
-                            horizontalAlignment: HorizontalAlignment.Center; topMargin: 20
-                        }
-                        Label {
-                            id: recoveryStatus
-                            visible: text !== ""
-                            textStyle.color: Color.Red
-                            textStyle.fontSize: FontSize.Small; multiline: true; topMargin: 20
-                        }
-                    }
-                }
+                ]
             }
         },
         // The other one is loaded when it is chosen, see showEmojiFont()
@@ -4551,7 +4729,7 @@ TabbedPane {
             cancelButton.label: qsTr("Cancel")
             onFinished: {
                 if (invitePrompt.result === SystemUiResult.ConfirmButtonSelection)
-                    matrixApi.inviteToRoom(detailsPage.roomId, invitePrompt.inputFieldTextEntry());
+                    matrixApi.inviteToRoom(rootPane.detailsRoom(), invitePrompt.inputFieldTextEntry());
             }
         },
         SystemDialog {
@@ -4836,479 +5014,569 @@ TabbedPane {
                 }
             }
         },
-        Sheet {
-            id: detailsSheet
-            onOpened: { detailsPage.partnerClockOn = true; detailsPage.partnerClock(); }
-            onClosed: { roomLook.stop(); detailsPage.partnerClockOn = false; }
-            content: Page {
-                id: detailsPage
-                property string roomId: ""
-                property bool direct: false
-                property bool loading: false
-                property bool canInvite: false
-                property bool fillingMode: false
-                property double mutedUntil: 0
-                property int memberCount: 0
-                property string partnerId: ""   // the other person in a direct chat
-                property bool blocked: false    // they are
-                property string partnerStatus: ""   // their profile fields, in a direct chat
-                property string partnerPronouns: ""
-                property string partnerTimeZone: ""
-                property string partnerLocalTime: ""
-                property bool partnerClockOn: false
-
-                function show(chat) {
-                    roomId = chat.roomId;
-                    direct = matrixApi.isDirectMessage(roomId);
-                    loading = true;
-                    canInvite = false;
-                    memberCount = 0;
-                    partnerId = "";
-                    partnerStatus = "";
-                    partnerPronouns = "";
-                    partnerTimeZone = "";
-                    partnerLocalTime = "";
-                    blocked = false;
-                    memberModel.clear();
-                    detailsName.text = chat.roomName !== "" ? chat.roomName : chat.roomId;
-                    detailsPicture.imageSource = chat.avatarPath !== "" ? chat.avatarPath
-                                                                        : "asset:///images/default_avatar.png";
-                    detailsTopic.text = "";
-                    detailsAddress.text = "";
-                    detailsProblem.text = "";
-                    detailsEncryption.text = chat.encryption === "encrypted" ? qsTr("Messages here are encrypted.")
-                                           : chat.encryption === "plain" ? qsTr("Messages here are not encrypted.") : "";
-                    showMode();
-                    detailsTabs.selectedIndex = 0;
-                    detailsSheet.open();
-                    matrixApi.loadRoomDetails(roomId);
+        ComponentDefinition {
+            id: detailsDef
+            Container {
+                property alias roomId: detailsPage.roomId
+                function show(chat) { detailsPage.show(chat); }
+                function close() {
+                    membersSheet.close();
+                    detailsSheet.close();
                 }
+                function showMode() { detailsPage.showMode(); }
+                function fill(details) { detailsPage.fill(details); }
+                function showBlocked() { detailsPage.blocked = matrixApi.isBlocked(detailsPage.partnerId); }
+                attachedObjects: [
+                    Sheet {
+                        id: detailsSheet
+                        onOpened: { detailsPage.partnerClockOn = true; detailsPage.partnerClock(); }
+                        onClosed: { roomLook.stop(); detailsPage.partnerClockOn = false; }
+                        content: Page {
+                            id: detailsPage
+                            property string roomId: ""
+                            property bool direct: false
+                            property bool loading: false
+                            property bool canInvite: false
+                            property bool fillingMode: false
+                            property double mutedUntil: 0
+                            property int memberCount: 0
+                            property string partnerId: ""   // the other person in a direct chat
+                            property bool blocked: false    // they are
+                            property string partnerStatus: ""   // their profile fields, in a direct chat
+                            property string partnerPronouns: ""
+                            property string partnerTimeZone: ""
+                            property string partnerLocalTime: ""
+                            property bool partnerClockOn: false
 
-                function showMode() {
-                    if (roomId === "") return;
-                    fillingMode = true;
-                    modeGroup.selectedIndex = ["all", "mentions", "none"].indexOf(matrixApi.notificationMode(roomId));
-                    fillingMode = false;
-                    mutedUntil = matrixApi.mutedUntil(roomId);
-                }
+                            function show(chat) {
+                                roomId = chat.roomId;
+                                direct = matrixApi.isDirectMessage(roomId);
+                                loading = true;
+                                canInvite = false;
+                                memberCount = 0;
+                                partnerId = "";
+                                partnerStatus = "";
+                                partnerPronouns = "";
+                                partnerTimeZone = "";
+                                partnerLocalTime = "";
+                                blocked = false;
+                                memberModel.clear();
+                                detailsName.text = chat.roomName !== "" ? chat.roomName : chat.roomId;
+                                detailsPicture.imageSource = chat.avatarPath !== "" ? chat.avatarPath
+                                                                                    : "asset:///images/default_avatar.png";
+                                detailsTopic.text = "";
+                                detailsAddress.text = "";
+                                detailsProblem.text = "";
+                                detailsEncryption.text = chat.encryption === "encrypted" ? qsTr("Messages here are encrypted.")
+                                                       : chat.encryption === "plain" ? qsTr("Messages here are not encrypted.") : "";
+                                showMode();
+                                detailsTabs.selectedIndex = 0;
+                                detailsSheet.open();
+                                matrixApi.loadRoomDetails(roomId);
+                            }
 
-                // The other person's status, pronouns and time zone, for a direct chat.
-                // Read when the details arrive, and again when the profile changes.
-                function refreshPartner() {
-                    if (!direct || partnerId === "") {
-                        partnerStatus = "";
-                        partnerPronouns = "";
-                        partnerTimeZone = "";
-                        partnerLocalTime = "";
-                        return;
-                    }
-                    partnerStatus = matrixApi.statusMessage(partnerId);
-                    partnerPronouns = matrixApi.pronouns(partnerId);
-                    partnerTimeZone = matrixApi.timeZoneName(partnerId);
-                    partnerLocalTime = partnerTimeZone !== "" ? matrixApi.localTime(partnerId, new Date().getTime()) : "";
-                }
+                            function showMode() {
+                                if (roomId === "") return;
+                                fillingMode = true;
+                                modeGroup.selectedIndex = ["all", "mentions", "none"].indexOf(matrixApi.notificationMode(roomId));
+                                fillingMode = false;
+                                mutedUntil = matrixApi.mutedUntil(roomId);
+                            }
 
-                // Their local time, kept fresh while the sheet is open. Cascades has no
-                // timer for QML, so this chains accountService.wait().
-                function partnerClock() {
-                    partnerLocalTime = partnerTimeZone !== "" && partnerId !== ""
-                        ? matrixApi.localTime(partnerId, new Date().getTime()) : "";
-                    if (partnerClockOn) accountService.wait(20000, "details clock");
-                }
+                            // The other person's status, pronouns and time zone, for a direct chat.
+                            // Read when the details arrive, and again when the profile changes.
+                            function refreshPartner() {
+                                if (!direct || partnerId === "") {
+                                    partnerStatus = "";
+                                    partnerPronouns = "";
+                                    partnerTimeZone = "";
+                                    partnerLocalTime = "";
+                                    return;
+                                }
+                                partnerStatus = matrixApi.statusMessage(partnerId);
+                                partnerPronouns = matrixApi.pronouns(partnerId);
+                                partnerTimeZone = matrixApi.timeZoneName(partnerId);
+                                partnerLocalTime = partnerTimeZone !== "" ? matrixApi.localTime(partnerId, new Date().getTime()) : "";
+                            }
 
-                onCreationCompleted: {
-                    accountService.waited.connect(function(what) {
-                        if (what === "details clock" && partnerClockOn) partnerClock();
-                    });
-                    matrixApi.statusChanged.connect(function(userId) {
-                        if (userId === partnerId) refreshPartner();
-                    });
-                }
+                            // Their local time, kept fresh while the sheet is open. Cascades has no
+                            // timer for QML, so this chains accountService.wait().
+                            function partnerClock() {
+                                partnerLocalTime = partnerTimeZone !== "" && partnerId !== ""
+                                    ? matrixApi.localTime(partnerId, new Date().getTime()) : "";
+                                if (partnerClockOn) accountService.wait(20000, "details clock");
+                            }
 
-                function fill(details) {
-                    loading = false;
-                    canInvite = details.canInvite;
-                    detailsTopic.text = details.topic;
-                    detailsProblem.text = details.problem;
-                    detailsAddress.text = details.address;
-                    var members = details.members;
-                    memberCount = members.length;
-                    memberModel.clear();
-                    for (var i = 0; i < members.length; i++) {
-                        memberModel.append(members[i]);
-                        // The other person is what matters here
-                        if (direct && !members[i].own) {
-                            detailsAddress.text = members[i].userId;
-                            partnerId = members[i].userId;
-                            blocked = matrixApi.isBlocked(partnerId);
-                        }
-                    }
-                    refreshPartner();
-                }
+                            onCreationCompleted: {
+                                accountService.waited.connect(function(what) {
+                                    if (what === "details clock" && partnerClockOn) partnerClock();
+                                });
+                                matrixApi.statusChanged.connect(function(userId) {
+                                    if (userId === partnerId) refreshPartner();
+                                });
+                            }
 
-                titleBar: TitleBar {
-                    title: detailsPage.direct ? qsTr("Chat Details") : qsTr("Room Details")
-                    dismissAction: ActionItem {
-                        title: qsTr("Close")
-                        onTriggered: { detailsSheet.close(); }
-                    }
-                }
-                ScrollView {
-                    Container {
-                        horizontalAlignment: HorizontalAlignment.Fill
-                        topPadding: 30; bottomPadding: 40; leftPadding: 30; rightPadding: 30
-                        SegmentedControl {
-                            id: detailsTabs
-                            horizontalAlignment: HorizontalAlignment.Fill
-                            Option { text: qsTr("Details") }
-                            Option { text: qsTr("Your look") }
-                            onSelectedIndexChanged: {
-                                if (selectedIndex === 1 && detailsPage.roomId !== "") roomLook.load(detailsPage.roomId);
-                                else roomLook.stop();
+                            function fill(details) {
+                                loading = false;
+                                canInvite = details.canInvite;
+                                detailsTopic.text = details.topic;
+                                detailsProblem.text = details.problem;
+                                detailsAddress.text = details.address;
+                                var members = details.members;
+                                memberCount = members.length;
+                                memberModel.clear();
+                                for (var i = 0; i < members.length; i++) {
+                                    memberModel.append(members[i]);
+                                    // The other person is what matters here
+                                    if (direct && !members[i].own) {
+                                        detailsAddress.text = members[i].userId;
+                                        partnerId = members[i].userId;
+                                        blocked = matrixApi.isBlocked(partnerId);
+                                    }
+                                }
+                                refreshPartner();
                             }
-                        }
-                        LookEditor {
-                            id: roomLook
-                            visible: detailsTabs.selectedIndex === 1
-                            topMargin: 20
-                            note: qsTr("This is how others see you in this chat. Everywhere else, you keep your usual look.")
-                        }
-                        Container {
-                            visible: detailsTabs.selectedIndex !== 1
-                            horizontalAlignment: HorizontalAlignment.Fill
-                            topMargin: 20
-                            ImageView {
-                                id: detailsPicture
-                                preferredWidth: 180; preferredHeight: 180
-                                scalingMethod: ScalingMethod.AspectFill
-                                horizontalAlignment: HorizontalAlignment.Center
-                            }
-                            Label {
-                                id: detailsName
-                                multiline: true
-                                textStyle.fontSize: FontSize.XLarge
-                                textStyle.textAlign: TextAlign.Center
-                                horizontalAlignment: HorizontalAlignment.Center
-                                bottomMargin: 0
-                            }
-                            Label {
-                                id: detailsAddress
-                                text: ""
-                                visible: text !== ""
-                                multiline: true
-                                textFormat: TextFormat.Plain
-                                textStyle.fontSize: FontSize.Small
-                                textStyle.color: Color.create("#888888")
-                                textStyle.textAlign: TextAlign.Center
-                                horizontalAlignment: HorizontalAlignment.Center
-                                topMargin: 0
-                            }
-                            // The other person's profile fields, in a direct chat
-                            Label {
-                                visible: detailsPage.partnerStatus !== "" && !detailsPage.blocked
-                                text: detailsPage.partnerStatus
-                                multiline: true
-                                textFormat: TextFormat.Plain
-                                textStyle.base: rootPane.emojiStyle
-                                textStyle.textAlign: TextAlign.Center
-                                horizontalAlignment: HorizontalAlignment.Center
-                                topMargin: 20
-                            }
-                            Label {
-                                visible: detailsPage.partnerPronouns !== "" && !detailsPage.blocked
-                                text: detailsPage.partnerPronouns
-                                multiline: true
-                                textFormat: TextFormat.Plain
-                                textStyle.base: rootPane.emojiStyle
-                                textStyle.textAlign: TextAlign.Center
-                                horizontalAlignment: HorizontalAlignment.Center
-                                topMargin: 8
-                            }
-                            Label {
-                                visible: detailsPage.partnerTimeZone !== "" && !detailsPage.blocked
-                                text: detailsPage.partnerTimeZone + (detailsPage.partnerLocalTime !== "" ? " · " + detailsPage.partnerLocalTime : "")
-                                textFormat: TextFormat.Plain
-                                textStyle.fontSize: FontSize.Small
-                                textStyle.color: Color.create("#888888")
-                                textStyle.textAlign: TextAlign.Center
-                                horizontalAlignment: HorizontalAlignment.Center
-                                topMargin: 8
-                            }
-                            Label {
-                                id: detailsTopic
-                                text: ""
-                                visible: text !== ""
-                                multiline: true
-                                autoSize.maxLineCount: 30
-                                textFormat: TextFormat.Plain
-                                textStyle.base: rootPane.emojiStyle
-                                topMargin: 20
-                            }
-                            Label {
-                                id: detailsEncryption
-                                text: ""
-                                visible: text !== ""
-                                multiline: true
-                                textStyle.fontSize: FontSize.Small
-                                textStyle.color: Color.create("#888888")
-                                topMargin: 20
-                            }
-                            Label {
-                                text: qsTr("Notifications")
-                                textStyle.fontWeight: FontWeight.Bold
-                                topMargin: 40
-                            }
-                            RadioGroup {
-                                id: modeGroup
-                                Option { text: qsTr("All messages"); value: "all" }
-                                Option { text: qsTr("Only mentions and replies to me"); value: "mentions" }
-                                Option { text: qsTr("None"); value: "none" }
-                                onSelectedIndexChanged: {
-                                    if (detailsPage.fillingMode || selectedIndex < 0) return;
-                                    matrixApi.setNotificationMode(detailsPage.roomId, ["all", "mentions", "none"][selectedIndex]);
+
+                            titleBar: TitleBar {
+                                title: detailsPage.direct ? qsTr("Chat Details") : qsTr("Room Details")
+                                dismissAction: ActionItem {
+                                    title: qsTr("Close")
+                                    onTriggered: { detailsSheet.close(); }
                                 }
                             }
-                            Button {
-                                text: detailsPage.mutedUntil > 0 ? qsTr("Muted until %1").arg(muteDialog.timeText(detailsPage.mutedUntil)) : qsTr("Mute for a while")
-                                horizontalAlignment: HorizontalAlignment.Fill
-                                topMargin: 20
-                                onClicked: { muteDialog.ask(detailsPage.roomId, detailsName.text); }
-                            }
-                            ActivityIndicator {
-                                visible: detailsPage.loading
-                                running: detailsPage.loading
-                                preferredWidth: 100; preferredHeight: 100
-                                horizontalAlignment: HorizontalAlignment.Center
-                            }
-                            Label {
-                                id: detailsProblem
-                                text: ""
-                                visible: text !== ""
-                                multiline: true
-                                textStyle.color: Color.Red
-                                textStyle.fontSize: FontSize.Small
-                            }
-                            Button {
-                                text: qsTr("Search messages")
-                                horizontalAlignment: HorizontalAlignment.Fill
-                                topMargin: 40
-                                onClicked: { searchPage.show(detailsPage.roomId); }
-                            }
-                            Button {
-                                visible: detailsPage.memberCount > 0
-                                text: qsTr("Members (%1)").arg(detailsPage.memberCount)
-                                horizontalAlignment: HorizontalAlignment.Fill
-                                topMargin: 20
-                                onClicked: { membersSheet.open(); }
-                            }
-                            Button {
-                                visible: detailsPage.canInvite
-                                text: qsTr("Invite someone")
-                                horizontalAlignment: HorizontalAlignment.Fill
-                                topMargin: 20
-                                onClicked: {
-                                    invitePrompt.inputField.defaultText = "";
-                                    invitePrompt.show();
-                                }
-                            }
-                            Button {
-                                visible: detailsPage.partnerId !== ""
-                                text: detailsPage.blocked ? qsTr("Unblock") : qsTr("Block")
-                                horizontalAlignment: HorizontalAlignment.Fill
-                                topMargin: 20
-                                onClicked: { blockDialog.ask(detailsPage.partnerId); }
-                            }
-                            Button {
-                                text: detailsPage.direct ? qsTr("Report chat") : qsTr("Report room")
-                                horizontalAlignment: HorizontalAlignment.Fill
-                                topMargin: 20
-                                onClicked: { reportPrompt.ask(detailsPage.roomId, ""); }
-                            }
-                            Button {
-                                text: detailsPage.direct ? qsTr("Leave chat") : qsTr("Leave room")
-                                horizontalAlignment: HorizontalAlignment.Fill
-                                topMargin: 20
-                                onClicked: {
-                                    leaveDialog.roomId = detailsPage.roomId;
-                                    leaveDialog.title = qsTr("Leave Chat");
-                                    leaveDialog.body = qsTr("Leave %1? Its messages will be removed from this phone, and you may need a new invite to come back.").arg(detailsName.text);
-                                    leaveDialog.show();
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        },
-        Sheet {
-            id: searchSheet
-            content: Page {
-                id: searchPage
-                property string roomId: ""
-                property string typed: ""
-                property string searched: ""
-                property bool busy: false
-                property bool more: false
-
-                function show(room) {
-                    roomId = room;
-                    typed = "";
-                    searched = "";
-                    busy = false;
-                    more = false;
-                    searchBox.text = "";
-                    searchNote.text = "";
-                    searchModel.clear();
-                    searchSheet.open();
-                    searchBox.requestFocus();
-                }
-
-                function go() {
-                    if (typed.replace(/\s/g, "") === "") return;
-                    searched = typed;
-                    more = true;
-                    showFound();
-                    searchNote.text = foundText();
-                    // A chat that the server can read is searched there right away
-                    if (matrixApi.roomEncryption(roomId) === "plain") extend();
-                }
-
-                function showFound() {
-                    var found = matrixApi.searchMessages(roomId, searched);
-                    searchModel.clear();
-                    for (var i = 0; i < found.length; i++) {
-                        var kind = found[i].msgType;
-                        searchModel.append({
-                            eventId: found[i].eventId,
-                            name: found[i].name,
-                            time: rootPane.listTime(found[i].timestamp),
-                            text: kind === "m.image" ? qsTr("Photo: %1").arg(excerpt(found[i].body)) : kind === "m.file" ? qsTr("File: %1").arg(excerpt(found[i].body)) : kind === "m.video" ? qsTr("Video: %1").arg(excerpt(found[i].body)) : excerpt(found[i].body)
-                        });
-                    }
-                }
-
-                // The part of a long message that has the text in it
-                function excerpt(body) {
-                    var line = body.replace(/\s+/g, " ");
-                    var at = line.toLowerCase().indexOf(searched.replace(/^\s+|\s+$/g, "").toLowerCase());
-                    var start = at > 40 ? line.indexOf(" ", at - 40) + 1 : 0;
-                    return (start > 0 ? "..." : "") + line.substring(start, start + 140);
-                }
-
-                function foundText() {
-                    var count = searchModel.size();
-                    return count === 0 ? qsTr("Nothing found on this phone.") : count >= 100 ? qsTr("The newest 100:") : count === 1 ? qsTr("%1 message:").arg(count) : qsTr("%1 messages:").arg(count);
-                }
-
-                function extend() {
-                    busy = true;
-                    matrixApi.extendSearch(roomId, searched);
-                }
-
-                function extended(canGoOn, since, problem) {
-                    if (!busy) return;
-                    busy = false;
-                    more = canGoOn;
-                    showFound();
-                    searchNote.text = problem !== "" ? problem
-                                    : foundText() + (canGoOn ? qsTr("\nSearched back to %1.").arg(rootPane.listTime(since)) : "");
-                }
-
-                titleBar: TitleBar {
-                    title: qsTr("Search Messages")
-                    dismissAction: ActionItem {
-                        title: qsTr("Close")
-                        onTriggered: { searchSheet.close(); }
-                    }
-                }
-                Container {
-                    Container {
-                        horizontalAlignment: HorizontalAlignment.Fill
-                        topPadding: 20; bottomPadding: 10; leftPadding: 20; rightPadding: 20
-                        TextField {
-                            id: searchBox
-                            hintText: qsTr("Text to look for")
-                            onTextChanging: { searchPage.typed = text; }
-                            onTextChanged: { searchPage.typed = text; }
-                            input {
-                                submitKey: SubmitKey.Search
-                                onSubmitted: { searchPage.go(); }
-                            }
-                        }
-                        Label {
-                            id: searchNote
-                            text: ""
-                            visible: text !== ""
-                            multiline: true
-                            textStyle.fontSize: FontSize.Small
-                            textStyle.color: Color.create("#888888")
-                        }
-                        ActivityIndicator {
-                            visible: searchPage.busy
-                            running: searchPage.busy
-                            preferredWidth: 80; preferredHeight: 80
-                            horizontalAlignment: HorizontalAlignment.Center
-                        }
-                        Button {
-                            visible: searchPage.more && !searchPage.busy
-                            text: qsTr("Search older messages")
-                            horizontalAlignment: HorizontalAlignment.Fill
-                            onClicked: { searchPage.extend(); }
-                        }
-                    }
-                    ListView {
-                        layoutProperties: StackLayoutProperties { spaceQuota: 1 }
-                        dataModel: ArrayDataModel { id: searchModel }
-                        property variant emojiBase: rootPane.emojiStyle
-                        property string pressed: rootPane.accentTint("33")
-                        listItemComponents: [
-                            ListItemComponent {
-                                type: ""
+                            ScrollView {
                                 Container {
-                                    id: foundItem
                                     horizontalAlignment: HorizontalAlignment.Fill
-                                    background: ListItem.active ? Color.create(foundItem.ListItem.view.pressed) : Color.Transparent
-                                    Container {
+                                    topPadding: 30; bottomPadding: 40; leftPadding: 30; rightPadding: 30
+                                    SegmentedControl {
+                                        id: detailsTabs
                                         horizontalAlignment: HorizontalAlignment.Fill
-                                        topPadding: 14; bottomPadding: 14; leftPadding: 20; rightPadding: 20
-                                        Container {
-                                            horizontalAlignment: HorizontalAlignment.Fill
-                                            layout: StackLayout { orientation: LayoutOrientation.LeftToRight }
-                                            bottomMargin: 0
-                                            Label {
-                                                text: ListItemData.name
-                                                textFormat: TextFormat.Plain
-                                                textStyle.fontSize: FontSize.Small
-                                                textStyle.fontWeight: FontWeight.Bold
-                                                layoutProperties: StackLayoutProperties { spaceQuota: 1 }
-                                            }
-                                            Label {
-                                                text: ListItemData.time
-                                                textStyle.fontSize: FontSize.XSmall
-                                                textStyle.color: Color.create("#888888")
-                                            }
-                                        }
-                                        Label {
-                                            text: ListItemData.text
-                                            textFormat: TextFormat.Plain
-                                            multiline: true
-                                            autoSize.maxLineCount: 3
-                                            textStyle.base: foundItem.ListItem.view.emojiBase
-                                            topMargin: 0
+                                        Option { text: qsTr("Details") }
+                                        Option { text: qsTr("Your look") }
+                                        onSelectedIndexChanged: {
+                                            if (selectedIndex === 1 && detailsPage.roomId !== "") roomLook.load(detailsPage.roomId);
+                                            else roomLook.stop();
                                         }
                                     }
-                                    Divider { topMargin: 0; bottomMargin: 0 }
+                                    LookEditor {
+                                        id: roomLook
+                                        visible: detailsTabs.selectedIndex === 1
+                                        topMargin: 20
+                                        note: qsTr("This is how others see you in this chat. Everywhere else, you keep your usual look.")
+                                    }
+                                    Container {
+                                        visible: detailsTabs.selectedIndex !== 1
+                                        horizontalAlignment: HorizontalAlignment.Fill
+                                        topMargin: 20
+                                        ImageView {
+                                            id: detailsPicture
+                                            preferredWidth: 180; preferredHeight: 180
+                                            scalingMethod: ScalingMethod.AspectFill
+                                            horizontalAlignment: HorizontalAlignment.Center
+                                        }
+                                        Label {
+                                            id: detailsName
+                                            multiline: true
+                                            textStyle.fontSize: FontSize.XLarge
+                                            textStyle.textAlign: TextAlign.Center
+                                            horizontalAlignment: HorizontalAlignment.Center
+                                            bottomMargin: 0
+                                        }
+                                        Label {
+                                            id: detailsAddress
+                                            text: ""
+                                            visible: text !== ""
+                                            multiline: true
+                                            textFormat: TextFormat.Plain
+                                            textStyle.fontSize: FontSize.Small
+                                            textStyle.color: Color.create("#888888")
+                                            textStyle.textAlign: TextAlign.Center
+                                            horizontalAlignment: HorizontalAlignment.Center
+                                            topMargin: 0
+                                        }
+                                        // The other person's profile fields, in a direct chat
+                                        Label {
+                                            visible: detailsPage.partnerStatus !== "" && !detailsPage.blocked
+                                            text: detailsPage.partnerStatus
+                                            multiline: true
+                                            textFormat: TextFormat.Plain
+                                            textStyle.base: rootPane.emojiStyle
+                                            textStyle.textAlign: TextAlign.Center
+                                            horizontalAlignment: HorizontalAlignment.Center
+                                            topMargin: 20
+                                        }
+                                        Label {
+                                            visible: detailsPage.partnerPronouns !== "" && !detailsPage.blocked
+                                            text: detailsPage.partnerPronouns
+                                            multiline: true
+                                            textFormat: TextFormat.Plain
+                                            textStyle.base: rootPane.emojiStyle
+                                            textStyle.textAlign: TextAlign.Center
+                                            horizontalAlignment: HorizontalAlignment.Center
+                                            topMargin: 8
+                                        }
+                                        Label {
+                                            visible: detailsPage.partnerTimeZone !== "" && !detailsPage.blocked
+                                            text: detailsPage.partnerTimeZone + (detailsPage.partnerLocalTime !== "" ? " · " + detailsPage.partnerLocalTime : "")
+                                            textFormat: TextFormat.Plain
+                                            textStyle.fontSize: FontSize.Small
+                                            textStyle.color: Color.create("#888888")
+                                            textStyle.textAlign: TextAlign.Center
+                                            horizontalAlignment: HorizontalAlignment.Center
+                                            topMargin: 8
+                                        }
+                                        Label {
+                                            id: detailsTopic
+                                            text: ""
+                                            visible: text !== ""
+                                            multiline: true
+                                            autoSize.maxLineCount: 30
+                                            textFormat: TextFormat.Plain
+                                            textStyle.base: rootPane.emojiStyle
+                                            topMargin: 20
+                                        }
+                                        Label {
+                                            id: detailsEncryption
+                                            text: ""
+                                            visible: text !== ""
+                                            multiline: true
+                                            textStyle.fontSize: FontSize.Small
+                                            textStyle.color: Color.create("#888888")
+                                            topMargin: 20
+                                        }
+                                        Label {
+                                            text: qsTr("Notifications")
+                                            textStyle.fontWeight: FontWeight.Bold
+                                            topMargin: 40
+                                        }
+                                        RadioGroup {
+                                            id: modeGroup
+                                            Option { text: qsTr("All messages"); value: "all" }
+                                            Option { text: qsTr("Only mentions and replies to me"); value: "mentions" }
+                                            Option { text: qsTr("None"); value: "none" }
+                                            onSelectedIndexChanged: {
+                                                if (detailsPage.fillingMode || selectedIndex < 0) return;
+                                                matrixApi.setNotificationMode(detailsPage.roomId, ["all", "mentions", "none"][selectedIndex]);
+                                            }
+                                        }
+                                        Button {
+                                            text: detailsPage.mutedUntil > 0 ? qsTr("Muted until %1").arg(muteDialog.timeText(detailsPage.mutedUntil)) : qsTr("Mute for a while")
+                                            horizontalAlignment: HorizontalAlignment.Fill
+                                            topMargin: 20
+                                            onClicked: { muteDialog.ask(detailsPage.roomId, detailsName.text); }
+                                        }
+                                        ActivityIndicator {
+                                            visible: detailsPage.loading
+                                            running: detailsPage.loading
+                                            preferredWidth: 100; preferredHeight: 100
+                                            horizontalAlignment: HorizontalAlignment.Center
+                                        }
+                                        Label {
+                                            id: detailsProblem
+                                            text: ""
+                                            visible: text !== ""
+                                            multiline: true
+                                            textStyle.color: Color.Red
+                                            textStyle.fontSize: FontSize.Small
+                                        }
+                                        Button {
+                                            text: qsTr("Search messages")
+                                            horizontalAlignment: HorizontalAlignment.Fill
+                                            topMargin: 40
+                                            onClicked: { rootPane.pageBox("messageSearch", messageSearchDef).show(detailsPage.roomId); }
+                                        }
+                                        Button {
+                                            visible: detailsPage.memberCount > 0
+                                            text: qsTr("Members (%1)").arg(detailsPage.memberCount)
+                                            horizontalAlignment: HorizontalAlignment.Fill
+                                            topMargin: 20
+                                            onClicked: { membersSheet.open(); }
+                                        }
+                                        Button {
+                                            visible: detailsPage.canInvite
+                                            text: qsTr("Invite someone")
+                                            horizontalAlignment: HorizontalAlignment.Fill
+                                            topMargin: 20
+                                            onClicked: {
+                                                invitePrompt.inputField.defaultText = "";
+                                                invitePrompt.show();
+                                            }
+                                        }
+                                        Button {
+                                            visible: detailsPage.partnerId !== ""
+                                            text: detailsPage.blocked ? qsTr("Unblock") : qsTr("Block")
+                                            horizontalAlignment: HorizontalAlignment.Fill
+                                            topMargin: 20
+                                            onClicked: { blockDialog.ask(detailsPage.partnerId); }
+                                        }
+                                        Button {
+                                            text: detailsPage.direct ? qsTr("Report chat") : qsTr("Report room")
+                                            horizontalAlignment: HorizontalAlignment.Fill
+                                            topMargin: 20
+                                            onClicked: { reportPrompt.ask(detailsPage.roomId, ""); }
+                                        }
+                                        Button {
+                                            text: detailsPage.direct ? qsTr("Leave chat") : qsTr("Leave room")
+                                            horizontalAlignment: HorizontalAlignment.Fill
+                                            topMargin: 20
+                                            onClicked: {
+                                                leaveDialog.roomId = detailsPage.roomId;
+                                                leaveDialog.title = qsTr("Leave Chat");
+                                                leaveDialog.body = qsTr("Leave %1? Its messages will be removed from this phone, and you may need a new invite to come back.").arg(detailsName.text);
+                                                leaveDialog.show();
+                                            }
+                                        }
+                                    }
                                 }
                             }
-                        ]
-                        onTriggered: {
-                            var eventId = searchModel.data(indexPath).eventId;
-                            searchSheet.close();
-                            detailsSheet.close();
-                            if (rootPane.openChat) rootPane.openChat.jumpTo(eventId);
+                        }
+                    },
+                    Sheet {
+                        id: membersSheet
+                        content: Page {
+                            titleBar: TitleBar {
+                                title: qsTr("Members")
+                                dismissAction: ActionItem {
+                                    title: qsTr("Close")
+                                    onTriggered: { membersSheet.close(); }
+                                }
+                            }
+                            Container {
+                                ListView {
+                                    dataModel: ArrayDataModel { id: memberModel }
+                                    property variant emojiBase: rootPane.emojiStyle
+                                    property string pressed: rootPane.accentTint("33")
+                                    listItemComponents: [
+                                        ListItemComponent {
+                                            type: ""
+                                            Container {
+                                                id: memberItem
+                                                horizontalAlignment: HorizontalAlignment.Fill
+                                                background: ListItem.active ? Color.create(memberItem.ListItem.view.pressed) : Color.Transparent
+                                                Container {
+                                                    horizontalAlignment: HorizontalAlignment.Fill
+                                                    topPadding: 14; bottomPadding: 14; leftPadding: 20; rightPadding: 20
+                                                    layout: StackLayout { orientation: LayoutOrientation.LeftToRight }
+                                                    Container {
+                                                        layoutProperties: StackLayoutProperties { spaceQuota: 1 }
+                                                        Label {
+                                                            text: ListItemData.own ? qsTr("%1 (you)").arg(ListItemData.name) : ListItemData.name
+                                                            textFormat: TextFormat.Plain
+                                                            textStyle.base: memberItem.ListItem.view.emojiBase
+                                                            bottomMargin: 0
+                                                        }
+                                                        // Names can be made up, the address can't
+                                                        Label {
+                                                            text: ListItemData.userId
+                                                            textFormat: TextFormat.Plain
+                                                            textStyle.fontSize: FontSize.XSmall
+                                                            textStyle.color: Color.create("#888888")
+                                                            topMargin: 0
+                                                        }
+                                                    }
+                                                    Label {
+                                                        text: ListItemData.invited ? qsTr("Invited") : ListItemData.role
+                                                        textStyle.fontSize: FontSize.XSmall
+                                                        textStyle.color: Color.create("#888888")
+                                                        verticalAlignment: VerticalAlignment.Center
+                                                    }
+                                                }
+                                                Divider { topMargin: 0; bottomMargin: 0 }
+                                            }
+                                        }
+                                    ]
+                                    onTriggered: {
+                                        var member = memberModel.data(indexPath);
+                                        if (member.own) return;
+                                        personPage.show(detailsPage.roomId, member.userId, member.name);
+                                    }
+                                }
+                            }
                         }
                     }
-                }
+                ]
+            }
+        },
+        ComponentDefinition {
+            id: messageSearchDef
+            Container {
+                property alias roomId: searchPage.roomId
+                function show(room) { searchPage.show(room); }
+                function close() { searchSheet.close(); }
+                function extended(more, since, problem) { searchPage.extended(more, since, problem); }
+                attachedObjects: [
+                    Sheet {
+                        id: searchSheet
+                        content: Page {
+                            id: searchPage
+                            property string roomId: ""
+                            property string typed: ""
+                            property string searched: ""
+                            property bool busy: false
+                            property bool more: false
+
+                            function show(room) {
+                                roomId = room;
+                                typed = "";
+                                searched = "";
+                                busy = false;
+                                more = false;
+                                searchBox.text = "";
+                                searchNote.text = "";
+                                searchModel.clear();
+                                searchSheet.open();
+                                searchBox.requestFocus();
+                            }
+
+                            function go() {
+                                if (typed.replace(/\s/g, "") === "") return;
+                                searched = typed;
+                                more = true;
+                                showFound();
+                                searchNote.text = foundText();
+                                // A chat that the server can read is searched there right away
+                                if (matrixApi.roomEncryption(roomId) === "plain") extend();
+                            }
+
+                            function showFound() {
+                                var found = matrixApi.searchMessages(roomId, searched);
+                                searchModel.clear();
+                                for (var i = 0; i < found.length; i++) {
+                                    var kind = found[i].msgType;
+                                    searchModel.append({
+                                        eventId: found[i].eventId,
+                                        name: found[i].name,
+                                        time: rootPane.listTime(found[i].timestamp),
+                                        text: kind === "m.image" ? qsTr("Photo: %1").arg(excerpt(found[i].body)) : kind === "m.file" ? qsTr("File: %1").arg(excerpt(found[i].body)) : kind === "m.video" ? qsTr("Video: %1").arg(excerpt(found[i].body)) : excerpt(found[i].body)
+                                    });
+                                }
+                            }
+
+                            // The part of a long message that has the text in it
+                            function excerpt(body) {
+                                var line = body.replace(/\s+/g, " ");
+                                var at = line.toLowerCase().indexOf(searched.replace(/^\s+|\s+$/g, "").toLowerCase());
+                                var start = at > 40 ? line.indexOf(" ", at - 40) + 1 : 0;
+                                return (start > 0 ? "..." : "") + line.substring(start, start + 140);
+                            }
+
+                            function foundText() {
+                                var count = searchModel.size();
+                                return count === 0 ? qsTr("Nothing found on this phone.") : count >= 100 ? qsTr("The newest 100:") : count === 1 ? qsTr("%1 message:").arg(count) : qsTr("%1 messages:").arg(count);
+                            }
+
+                            function extend() {
+                                busy = true;
+                                matrixApi.extendSearch(roomId, searched);
+                            }
+
+                            function extended(canGoOn, since, problem) {
+                                if (!busy) return;
+                                busy = false;
+                                more = canGoOn;
+                                showFound();
+                                searchNote.text = problem !== "" ? problem
+                                                : foundText() + (canGoOn ? qsTr("\nSearched back to %1.").arg(rootPane.listTime(since)) : "");
+                            }
+
+                            titleBar: TitleBar {
+                                title: qsTr("Search Messages")
+                                dismissAction: ActionItem {
+                                    title: qsTr("Close")
+                                    onTriggered: { searchSheet.close(); }
+                                }
+                            }
+                            Container {
+                                Container {
+                                    horizontalAlignment: HorizontalAlignment.Fill
+                                    topPadding: 20; bottomPadding: 10; leftPadding: 20; rightPadding: 20
+                                    TextField {
+                                        id: searchBox
+                                        hintText: qsTr("Text to look for")
+                                        onTextChanging: { searchPage.typed = text; }
+                                        onTextChanged: { searchPage.typed = text; }
+                                        input {
+                                            submitKey: SubmitKey.Search
+                                            onSubmitted: { searchPage.go(); }
+                                        }
+                                    }
+                                    Label {
+                                        id: searchNote
+                                        text: ""
+                                        visible: text !== ""
+                                        multiline: true
+                                        textStyle.fontSize: FontSize.Small
+                                        textStyle.color: Color.create("#888888")
+                                    }
+                                    ActivityIndicator {
+                                        visible: searchPage.busy
+                                        running: searchPage.busy
+                                        preferredWidth: 80; preferredHeight: 80
+                                        horizontalAlignment: HorizontalAlignment.Center
+                                    }
+                                    Button {
+                                        visible: searchPage.more && !searchPage.busy
+                                        text: qsTr("Search older messages")
+                                        horizontalAlignment: HorizontalAlignment.Fill
+                                        onClicked: { searchPage.extend(); }
+                                    }
+                                }
+                                ListView {
+                                    layoutProperties: StackLayoutProperties { spaceQuota: 1 }
+                                    dataModel: ArrayDataModel { id: searchModel }
+                                    property variant emojiBase: rootPane.emojiStyle
+                                    property string pressed: rootPane.accentTint("33")
+                                    listItemComponents: [
+                                        ListItemComponent {
+                                            type: ""
+                                            Container {
+                                                id: foundItem
+                                                horizontalAlignment: HorizontalAlignment.Fill
+                                                background: ListItem.active ? Color.create(foundItem.ListItem.view.pressed) : Color.Transparent
+                                                Container {
+                                                    horizontalAlignment: HorizontalAlignment.Fill
+                                                    topPadding: 14; bottomPadding: 14; leftPadding: 20; rightPadding: 20
+                                                    Container {
+                                                        horizontalAlignment: HorizontalAlignment.Fill
+                                                        layout: StackLayout { orientation: LayoutOrientation.LeftToRight }
+                                                        bottomMargin: 0
+                                                        Label {
+                                                            text: ListItemData.name
+                                                            textFormat: TextFormat.Plain
+                                                            textStyle.fontSize: FontSize.Small
+                                                            textStyle.fontWeight: FontWeight.Bold
+                                                            layoutProperties: StackLayoutProperties { spaceQuota: 1 }
+                                                        }
+                                                        Label {
+                                                            text: ListItemData.time
+                                                            textStyle.fontSize: FontSize.XSmall
+                                                            textStyle.color: Color.create("#888888")
+                                                        }
+                                                    }
+                                                    Label {
+                                                        text: ListItemData.text
+                                                        textFormat: TextFormat.Plain
+                                                        multiline: true
+                                                        autoSize.maxLineCount: 3
+                                                        textStyle.base: foundItem.ListItem.view.emojiBase
+                                                        topMargin: 0
+                                                    }
+                                                }
+                                                Divider { topMargin: 0; bottomMargin: 0 }
+                                            }
+                                        }
+                                    ]
+                                    onTriggered: {
+                                        var eventId = searchModel.data(indexPath).eventId;
+                                        searchSheet.close();
+                                        rootPane.detailsBox.close();
+                                        if (rootPane.openChat) rootPane.openChat.jumpTo(eventId);
+                                    }
+                                }
+                            }
+                        }
+                    }
+                ]
             }
         },
         ComponentDefinition {
@@ -5529,69 +5797,6 @@ TabbedPane {
                             var eventId = pinsModel.data(indexPath).eventId;
                             pinsSheet.close();
                             if (rootPane.openChat) rootPane.openChat.jumpTo(eventId);
-                        }
-                    }
-                }
-            }
-        },
-        Sheet {
-            id: membersSheet
-            content: Page {
-                titleBar: TitleBar {
-                    title: qsTr("Members")
-                    dismissAction: ActionItem {
-                        title: qsTr("Close")
-                        onTriggered: { membersSheet.close(); }
-                    }
-                }
-                Container {
-                    ListView {
-                        dataModel: ArrayDataModel { id: memberModel }
-                        property variant emojiBase: rootPane.emojiStyle
-                        property string pressed: rootPane.accentTint("33")
-                        listItemComponents: [
-                            ListItemComponent {
-                                type: ""
-                                Container {
-                                    id: memberItem
-                                    horizontalAlignment: HorizontalAlignment.Fill
-                                    background: ListItem.active ? Color.create(memberItem.ListItem.view.pressed) : Color.Transparent
-                                    Container {
-                                        horizontalAlignment: HorizontalAlignment.Fill
-                                        topPadding: 14; bottomPadding: 14; leftPadding: 20; rightPadding: 20
-                                        layout: StackLayout { orientation: LayoutOrientation.LeftToRight }
-                                        Container {
-                                            layoutProperties: StackLayoutProperties { spaceQuota: 1 }
-                                            Label {
-                                                text: ListItemData.own ? qsTr("%1 (you)").arg(ListItemData.name) : ListItemData.name
-                                                textFormat: TextFormat.Plain
-                                                textStyle.base: memberItem.ListItem.view.emojiBase
-                                                bottomMargin: 0
-                                            }
-                                            // Names can be made up, the address can't
-                                            Label {
-                                                text: ListItemData.userId
-                                                textFormat: TextFormat.Plain
-                                                textStyle.fontSize: FontSize.XSmall
-                                                textStyle.color: Color.create("#888888")
-                                                topMargin: 0
-                                            }
-                                        }
-                                        Label {
-                                            text: ListItemData.invited ? qsTr("Invited") : ListItemData.role
-                                            textStyle.fontSize: FontSize.XSmall
-                                            textStyle.color: Color.create("#888888")
-                                            verticalAlignment: VerticalAlignment.Center
-                                        }
-                                    }
-                                    Divider { topMargin: 0; bottomMargin: 0 }
-                                }
-                            }
-                        ]
-                        onTriggered: {
-                            var member = memberModel.data(indexPath);
-                            if (member.own) return;
-                            personPage.show(detailsPage.roomId, member.userId, member.name);
                         }
                     }
                 }
@@ -5844,7 +6049,7 @@ TabbedPane {
                         id: browseSpaceAction
                         title: qsTr("Browse Rooms")
                         imageSource: rootPane.art + "tab_rooms.png"
-                        onTriggered: { browsePage.show(rootPane.spaceId); }
+                        onTriggered: { rootPane.pageBox("browse", browseDef).show(rootPane.spaceId); }
                     },
                     ActionItem {
                         id: leaveSpaceAction
@@ -5919,13 +6124,13 @@ TabbedPane {
                         title: roomListPage.people ? qsTr("New DM") : qsTr("Join Room")
                         imageSource: "asset:///images/ic_add.png"
                         ActionBar.placement: ActionBarPlacement.OnBar
-                        onTriggered: { newChatPage.show(roomListPage.people); }
+                        onTriggered: { rootPane.pageBox("newChat", newChatDef).show(roomListPage.people); }
                     },
                     ActionItem {
                         title: qsTr("New Room")
                         imageSource: "asset:///images/ic_add.png"
                         ActionBar.placement: ActionBarPlacement.InOverflow
-                        onTriggered: { newRoomPage.show(); }
+                        onTriggered: { rootPane.pageBox("newRoom", newRoomDef).show(); }
                     }
                 ]
 
@@ -7068,7 +7273,7 @@ TabbedPane {
                                     imageSource: chatPage.avatarPath !== "" ? chatPage.avatarPath
                                                                             : "asset:///images/default_avatar.png"
                                     gestureHandlers: [
-                                        TapHandler { onTapped: { detailsPage.show(chatPage); } }
+                                        TapHandler { onTapped: { rootPane.pageBox("details", detailsDef).show(chatPage); } }
                                     ]
                                 }
 
@@ -7077,7 +7282,7 @@ TabbedPane {
                                     leftMargin: 15
                                     layoutProperties: StackLayoutProperties { spaceQuota: 1 }
                                     gestureHandlers: [
-                                        TapHandler { onTapped: { detailsPage.show(chatPage); } }
+                                        TapHandler { onTapped: { rootPane.pageBox("details", detailsDef).show(chatPage); } }
                                     ]
                                     Label {
                                         text: chatPage.threadId !== "" ? qsTr("Thread in %1").arg(chatPage.roomName !== "" ? chatPage.roomName : chatPage.roomId) : chatPage.aroundId !== "" ? qsTr("Earlier in %1").arg(chatPage.roomName !== "" ? chatPage.roomName : chatPage.roomId) : (chatPage.roomName !== "" ? chatPage.roomName : chatPage.roomId)

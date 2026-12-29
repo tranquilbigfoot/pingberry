@@ -736,6 +736,7 @@ void MatrixApi::restoreSession()
     log("Session restored for: " + mUserId + " syncToken: " + (mSyncToken.isEmpty() ? "none" : "found"));
 
     // Restore encrypted room list
+    loadMutes();
     mBlocked = mDb.loadBlocked().toSet();
     mDirectRooms = mDb.loadSyncState("direct_rooms").split('\n', QString::SkipEmptyParts).toSet();
     mDirectRoomsKnown = mDb.loadSyncState("direct_loaded") == "1";
@@ -2694,10 +2695,17 @@ void MatrixApi::doSync()
     } else {
         // Incremental sync - the server answers as soon as there is something new,
         // or after the timeout
+        // The first one of an account that only receives is answered at once, so a dead
+        // connection shows soon. Longer each time, as a lot may have come in.
+        const bool first = mOnlyReceives && !mCaughtUp;
         endpoint = "/_matrix/client/v3/sync?timeout=" +
-                   QString(mInBackground ? "60000" : "20000") + "&set_presence=" + ownPresence() +
+                   QString(first ? "0" : mInBackground ? "60000" : "20000") + "&set_presence=" + ownPresence() +
                    "&since=" + mSyncToken;
-        mSyncWatchdog->start(mInBackground ? 100000 : 60000);
+        // Who is online or typing isn't shown then, and each change would wake the phone
+        if (mOnlyReceives)
+            endpoint += "&filter=" + QString::fromLatin1(QUrl::toPercentEncoding(
+                "{\"presence\":{\"types\":[]},\"room\":{\"ephemeral\":{\"not_types\":[\"m.typing\"]}}}"));
+        mSyncWatchdog->start(first ? qMin(20000 << qMin(mSyncFailures, 3), 100000) : mInBackground ? 100000 : 60000);
     }
 
     QNetworkRequest req = buildRequest(endpoint);
@@ -3385,7 +3393,28 @@ void MatrixApi::applyPushRules(const QVariantMap &global)
     }
     log("Push rules: " + QString::number(mMutedRooms.size()) + " rooms muted, " +
         QString::number(mMentionRooms.size()) + " mentions only");
+    saveMutes();
     emit notificationsChanged(QString()); // any of them
+}
+
+// Kept for the next start, as messages may come in before the server has sent the rules
+void MatrixApi::saveMutes()
+{
+    QStringList lines;
+    if (mAllMuted) lines << "all";
+    foreach (const QString &roomId, mMutedRooms) lines << "none " + roomId;
+    foreach (const QString &roomId, mMentionRooms) lines << "mentions " + roomId;
+    mDb.saveSyncState("mutes", lines.join("\n"));
+}
+
+void MatrixApi::loadMutes()
+{
+    foreach (const QString &line, mDb.loadSyncState("mutes").split('\n', QString::SkipEmptyParts)) {
+        const QString roomId = line.section(' ', 1);
+        if (line == "all") mAllMuted = true;
+        else if (line.startsWith("none ")) mMutedRooms.insert(roomId);
+        else if (line.startsWith("mentions ")) mMentionRooms.insert(roomId);
+    }
 }
 
 QVariantMap MatrixApi::unreadChats()
@@ -9874,6 +9903,7 @@ void MatrixApi::setNotificationMode(const QString &roomId, const QString &mode)
         reply->setProperty("roomId", roomId);
         connect(reply, SIGNAL(finished()), this, SLOT(onNotificationModeReply()));
     }
+    saveMutes();
     emit notificationsChanged(roomId);
 }
 

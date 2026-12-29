@@ -17,7 +17,9 @@ static FILE *sFile = 0;
 static long sSize = 0;
 static QtMsgHandler sBefore = 0;
 
-static QString path()    { return QDir::homePath() + "/pingberry.log"; }
+static QString sName = "pingberry.log";
+
+static QString path()    { return QDir::homePath() + "/" + sName; }
 static QString oldPath() { return path() + ".1"; }
 static QString versionPath() { return path() + ".version"; }
 
@@ -68,9 +70,10 @@ static void keepOnlyFrom(const QByteArray &version)
     if (file.open(QIODevice::WriteOnly | QIODevice::Truncate)) file.write(version);
 }
 
-void LogFile::start(const QString &version)
+void LogFile::start(const QString &version, const QString &name)
 {
     if (sMutex) return;
+    sName = name;
     sMutex = new QMutex;
     {
         QMutexLocker lock(sMutex);
@@ -93,6 +96,15 @@ QByteArray LogFile::read()
     QMutexLocker lock(sMutex);
     QByteArray all;
     QFile before(oldPath()), now(path());
+    if (before.open(QIODevice::ReadOnly)) all += before.readAll();
+    if (now.open(QIODevice::ReadOnly))    all += now.readAll();
+    return all;
+}
+
+QByteArray LogFile::readOther(const QString &name)
+{
+    QByteArray all;
+    QFile before(QDir::homePath() + "/" + name + ".1"), now(QDir::homePath() + "/" + name);
     if (before.open(QIODevice::ReadOnly)) all += before.readAll();
     if (now.open(QIODevice::ReadOnly))    all += now.readAll();
     return all;
