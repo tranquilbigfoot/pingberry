@@ -664,6 +664,11 @@ Nếu bạn không biết thiết bị nào, hãy đăng xuất nó từ một �
         <translation>Nhận tin nhắn và cuộc gọi cho tất cả tài khoản. Tốn pin và dữ liệu hơn.</translation>
     </message>
     <message>
+        <location filename="assets/main.qml" line="2212"/>
+        <source>Show in the Hub</source>
+        <translation>Hiện trong Hub</translation>
+    </message>
+    <message>
         <location filename="assets/main.qml" line="1510"/>
         <source>Receive messages while Pingberry is closed. Uses more battery and data.</source>
         <translation>Nhận tin nhắn khi Pingberry đã đóng. Tốn thêm pin và dữ liệu.</translation>

@@ -33,10 +33,12 @@ SAVED=$(mktemp)
 cp "$INDEX" "$SAVED"
 trap 'cat "$SAVED" > "$INDEX"; rm -f "$SAVED"' EXIT
 
+# -Xint: the 32-bit JVM of the packager crashes under emulation on Apple silicon (harmless on real x86)
 # Z lets the container in where SELinux is on, as on Fedora. The image works as root,
 # so what it made is handed back to the user at the end.
 docker run --rm -i --platform linux/386 -v "$PWD:/src:Z" -w /src \
-    -e BUILD_ID="$BUILD_ID" -e OWNER="$(id -u):$(id -g)" "$IMAGE" bash -s <<'EOF'
+    -e BUILD_ID="$BUILD_ID" -e OWNER="$(id -u):$(id -g)" \
+    -e JAVA_TOOL_OPTIONS=-Xint "$IMAGE" bash -s <<'EOF'
 source /root/bbndk/bbndk-env_10_3_1_995.sh > /dev/null
 trap 'chown -R "$OWNER" arm assets/translations assets/.assets.index' EXIT
 set -e

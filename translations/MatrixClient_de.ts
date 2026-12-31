@@ -664,6 +664,11 @@ Wenn du eines davon nicht kennst, melde es in einer anderen App ab und ändere d
         <translation>Nachrichten und Anrufe für alle Konten empfangen. Verbraucht mehr Akku und Datenvolumen.</translation>
     </message>
     <message>
+        <location filename="assets/main.qml" line="2212"/>
+        <source>Show in the Hub</source>
+        <translation>Im Hub anzeigen</translation>
+    </message>
+    <message>
         <location filename="assets/main.qml" line="1510"/>
         <source>Receive messages while Pingberry is closed. Uses more battery and data.</source>
         <translation>Nachrichten empfangen, während Pingberry geschlossen ist. Braucht mehr Akku und Daten.</translation>

@@ -33,6 +33,8 @@ public:
 
     // See HubTab::alert()
     bool alertInHub(int number, const QString &roomId);
+    // The user changed whether the account is in the Hub
+    void refreshHub(int number);
 
 signals:
     // Something that unread() counts

@@ -79,6 +79,9 @@ public:
     void setAllActive(bool active);
     // Unread chats and invites of an account that isn't in use
     Q_INVOKABLE int unreadIn(int account) const;
+    // Whether an account is left out of the Hub
+    Q_INVOKABLE bool hubExcluded(int account) const;
+    Q_INVOKABLE void setHubExcluded(int account, bool excluded);
     // How far connecting to the Hub got
     Q_INVOKABLE QString hubStatus() const;
 

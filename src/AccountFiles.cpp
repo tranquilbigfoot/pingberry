@@ -92,6 +92,7 @@ void AccountFiles::remove() const
         QFile::remove(settings.fileName());
     }
     QSettings(COMPANY, LIST).remove("hub_" + QString::number(mNumber));
+    QSettings(COMPANY, LIST).remove("nohub_" + QString::number(mNumber));
 }
 
 QString AccountFiles::userId() const
@@ -108,6 +109,16 @@ qint64 AccountFiles::hubAccount() const
 void AccountFiles::setHubAccount(qint64 id) const
 {
     QSettings(COMPANY, LIST).setValue("hub_" + QString::number(mNumber), id);
+}
+
+bool AccountFiles::hubExcluded() const
+{
+    return QSettings(COMPANY, LIST).value("nohub_" + QString::number(mNumber), false).toBool();
+}
+
+void AccountFiles::setHubExcluded(bool excluded) const
+{
+    QSettings(COMPANY, LIST).setValue("nohub_" + QString::number(mNumber), excluded);
 }
 
 QString AccountFiles::mark() const
