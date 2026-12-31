@@ -1019,7 +1019,7 @@ TabbedPane {
         }
     }
 
-    function fillRows(list, accounts) {
+    function fillRows(list, accounts, withHub) {
         list.removeAll();
         for (var i = 0; i < accounts.length; i++) {
             var row = accountRowDef.createObject();
@@ -1027,6 +1027,7 @@ TabbedPane {
             row.userId = accounts[i].userId;
             row.current = accounts[i].current;
             row.unread = accountService.unreadIn(row.number);
+            row.hubOption = withHub === true;
             list.add(row);
         }
     }
@@ -1457,7 +1458,7 @@ TabbedPane {
             Page {
                 objectName: "accountsPage"
                 // Called when the accounts or the one in use change
-                function fill(accounts) { rootPane.fillRows(accountList, accounts); }
+                function fill(accounts) { rootPane.fillRows(accountList, accounts, true); }
 
                 function showUnread() {
                     for (var i = 0; i < accountList.count(); i++) {
@@ -2196,6 +2197,7 @@ TabbedPane {
                 property string userId: ""
                 property bool current: false
                 property int unread: 0
+                property bool hubOption: false
                 horizontalAlignment: HorizontalAlignment.Fill
                 topMargin: 10; bottomMargin: 10
                 Label {
@@ -2209,6 +2211,22 @@ TabbedPane {
                     text: accountRow.unread > 0 ? qsTr("%1  (%2 new)").arg(accountRow.userId).arg(accountRow.unread) : accountRow.userId
                     horizontalAlignment: HorizontalAlignment.Fill
                     onClicked: { matrixApi.requestAccount(accountRow.number); }
+                }
+                Container {
+                    visible: accountRow.hubOption
+                    horizontalAlignment: HorizontalAlignment.Fill
+                    layout: StackLayout { orientation: LayoutOrientation.LeftToRight }
+                    Label {
+                        text: qsTr("Show in the Hub")
+                        textStyle.fontSize: FontSize.XSmall
+                        verticalAlignment: VerticalAlignment.Center
+                        layoutProperties: StackLayoutProperties { spaceQuota: 1 }
+                    }
+                    ToggleButton {
+                        checked: !accountService.hubExcluded(accountRow.number)
+                        verticalAlignment: VerticalAlignment.Center
+                        onCheckedChanged: { accountService.setHubExcluded(accountRow.number, !checked); }
+                    }
                 }
             }
         },

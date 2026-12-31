@@ -68,7 +68,8 @@ echo "After \"Processing\", the phone can be quiet for minutes. Keep it unlocked
 OUT=$(mktemp)
 trap 'rm -f "$OUT"' EXIT
 CODE=0
-docker run --rm -i --network host --platform linux/386 -e BB_PASSWORD -e PHONE="$PHONE" -e WAIT="$WAIT" "$IMAGE" bash -c '
+# -Xint: the 32-bit JVM's compiler crashes under emulation on Apple silicon (harmless on real x86)
+docker run --rm -i --network host --platform linux/386 -e BB_PASSWORD -e PHONE="$PHONE" -e WAIT="$WAIT" -e JAVA_TOOL_OPTIONS=-Xint "$IMAGE" bash -c '
     source /root/bbndk/bbndk-env_10_3_1_995.sh > /dev/null
     cat > /tmp/Pingberry.bar
     login=(-device "$PHONE")

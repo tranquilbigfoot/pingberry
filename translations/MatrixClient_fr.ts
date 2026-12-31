@@ -664,6 +664,11 @@ Si tu ne connais pas l'un d'eux, déconnecte-le depuis une autre app et change t
         <translation>Recevoir les messages et les appels de tous les comptes. Consomme plus de batterie et de données.</translation>
     </message>
     <message>
+        <location filename="assets/main.qml" line="2212"/>
+        <source>Show in the Hub</source>
+        <translation>Afficher dans le Hub</translation>
+    </message>
+    <message>
         <location filename="assets/main.qml" line="1510"/>
         <source>Receive messages while Pingberry is closed. Uses more battery and data.</source>
         <translation>Recevoir les messages quand Pingberry est fermé. Utilise plus de batterie et de données.</translation>

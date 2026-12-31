@@ -100,6 +100,8 @@ public:
     void tell(const QString &roomId, const QString &title, const QString &text, bool sound);
     // Remove what isn't in the list of chats: the app is open now
     void removeExtras();
+    // The user changed whether this account is in the Hub: add or remove its tab now
+    void refreshExcluded();
 
     // Send what is left. The tab stays as it is after that.
     void finish() { onAccountClosing(); }
@@ -127,6 +129,7 @@ private:
     QSet<QString> mChanged;
     QSet<QString> mAlerts;          // of those, the ones to make a sound for
     bool mReady;                    // the tab is in the Hub
+    bool excluded() const;
     QSet<QString> mExtras;          // see tell()
     QHash<QString, QString> mSent;  // room ID -> what the Hub shows for it
     QString mUserId;

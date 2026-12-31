@@ -664,6 +664,11 @@ Si no conoces alguno, cierra su sesión desde otra app y cambia tu contraseña.<
         <translation>Recibe mensajes y llamadas de todas las cuentas. Usa más batería y datos.</translation>
     </message>
     <message>
+        <location filename="assets/main.qml" line="2212"/>
+        <source>Show in the Hub</source>
+        <translation>Mostrar en el Hub</translation>
+    </message>
+    <message>
         <location filename="assets/main.qml" line="1510"/>
         <source>Receive messages while Pingberry is closed. Uses more battery and data.</source>
         <translation>Recibir mensajes mientras Pingberry está cerrado. Usa más batería y datos.</translation>

@@ -367,6 +367,19 @@ int MatrixClient::unreadIn(int account) const
     return mOthers->unread(account);
 }
 
+bool MatrixClient::hubExcluded(int account) const
+{
+    return AccountFiles(account).hubExcluded();
+}
+
+void MatrixClient::setHubExcluded(int account, bool excluded)
+{
+    if (excluded == hubExcluded(account)) return;
+    AccountFiles(account).setHubExcluded(excluded);
+    if (account == mApi->accountNumber()) mHubTab->refreshExcluded();
+    else mOthers->refreshHub(account);
+}
+
 void MatrixClient::onMessagesArrived(const QString &roomId, const QString &title, const QString &text)
 {
     // The Hub does it if it can, as the LED doesn't blink for what Notifier sends
