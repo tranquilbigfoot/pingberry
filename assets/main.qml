@@ -128,6 +128,11 @@ TabbedPane {
     }
 
     // The second line of a room in the list, e.g. "You: Photo"
+    // Joined emoji in a preview are shown as pictures, see Emoji::pieces(). Empty if there are none.
+    function previewPieces(text) {
+        return text.indexOf("\u200D") < 0 ? [] : emoji.pieces(text.replace(/\s+/g, " "));
+    }
+
     function previewText(room) {
         if (room.draft) return qsTr("Draft: %1").arg(room.draft.replace(/\s+/g, " ").substring(0, 120));
         if (!room.lastTime) return "";
@@ -6166,6 +6171,7 @@ TabbedPane {
                         lastTime: room.lastTime || 0,
                         timeText: rootPane.listTime(room.lastTime || 0),
                         previewText: rootPane.previewText(room),
+                        previewPieces: rootPane.previewPieces(rootPane.previewText(room)),
                         presence: matrixApi.presenceState(room.roomId),
                         tag: known ? room.tag : matrixApi.roomTag(room.roomId),
                         muted: known ? room.muted : isMuted(room.roomId),
@@ -6331,6 +6337,11 @@ TabbedPane {
                             matrixApi.setRoomTag(roomId, tag);
                         }
 
+                        // Emoji the way our fonts have them, see Emoji::joined()
+                        function joinedEmoji(text) {
+                            return emoji.joined(text);
+                        }
+
                         function mute(roomId, name) {
                             muteDialog.ask(roomId, name);
                         }
@@ -6424,8 +6435,10 @@ TabbedPane {
                                                     verticalAlignment: VerticalAlignment.Center
                                                 }
                                                 Label {
-                                                    text: ListItemData.displayName
+                                                    text: roomItemRoot.ListItem.view.joinedEmoji(ListItemData.displayName)
                                                     textFormat: TextFormat.Plain
+                                                    content.flags: TextContentFlag.EmoticonsOff
+                                                    textStyle.base: roomItemRoot.ListItem.view.emojiBase
                                                     textStyle.fontSize: FontSize.Medium
                                                     textStyle.fontWeight: ListItemData.unread > 0 ? FontWeight.Bold : FontWeight.Normal
                                                     verticalAlignment: VerticalAlignment.Center
@@ -6466,9 +6479,69 @@ TabbedPane {
                                                     rightMargin: 10
                                                     verticalAlignment: VerticalAlignment.Center
                                                 }
+                                                Container {
+                                                    id: previewLine
+                                                    property variant pieces: ListItemData.previewPieces
+                                                    visible: pieces !== undefined && pieces.length > 0
+                                                    layout: StackLayout { orientation: LayoutOrientation.LeftToRight }
+                                                    verticalAlignment: VerticalAlignment.Center
+                                                    layoutProperties: StackLayoutProperties { spaceQuota: 1 }
+                                                    onPiecesChanged: { previewLine.build(); }
+                                                    onCreationCompleted: { previewLine.build(); }
+                                                    function build() {
+                                                        while (count() > 0) {
+                                                            var old = at(0);
+                                                            remove(old);
+                                                            old.destroy();
+                                                        }
+                                                        if (!pieces || pieces.length === 0) return;
+                                                        for (var i = 0; i < pieces.length; i++) {
+                                                            if (pieces[i].picture) {
+                                                                var image = previewImageDef.createObject();
+                                                                image.imageSource = pieces[i].picture;
+                                                                add(image);
+                                                            } else if (pieces[i].text !== "") {
+                                                                var label = previewTextDef.createObject();
+                                                                label.textStyle.base = roomItemRoot.ListItem.view.emojiBase;
+                                                                label.textStyle.color = ListItemData.isDraft ? Color.create(roomItemRoot.ListItem.view.accent) : Color.create("#888888");
+                                                                // Only the last piece of text takes what is left, and is cut short
+                                                                if (i === pieces.length - 1) label.layoutProperties = quota.createObject();
+                                                                label.text = pieces[i].text;
+                                                                add(label);
+                                                            }
+                                                        }
+                                                    }
+                                                    attachedObjects: [
+                                                        ComponentDefinition {
+                                                            id: previewImageDef
+                                                            ImageView {
+                                                                scalingMethod: ScalingMethod.AspectFit
+                                                                loadEffect: ImageViewLoadEffect.None
+                                                                preferredWidth: 30; preferredHeight: 30
+                                                                verticalAlignment: VerticalAlignment.Center
+                                                            }
+                                                        },
+                                                        ComponentDefinition {
+                                                            id: previewTextDef
+                                                            Label {
+                                                                textFormat: TextFormat.Plain
+                                                                content.flags: TextContentFlag.EmoticonsOff
+                                                                textStyle.fontSize: FontSize.Small
+                                                                verticalAlignment: VerticalAlignment.Center
+                                                                leftMargin: 0; rightMargin: 0
+                                                            }
+                                                        },
+                                                        ComponentDefinition {
+                                                            id: quota
+                                                            StackLayoutProperties { spaceQuota: 1 }
+                                                        }
+                                                    ]
+                                                }
                                                 Label {
-                                                    text: ListItemData.previewText
+                                                    visible: !previewLine.visible
+                                                    text: roomItemRoot.ListItem.view.joinedEmoji(ListItemData.previewText)
                                                     textFormat: TextFormat.Plain
+                                                    content.flags: TextContentFlag.EmoticonsOff
                                                     textStyle.base: roomItemRoot.ListItem.view.emojiBase
                                                     textStyle.fontSize: FontSize.Small
                                                     textStyle.color: ListItemData.isDraft ? Color.create(roomItemRoot.ListItem.view.accent) : Color.create("#888888")
@@ -6581,6 +6654,7 @@ TabbedPane {
                             var room = matrixApi.roomInfo(roomId);
                             if (room.lastSender === userId) {
                                 item.previewText = rootPane.previewText(room);
+                                item.previewPieces = rootPane.previewPieces(item.previewText);
                                 roomModel.replace(i, item);
                             }
                             break;
@@ -6802,7 +6876,9 @@ TabbedPane {
                     typedAt = cursor;
                 }
 
-                function typeEmoji(key) {
+                function typeEmoji(picked) {
+                    // Joined emoji without U+FE0F, as the phone draws them as one. It is put back when sending.
+                    var key = emoji.joined(picked);
                     if (typedAt < 0 || typedAt > draft.length) typedAt = draft.length;
                     var text = draft.substring(0, typedAt) + key + draft.substring(typedAt);
                     setDraft(text, typedAt + key.length);
@@ -7151,7 +7227,7 @@ TabbedPane {
                 function sendHeld() {
                     var path = heldPath;
                     var photos = heldPhotos;
-                    var caption = draft.replace(/^\s+|\s+$/g, "");
+                    var caption = emoji.qualified(draft.replace(/^\s+|\s+$/g, ""));
                     heldPath = "";
                     heldPhotos = [];
                     messageField.text = "";
@@ -7163,7 +7239,7 @@ TabbedPane {
                 }
 
                 function sendDraft() {
-                    var body = draft;
+                    var body = emoji.qualified(draft);
                     if (heldPath !== "" && editing === "") {
                         sendHeld();
                         return;
@@ -8260,6 +8336,13 @@ TabbedPane {
                                 }
                                 // The text property lags behind while typing, so track both signals
                                 onTextChanging: {
+                                    // Backspace on a joined emoji takes it off whole, not part by part
+                                    var whole = chatPage.draft.length > text.length ? emoji.wholeRemoved(chatPage.draft, text) : {};
+                                    if (whole.text !== undefined) {
+                                        chatPage.setDraft(whole.text, whole.cursor);
+                                        messageField.editor.cursorPosition = whole.cursor;
+                                        return;
+                                    }
                                     chatPage.draft = text;
                                     if (text !== "" && text !== chatPage.draftShown) matrixApi.noteTyping(chatPage.roomId);
                                     chatPage.findMentions();
