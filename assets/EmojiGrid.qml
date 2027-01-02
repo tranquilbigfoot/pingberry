@@ -21,7 +21,7 @@ Container {
         if (!gridGroup.selectedValue) return;
         var keys = emoji.group(gridGroup.selectedValue, font);
         gridModel.clear();
-        for (var i = 0; i < keys.length; i++) gridModel.append({ key: keys[i] });
+        for (var i = 0; i < keys.length; i++) gridModel.append({ key: keys[i], shown: emoji.joined(keys[i]), picture: emoji.picture(keys[i]) });
     }
 
     Container {
@@ -60,11 +60,22 @@ Container {
                     horizontalAlignment: HorizontalAlignment.Fill
                     verticalAlignment: VerticalAlignment.Fill
                     background: ListItem.active ? Color.create(emojiCell.ListItem.view.pressed) : Color.Transparent
-                    Label {
+                    ImageView {
+                        visible: ListItemData.picture !== ""
+                        imageSource: ListItemData.picture
+                        preferredWidth: 48; preferredHeight: 48
+                        scalingMethod: ScalingMethod.AspectFit
+                        loadEffect: ImageViewLoadEffect.None
                         horizontalAlignment: HorizontalAlignment.Center
                         verticalAlignment: VerticalAlignment.Center
-                        text: ListItemData.key
+                    }
+                    Label {
+                        visible: ListItemData.picture === ""
+                        horizontalAlignment: HorizontalAlignment.Center
+                        verticalAlignment: VerticalAlignment.Center
+                        text: ListItemData.shown
                         textFormat: TextFormat.Plain
+                        content.flags: TextContentFlag.EmoticonsOff
                         textStyle.base: emojiCell.ListItem.view.emojiBase
                         textStyle.fontSize: FontSize.XLarge
                     }

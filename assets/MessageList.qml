@@ -64,6 +64,12 @@ ListView {
     function shownEmoji(key) {
         return emoji.shown(key);
     }
+    function emojiPieces(text) {
+        return emoji.pieces(text);
+    }
+    function joinedEmoji(text) {
+        return emoji.joined(text);
+    }
 
     onNativeStyleChanged: { restyle(); }
 
