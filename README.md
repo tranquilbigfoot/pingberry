@@ -246,3 +246,4 @@ libolm (Apache 2.0), h264swdec from Android (Apache 2.0), libvpx (BSD), Opus, Og
 
 - To [JBraddockm](https://github.com/JBraddockm), the maker of [Trellis](https://github.com/JBraddockm/trellis), which brings TLS 1.3 to BlackBerry 10. On a phone where Trellis is active, Pingberry's connections use it too.
 - To [Oleksandr (bb10root)](https://github.com/bb10root), for making [Autoroot V4](https://bb10.root.sx/blog/autoroot-v4), the root for BlackBerry 10. Without it there would be no Pingberry: apps can't be signed for BlackBerry 10 any more, and only a rooted phone takes unsigned ones. Trellis needs root too.
+- To [EdwinTriton](https://github.com/EdwinTriton), for reporting that avatars didn't load, that direct chats were named "Alex and 1 other", and that some emoji didn't show on BlackBerry 10. Those reports led to the Beeper bot fix and to joined emoji being drawn as pictures.
