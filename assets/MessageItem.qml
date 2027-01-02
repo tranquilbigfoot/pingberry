@@ -18,6 +18,7 @@ Container {
     property string body: ""
     property string written: ""     // the text, and as HTML if it has links or formatting
     property string html: ""
+    property bool hasPieces: false  // joined emoji are shown as pictures, in emojiLines, see showPieces()
     property bool isPing: false
     property bool isDeleted: false
     property bool isText: false
@@ -72,8 +73,9 @@ Container {
         isPing = d.isPing;
         isDeleted = d.msgType === "m.deleted";
         isText = d.msgType === "m.text";
-        html = d.html;
-        written = d.text;
+        html = d.html !== "" ? root.ListItem.view.joinedEmoji(d.html) : "";
+        written = root.ListItem.view.joinedEmoji(d.text);
+        showPieces(root.html === "" && d.text ? root.ListItem.view.emojiPieces(d.text) : []);
         mediaUrl = d.mediaUrl;
         picture = d.picture;
         hasPicture = d.hasPicture;
@@ -92,7 +94,7 @@ Container {
         threadRoot = d.threadRoot;
         threadSize = d.threadSize;
         quoteName = d.quoteName;
-        quoteText = d.quoteText;
+        quoteText = root.ListItem.view.joinedEmoji(d.quoteText);
         quoteId = d.quoteId;
 
         // Most messages are only text. The rest is made when it is first needed.
@@ -106,6 +108,67 @@ Container {
         showReactions(reactionRows, d.cards ? d.reactions : []);
         showReactions(reactionsBelow, d.cards ? [] : d.reactions);
         showFaces(d.faces, d.moreFaces);
+    }
+
+    // The phone draws an emoji that is made of several, such as the nodding face, as its parts.
+    // So each line that has one is a row of text and pictures, as in other apps for this phone.
+    function showPieces(pieces) {
+        if (!hasPieces && pieces.length === 0) return;
+        while (emojiLines.count() > 0) {
+            var old = emojiLines.at(0);
+            emojiLines.remove(old);
+            old.destroy();
+        }
+        hasPieces = pieces.length > 0;
+        if (!hasPieces) return;
+
+        var rows = [[]];
+        for (var i = 0; i < pieces.length; i++) {
+            if (pieces[i].picture) {
+                rows[rows.length - 1].push(pieces[i]);
+                continue;
+            }
+            var lines = pieces[i].text.split("\n");
+            for (var k = 0; k < lines.length; k++) {
+                if (k > 0) rows.push([]);
+                if (lines[k] !== "") rows[rows.length - 1].push({ text: lines[k] });
+            }
+        }
+
+        var view = root.ListItem.view;
+        var size = root.isPing ? 56 : 36;
+        for (var r = 0; r < rows.length; r++) {
+            var row = pieceRowDef.createObject();
+            var parts = rows[r];
+            var pictures = 0, letters = 0;
+            for (var p = 0; p < parts.length; p++) {
+                if (parts[p].picture) pictures++;
+                else letters += parts[p].text.length;
+            }
+            if (parts.length === 0) parts = [{ text: " " }]; // an empty line
+            if (letters === 0) letters = 1;
+            for (var q = 0; q < parts.length; q++) {
+                if (parts[q].picture) {
+                    var image = pieceImageDef.createObject();
+                    image.imageSource = parts[q].picture;
+                    image.preferredWidth = size;
+                    image.preferredHeight = size;
+                    row.add(image);
+                } else {
+                    var label = pieceTextDef.createObject();
+                    label.textStyle.base = view.emojiStyle;
+                    label.textStyle.fontSize = root.isPing ? FontSize.XLarge : FontSize.Medium;
+                    label.textStyle.fontWeight = root.isPing ? FontWeight.Bold : FontWeight.Default;
+                    label.textStyle.color = root.isPing ? Color.create(view.dark ? "#FF5C6C" : "#D01530")
+                                          : root.isDeleted ? view.metaColor : view.textColor;
+                    label.textStyle.fontStyle = root.isDeleted ? FontStyle.Italic : FontStyle.Default;
+                    label.maxWidth = Math.max(60, Math.floor((view.contentWidth - pictures * size) * parts[q].text.length / letters));
+                    label.text = parts[q].text;
+                    row.add(label);
+                }
+            }
+            emojiLines.add(row);
+        }
     }
 
     // Up to four in a line
@@ -226,6 +289,33 @@ Container {
     ]
 
     attachedObjects: [
+        ComponentDefinition {
+            id: pieceRowDef
+            Container {
+                layout: StackLayout { orientation: LayoutOrientation.LeftToRight }
+                topMargin: 0; bottomMargin: 0
+            }
+        },
+        ComponentDefinition {
+            id: pieceImageDef
+            ImageView {
+                scalingMethod: ScalingMethod.AspectFit
+                loadEffect: ImageViewLoadEffect.None
+                verticalAlignment: VerticalAlignment.Center
+                leftMargin: 0; rightMargin: 0
+            }
+        },
+        ComponentDefinition {
+            id: pieceTextDef
+            Label {
+                multiline: true
+                textFormat: TextFormat.Plain
+                content.flags: TextContentFlag.EmoticonsOff
+                verticalAlignment: VerticalAlignment.Center
+                leftMargin: 0; rightMargin: 0
+                topMargin: 0; bottomMargin: 0
+            }
+        },
         // What it answers. The accent color shows as a line on the left.
         ComponentDefinition {
             id: quoteDef
@@ -249,6 +339,7 @@ Container {
                     Label {
                         text: root.quoteText
                         textFormat: TextFormat.Plain
+                        content.flags: TextContentFlag.EmoticonsOff
                         multiline: true
                         autoSize.maxLineCount: 2
                         textStyle.base: root.ListItem.view.emojiStyle
@@ -478,6 +569,7 @@ Container {
                         // Some apps allow any text, or their own pictures
                         text: reaction.key.indexOf("mxc://") === 0 ? qsTr("Custom") : reaction.shown.substring(0, 20)
                         textFormat: TextFormat.Plain
+                        content.flags: TextContentFlag.EmoticonsOff
                         textStyle.base: root.ListItem.view.emojiStyle
                         textStyle.fontSize: FontSize.Small
                         textStyle.color: root.ListItem.view.textColor
@@ -646,11 +738,11 @@ Container {
                             Label {
                                 text: root.html !== "" ? root.html : root.written
                                 textFormat: root.html !== "" ? TextFormat.Html : TextFormat.Plain
-                                content.flags: root.html !== "" ? TextContentFlag.ActiveText : TextContentFlag.Default
+                                content.flags: root.html !== "" ? (TextContentFlag.ActiveText | TextContentFlag.EmoticonsOff) : TextContentFlag.EmoticonsOff
                                 activeTextHandler: ActiveTextHandler {
                                     onTriggered: { if (root.ListItem.view.openLink(event.href)) event.abort(); }
                                 }
-                                visible: root.written !== ""
+                                visible: root.written !== "" && !root.hasPieces
                                 multiline: true
                                 autoSize.maxLineCount: 200
                                 textStyle.base: root.ListItem.view.emojiStyle
@@ -659,6 +751,10 @@ Container {
                                 textStyle.color: root.isPing ? Color.create(root.ListItem.view.dark ? "#FF5C6C" : "#D01530")
                                                : root.isDeleted ? root.ListItem.view.metaColor : root.ListItem.view.textColor
                                 textStyle.fontStyle: root.isDeleted ? FontStyle.Italic : FontStyle.Default
+                            }
+                            Container {
+                                id: emojiLines
+                                visible: root.hasPieces
                             }
                         }
                     }

@@ -29,6 +29,9 @@ public:
     // The Hub's own number for it, 0 if there is none
     qint64 hubAccount() const;
     void setHubAccount(qint64 id) const;
+    // The user doesn't want this account in the Hub
+    bool hubExcluded() const;
+    void setHubExcluded(bool excluded) const;
     // To recognize the account when the Hub opens a chat: this is part of what we
     // give the Hub, and findIn() returns the number, or 0
     QString mark() const;

@@ -658,6 +658,11 @@ If you don't know one, log it out from another app and change your password.</so
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <location filename="assets/main.qml" line="2212"/>
+        <source>Show in the Hub</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <location filename="assets/main.qml" line="1510"/>
         <source>Receive messages while Pingberry is closed. Uses more battery and data.</source>
         <translation type="unfinished"></translation>

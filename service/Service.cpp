@@ -45,7 +45,11 @@ void Service::onStarted()
 
 void Service::onTaken()
 {
-    const QList<int> all = AccountFiles::loggedIn();
+    // With the app closed, the Hub is all there is to show a message in, so an account that is
+    // left out of it is left alone
+    QList<int> all;
+    foreach (int number, AccountFiles::loggedIn())
+        if (!AccountFiles(number).hubExcluded()) all << number;
     const bool wanted = QSettings(APP_ID, "accounts").value("whenClosed", true).toBool();
     if (!wanted || all.isEmpty()) {
         LogFile::write(wanted ? "The app is closed, and nobody is logged in" : "The app is closed, and this is turned off");

@@ -766,10 +766,16 @@ void MatrixApi::restoreSession()
     if (!rooms.isEmpty()) {
         log("Restored " + QString::number(rooms.count()) + " rooms from DB");
         const QMap<QString, QString> named = mDb.loadSyncStates("named:");
+        // Up to build 258, a bridge bot made a chat look like a group, so chats that are one-to-one
+        // now have their picture looked up once more
+        const bool botsSeen = mDb.loadSyncState("bots_left_out") == "1";
+        mDb.saveSyncState("bots_left_out", "1");
         foreach (const QVariant &rv, rooms) {
             QString rid = rv.toMap()["roomId"].toString();
             if (named.value(rid) == "name" || named.value(rid) == "alias") mNamedRooms.insert(rid);
             mRoomMembers[rid] = mDb.loadRoomMembers(rid).toSet();
+            const QString service = mDb.loadSyncState("service:" + rid);
+            if (!service.isEmpty()) mServiceMembers[rid] = service.split(' ').toSet();
             int memberCount = mDb.loadSyncState("members:" + rid).toInt();
             if (memberCount > 0)
                 mMemberCounts[rid] = memberCount;
@@ -781,7 +787,7 @@ void MatrixApi::restoreSession()
                 mMissingMembers << rid;
             // Up to build 238, groups were called after the first person who joined, and had
             // their picture. Where the name is from wasn't stored then, so all are looked up once.
-            if (!rv.toMap().contains("avatarUrl") || named.value(rid).isEmpty())
+            if (!rv.toMap().contains("avatarUrl") || named.value(rid).isEmpty() || (!botsSeen && isDirectChat(rid)))
                 queueAvatarLookup(rid);
             if (rv.toMap()["lastTime"].toLongLong() == 0 && !isSpace(rid))
                 queuePreview(rid);
@@ -2106,6 +2112,7 @@ void MatrixApi::resetState()
     mEncryptedRooms.clear();
     mRoomMembers.clear();
     mMemberCounts.clear();
+    mServiceMembers.clear();
     mSpaces.clear();
     mSpaceChildren.clear();
     mSentEventIds.clear();
@@ -5925,11 +5932,15 @@ void MatrixApi::applySync(const QScriptValue &val, bool isInitialSync)
             if (memberCount > 1) {
                 foreach (const QVariant &v, summary.property("m.heroes").toVariant().toList()) {
                     QString hero = v.toString();
-                    if (hero != mUserId) names << memberNames.value(hero, hero);
+                    if (hero != mUserId && !isServiceMember(roomId, hero)) names << memberNames.value(hero, hero);
                 }
             }
-            if (names.isEmpty()) names = memberNames.values();
-            if (!names.isEmpty()) roomName = joinNames(names, qMax(names.size(), memberCount - 1));
+            if (names.isEmpty()) {
+                for (QMap<QString, QString>::const_iterator n = memberNames.constBegin(); n != memberNames.constEnd(); ++n)
+                    if (!isServiceMember(roomId, n.key())) names << n.value();
+            }
+            if (!names.isEmpty())
+                roomName = joinNames(names, qMax(names.size(), memberCount - 1 - serviceMembers(roomId)));
         }
         if (source == "none" && roomName.isEmpty() && !isInitialSync &&
             (!memberNames.isEmpty() || mRoomMembers.value(roomId) != membersBefore))
@@ -6363,6 +6374,14 @@ bool MatrixApi::handleRoomStateEvent(const QString &roomId, const QScriptValue &
 
     if (type == "m.room.encryption") {
         markRoomEncrypted(roomId);
+    } else if (type == "io.element.functional_members" && ev.property("state_key").toString().isEmpty()) {
+        // Bots and bridges that the room itself says aren't people in it
+        QSet<QString> service;
+        foreach (const QVariant &v, ev.property("content").property("service_members").toVariant().toList())
+            service.insert(v.toString());
+        mServiceMembers[roomId] = service;
+        mDb.saveSyncState("service:" + roomId, QStringList(service.toList()).join(" "));
+        if (!mInitialSync) emit roomListChanged();
     } else if (type == "m.room.member") {
         QString userId     = ev.property("state_key").toString();
         QString membership = ev.property("content").property("membership").toString();
@@ -7116,7 +7135,7 @@ QString MatrixApi::nameAfterMembers(const QString &roomId)
     if (mMemberCounts.contains(roomId)) return QString();
     QStringList names;
     foreach (const QString &userId, mRoomMembers.value(roomId)) {
-        if (userId == mUserId) continue;
+        if (userId == mUserId || isServiceMember(roomId, userId)) continue;
         QString name = mDb.loadMemberName(roomId, userId);
         if (name.isNull()) return QString();
         names << (name.isEmpty() ? userId : name);
@@ -7193,6 +7212,8 @@ void MatrixApi::onAvatarMembersReply()
     if (reply->error() == QNetworkReply::NoError) {
         QVariantMap members = parseRoomMembers(reply->readAll());
         members.remove(mUserId);
+        foreach (const QString &userId, members.keys())
+            if (isServiceMember(roomId, userId)) members.remove(userId);
         QString url;
         if (members.size() == 1)
             url = members.constBegin().value().toMap()["avatar_url"].toString();
@@ -7886,11 +7907,29 @@ bool MatrixApi::isDirectMessage(const QString &roomId) const
            (!mDirectRoomsKnown || mDirectRooms.contains(roomId) || !mNamedRooms.contains(roomId));
 }
 
+// Beeper's bridges have a bot in every chat (@whatsappbot:beeper.local) next to the one person
+// we talk to. It isn't someone in the chat, so the chat isn't a group because of it.
+bool MatrixApi::isServiceMember(const QString &roomId, const QString &userId) const
+{
+    if (mServiceMembers.value(roomId).contains(userId)) return true;
+    static const QRegExp bot("^@[a-z0-9]+bot:beeper\\.(local|com)$");
+    return bot.exactMatch(userId);
+}
+
+int MatrixApi::serviceMembers(const QString &roomId) const
+{
+    int count = 0;
+    foreach (const QString &userId, mRoomMembers.value(roomId))
+        if (userId != mUserId && isServiceMember(roomId, userId)) count++;
+    return count;
+}
+
 int MatrixApi::otherMembers(const QString &roomId) const
 {
     const QSet<QString> members = mRoomMembers.value(roomId);
-    int known = members.size() - (members.contains(mUserId) ? 1 : 0);
-    return qMax(known, mMemberCounts.value(roomId) - 1);
+    const int service = serviceMembers(roomId);
+    int known = members.size() - (members.contains(mUserId) ? 1 : 0) - service;
+    return qMax(known, mMemberCounts.value(roomId) - 1 - service);
 }
 
 // ---------------------------------------------------------------------------
@@ -9066,6 +9105,7 @@ void MatrixApi::forgetRooms(const QStringList &roomIds)
         }
         mRoomMembers.remove(roomId);
         mMemberCounts.remove(roomId);
+        mServiceMembers.remove(roomId);
         mSpaces.remove(roomId);
         mSpaceChildren.remove(roomId);
         mNewRooms.remove(roomId);

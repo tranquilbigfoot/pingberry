@@ -330,9 +330,25 @@ void HubTab::onOpened(const QString &userId, qlonglong)
     if (userId == mUserId) mReady = true;
 }
 
+bool HubTab::excluded() const
+{
+    return AccountFiles(mApi->accountNumber()).hubExcluded();
+}
+
+void HubTab::refreshExcluded()
+{
+    if (excluded()) {
+        if (mUserId.isEmpty()) return;
+        removeExtras();
+        onLoggedOut(); // the same: nothing more is sent, and the tab is removed
+    } else if (mUserId.isEmpty()) {
+        onRoomsChanged();
+    }
+}
+
 void HubTab::tell(const QString &roomId, const QString &title, const QString &text, bool sound)
 {
-    if (mUserId.isEmpty()) return;
+    if (mUserId.isEmpty() || excluded()) return;
     const bool listed = mApi->roomInfo(roomId)["lastTime"].toLongLong() > 0;
     if (!listed) mExtras.insert(roomId);
     mSent.remove(roomId); // what is written there next replaces it
@@ -359,7 +375,7 @@ void HubTab::removeExtras()
 
 bool HubTab::alert(const QString &roomId, bool evenBefore)
 {
-    if ((!mReady && !evenBefore) || mUserId.isEmpty()) return false;
+    if ((!mReady && !evenBefore) || mUserId.isEmpty() || excluded()) return false;
     // Not for an invite, for example. See also sendChanges().
     if (mApi->unreadCount(roomId) == 0 || mApi->roomInfo(roomId)["lastTime"].toLongLong() == 0) return false;
     mAlerts.insert(roomId);
@@ -369,7 +385,7 @@ bool HubTab::alert(const QString &roomId, bool evenBefore)
 
 void HubTab::onRoomsChanged()
 {
-    if (mApi->userId().isEmpty()) return;
+    if (mApi->userId().isEmpty() || excluded()) return;
     if (mUserId != mApi->userId()) {
         mUserId = mApi->userId();
         mReady = false;
@@ -389,7 +405,7 @@ void HubTab::onRoomsChanged()
 
 void HubTab::onRoomChanged(const QString &roomId)
 {
-    if (mUserId.isEmpty()) return;
+    if (mUserId.isEmpty() || excluded()) return;
     mChanged.insert(roomId);
     if (!mTimer.isActive()) mTimer.start();
 }

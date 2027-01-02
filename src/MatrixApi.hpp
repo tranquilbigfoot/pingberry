@@ -913,6 +913,9 @@ private:
     void applySync(const QScriptValue &val, bool isInitialSync);
     void saveInitialMembers(const QString &roomId, int memberCount);
     int otherMembers(const QString &roomId) const;
+    bool isServiceMember(const QString &roomId, const QString &userId) const;
+    // How many of the members we know of are those, not counting us
+    int serviceMembers(const QString &roomId) const;
     void processToDeviceEvents(const QScriptValue &toDevice);
     // Adds what is in the events to name and alias, which stay null if there is nothing about them
     void processRoomState(const QString &roomId, const QScriptValue &stateEvents,
@@ -1152,6 +1155,9 @@ private:
     // Joined and invited, for rooms where mRoomMembers is only part of them. The
     // first sync leaves most out; prepareRoomKey() gets the full list.
     QMap<QString, int> mMemberCounts;
+    // Bridge bots and the like, which aren't people in the chat. Rooms that list them
+    // themselves (io.element.functional_members) are here; see isServiceMember().
+    QHash<QString, QSet<QString> > mServiceMembers;
 
     QSet<QString> mSpaces;
     QMap<QString, QSet<QString> > mSpaceChildren;   // by space; also rooms we aren't in

@@ -7,6 +7,12 @@ twemoji.ttf: Twemoji 17.0.3, Copyright Twitter, Inc and other contributors.
   From https://github.com/jdecked/twemoji, made into a font by
   https://github.com/JoeBlakeB/ttf-twemoji
 
+pictures/: the 72x72 pictures of Twemoji 17.0.3 for emoji that are made of several joined
+  together (such as the nodding face), as the phone draws their parts one by one. Copyright
+  Twitter, Inc and other contributors, Creative Commons Attribution 4.0 International,
+  https://creativecommons.org/licenses/by/4.0/ . From https://github.com/jdecked/twemoji,
+  not changed.
+
 emoji.ttf: Noto Color Emoji 2.047, Copyright Google Inc., with the license below.
 
 ----------------------------------------------------------------------
